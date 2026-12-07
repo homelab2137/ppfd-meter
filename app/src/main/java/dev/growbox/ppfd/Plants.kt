@@ -121,8 +121,8 @@ data class Plant(
 val CANNABIS_STAGES: List<GrowthStage> = listOf(
     GrowthStage(
         id = "seedling",
-        name = "Sadzonka / kiełkowanie",
-        shortLabel = "Sadzonka",
+        name = "Siewka / kiełkowanie",
+        shortLabel = "Siewka",
         subtitle = "Pierwsze 1–2 tygodnie po wykiełkowaniu",
         minPpfd = 100,
         maxPpfd = 300,
@@ -315,7 +315,7 @@ val CANNABIS_STAGES: List<GrowthStage> = listOf(
         care = listOf(
             CareNote(
                 title = "Odległość i ustawienie lampy",
-                body = "Około 45–60 cm przy umiarkowanej mocy (40–60%). Celem jest równomierny wzrost zdrowych, elastycznych pędów na sadzonki, a nie maksymalne tempo.",
+                body = "Około 45–60 cm przy umiarkowanej mocy (40–60%). Celem jest równomierny wzrost zdrowych, elastycznych pędów na klony, a nie maksymalne tempo.",
                 kind = CareKind.DISTANCE,
             ),
             CareNote(
@@ -367,7 +367,7 @@ val PLANTS: List<Plant> = listOf(
         photoperiod = "18/6 · 12/12",
         minDli = 5,
         maxDli = 41,
-        summary = "6 faz wzrostu od sadzonki i klonu po późne kwitnienie (bez CO₂).",
+        summary = "6 faz wzrostu od siewki i klonu po późne kwitnienie (bez CO₂).",
         care = emptyList(),
         stages = CANNABIS_STAGES,
     ),

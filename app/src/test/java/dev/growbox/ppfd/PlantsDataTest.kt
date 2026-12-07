@@ -60,6 +60,11 @@ class PlantsDataTest {
             assertTrue("${stage.id} has too-high light signs", stage.care.any { it.kind == CareKind.TOO_HIGH })
         }
 
+        // Verify Polish horticultural terminology: seedling = Siewka, clone = Klon
+        assertEquals("Siewka", cannabis.resolveTarget("seedling").stage?.shortLabel)
+        assertEquals("Siewka / kiełkowanie", cannabis.resolveTarget("seedling").stage?.name)
+        assertEquals("Klon", cannabis.resolveTarget("clone").stage?.shortLabel)
+
         // Verify photoperiods match standard veg (18/6) and flower (12/12)
         assertEquals("18/6", cannabis.resolveTarget("vegetative").photoperiod)
         assertEquals(18, cannabis.resolveTarget("vegetative").hours)
