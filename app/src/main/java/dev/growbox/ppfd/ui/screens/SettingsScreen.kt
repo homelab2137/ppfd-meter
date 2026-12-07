@@ -1,0 +1,380 @@
+package dev.growbox.ppfd.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import dev.growbox.ppfd.model.LIGHT_SOURCES
+import dev.growbox.ppfd.model.LightMeterMath
+import dev.growbox.ppfd.model.MAX_HOURS
+import dev.growbox.ppfd.model.MIN_HOURS
+import dev.growbox.ppfd.ui.components.BotanicalCard
+import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
+import dev.growbox.ppfd.ui.theme.ThemeMode
+import java.util.Locale
+
+private val HOURS_PRESETS = listOf(10, 12, 16, 18, 20, 24)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+    themeMode: ThemeMode,
+    lightIdx: Int,
+    customFactor: Float,
+    hours: Int,
+    autoHours: Boolean,
+    smoothedLux: Float,
+    hasSensor: Boolean,
+    onSelectTheme: (ThemeMode) -> Unit,
+    onSelectLightSource: (Int) -> Unit,
+    onChangeHours: (Int) -> Unit,
+    onToggleAutoHours: (Boolean) -> Unit,
+    onCalibrate: (Double) -> Unit,
+    onResetCalibration: () -> Unit,
+    onShowMessage: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    val semantic = LocalBotanicalColors.current
+    val currentFactor = LightMeterMath.effectiveFactor(lightIdx, customFactor)
+    val currentPpfd = LightMeterMath.calculatePpfd(smoothedLux.toDouble(), currentFactor)
+    val currentDli = LightMeterMath.calculateDli(currentPpfd, hours)
+
+    var refInput by remember { mutableStateOf("") }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = "Ustawienia i kalibracja",
+            style = MaterialTheme.typography.headlineMedium,
+            color = cs.onBackground,
+        )
+
+        // Theme selector
+        BotanicalCard {
+            Text(
+                text = "Wygląd aplikacji",
+                style = MaterialTheme.typography.titleMedium,
+                color = cs.onSurface,
+            )
+            Text(
+                text = "Tryb jasny zwiększa czytelność w pełnym słońcu; tryb ciemny nie razi przy lampach w growboxie.",
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
+            )
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                ThemeMode.entries.forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = themeMode == mode,
+                        onClick = { onSelectTheme(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = ThemeMode.entries.size,
+                        ),
+                        label = { Text(mode.label) },
+                    )
+                }
+            }
+        }
+
+        // Light source profile selector
+        BotanicalCard {
+            Text(
+                text = "Rodzaj źródła światła",
+                style = MaterialTheme.typography.titleMedium,
+                color = cs.onSurface,
+            )
+            Text(
+                text = "Wybierz spektrum lampy, aby przeliczyć luksy na przybliżone PPFD.",
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LIGHT_SOURCES.forEachIndexed { index, source ->
+                    val selected = index == lightIdx
+                    val displayedFactor = if (source.isCustom) customFactor.toDouble() else source.factor
+                    Surface(
+                        onClick = { onSelectLightSource(index) },
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) cs.primaryContainer.copy(alpha = 0.5f) else cs.surfaceContainerLow,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) cs.primary.copy(alpha = 0.55f) else semantic.cardBorder,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(
+                                selected = selected,
+                                onClick = { onSelectLightSource(index) },
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = source.label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = cs.onSurface,
+                                )
+                                Text(
+                                    text = source.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = cs.onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = String.format(Locale.US, "%.4f", displayedFactor),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontFeatureSettings = "tnum",
+                                ),
+                                color = cs.primary,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Photoperiod & DLI hours
+        BotanicalCard {
+            Text(
+                text = "Fotoperiod (godziny światła na dobę)",
+                style = MaterialTheme.typography.titleMedium,
+                color = cs.onSurface,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(
+                        text = "Dopasuj automatycznie do rośliny/fazy",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurface,
+                    )
+                    Text(
+                        text = "Zmiana fazy (np. Wegetacja 18/6 -> Kwitnienie 12/12) ustawi domyślny czas świecenia.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = autoHours,
+                    onCheckedChange = onToggleAutoHours,
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                HOURS_PRESETS.forEach { preset ->
+                    FilterChip(
+                        selected = hours == preset,
+                        onClick = { onChangeHours(preset) },
+                        label = { Text("$preset h") },
+                        shape = RoundedCornerShape(10.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "Dokładna liczba godzin: $hours h/dobę",
+                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                    color = cs.onSurface,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { onChangeHours((hours - 1).coerceIn(MIN_HOURS, MAX_HOURS)) },
+                        enabled = hours > MIN_HOURS,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Text("−", style = MaterialTheme.typography.titleMedium)
+                    }
+                    OutlinedButton(
+                        onClick = { onChangeHours((hours + 1).coerceIn(MIN_HOURS, MAX_HOURS)) },
+                        enabled = hours < MAX_HOURS,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Text("+", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+        }
+
+        // Calibration card
+        BotanicalCard {
+            Text(
+                text = "Kalibracja miernikiem wzorcowym",
+                style = MaterialTheme.typography.titleMedium,
+                color = cs.onSurface,
+            )
+            Text(
+                text = "Zmierz natężenie miernikiem PAR/PPFD w tym samym punkcie, wpisz odczyt poniżej i naciśnij Kalibruj.",
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(cs.surfaceContainerLow)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column {
+                    Text("Czujnik telefonu", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    Text(
+                        text = if (hasSensor) String.format(Locale.US, "%.0f lx", smoothedLux) else "brak czujnika",
+                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                        color = cs.onSurface,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("Aktualnie przeliczone", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    Text(
+                        text = if (hasSensor) {
+                            String.format(Locale.US, "%.0f PPFD · DLI %.1f", currentPpfd, currentDli)
+                        } else {
+                            "--"
+                        },
+                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                        color = cs.primary,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = refInput,
+                    onValueChange = { refInput = it },
+                    modifier = Modifier.weight(1f),
+                    label = { Text("Wzorzec PPFD") },
+                    placeholder = { Text("np. 450") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    shape = RoundedCornerShape(14.dp),
+                )
+                Button(
+                    onClick = {
+                        val ref = refInput.replace(',', '.').toDoubleOrNull()
+                        val calibrated = ref?.let { LightMeterMath.calibrateFactor(it, smoothedLux.toDouble()) }
+                        if (calibrated == null) {
+                            onShowMessage("Wpisz dodatni wzorzec PPFD i oświetl czujnik telefonu")
+                        } else {
+                            onCalibrate(calibrated)
+                            refInput = ""
+                            onShowMessage(String.format(Locale.US, "Skalibrowano (%.4f PPFD/lx)", calibrated))
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.height(56.dp),
+                ) {
+                    Text("Kalibruj")
+                }
+            }
+
+            if (lightIdx == LIGHT_SOURCES.lastIndex) {
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = {
+                        onResetCalibration()
+                        onShowMessage("Przywrócono domyślny profil białej LED")
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text("Wróć do domyślnego profilu (Biała LED)")
+                }
+            }
+        }
+
+        // About & accuracy card
+        BotanicalCard(containerColor = cs.surfaceContainerLow) {
+            Text(
+                text = "O dokładności pomiaru",
+                style = MaterialTheme.typography.titleSmall,
+                color = cs.onSurface,
+            )
+            Spacer(Modifier.height(6.dp))
+            HorizontalDivider(color = semantic.cardBorder)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Czujnik światła w telefonie mierzy natężenie w luksach (pasmo widzialne dla ludzkiego oka), z którego aplikacja szacuje PPFD (400–700 nm). Dla białych diod LED dokładność wynosi ok. ±20–30%. Dla wąskopasmowych lamp czerwono-niebieskich zalecana jest kalibracja miernikiem wzorcowym. Wartości dla roślin i faz wzrostu mają charakter orientacyjny (ogrodniczy).",
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant,
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+    }
+}

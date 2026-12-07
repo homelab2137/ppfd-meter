@@ -1,207 +1,373 @@
 package dev.growbox.ppfd
 
-import android.app.Activity
 import android.content.Context
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
+import android.content.SharedPreferences
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
-import android.text.InputType
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.widget.*
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import dev.growbox.ppfd.model.DEFAULT_CUSTOM_FACTOR
+import dev.growbox.ppfd.model.LIGHT_SOURCES
+import dev.growbox.ppfd.model.LightMeterMath
+import dev.growbox.ppfd.model.MAX_HOURS
+import dev.growbox.ppfd.model.MIN_HOURS
+import dev.growbox.ppfd.ui.components.AppIcons
+import dev.growbox.ppfd.ui.screens.MeterScreen
+import dev.growbox.ppfd.ui.screens.PlantDetailScreen
+import dev.growbox.ppfd.ui.screens.PlantListScreen
+import dev.growbox.ppfd.ui.screens.SettingsScreen
+import dev.growbox.ppfd.ui.theme.PpfdMeterTheme
+import dev.growbox.ppfd.ui.theme.ThemeMode
+import kotlinx.coroutines.launch
 
-/** Typy światła i przybliżone PPFD na luks. */
-private val LIGHTS = listOf(
-    "Biała LED, pełne spektrum (3500–5000 K)" to 0.0170,
-    "Biała LED, ciepła (2700–3000 K)" to 0.0150,
-    "Biała LED, zimna (6000 K+)" to 0.0160,
-    "Światło dzienne (słońce)" to 0.0185,
-    "Własna kalibracja" to 0.0,
-)
+private enum class AppTab(val label: String, val icon: ImageVector) {
+    METER("Pomiar", AppIcons.Gauge),
+    PLANTS("Rośliny", AppIcons.Leaf),
+    SETTINGS("Ustawienia", AppIcons.Tune),
+}
 
-private const val INK = "#1F2A22"
-private const val MUTED = "#6B776E"
-private const val BG = "#F6F7F4"
+class MainActivity : ComponentActivity(), SensorEventListener {
+    private lateinit var sensorManager: SensorManager
+    private var lightSensor: Sensor? = null
+    private lateinit var prefs: SharedPreferences
 
-class MainActivity : Activity(), SensorEventListener {
-    private lateinit var sm: SensorManager
-    private var sensor: Sensor? = null
-    private lateinit var prefs: android.content.SharedPreferences
-    private var smoothed = 0f
-    private var lightIdx = 0
-    private var hours = 12
-    private var plant: Plant = PLANTS[0]
+    private var smoothedLux by mutableFloatStateOf(0f)
+    private var isFrozen by mutableStateOf(false)
+    private var hasSensor by mutableStateOf(false)
 
-    private lateinit var ppfdView: TextView
-    private lateinit var verdictView: TextView
-    private lateinit var targetView: TextView
-    private lateinit var bar: RangeBar
-    private lateinit var careBox: LinearLayout
-    private lateinit var infoView: TextView
-    private lateinit var refInput: EditText
+    private var lightIdx by mutableIntStateOf(0)
+    private var customFactor by mutableFloatStateOf(DEFAULT_CUSTOM_FACTOR)
+    private var hours by mutableIntStateOf(12)
+    private var autoHours by mutableStateOf(true)
+    private var selectedPlantId by mutableStateOf("monstera")
+    private var selectedStageId by mutableStateOf("vegetative")
+    private var themeMode by mutableStateOf(ThemeMode.SYSTEM)
 
-    private fun factor(): Double =
-        if (lightIdx == LIGHTS.lastIndex) prefs.getFloat("custom", 0.017f).toDouble() else LIGHTS[lightIdx].second
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private fun text(s: String = "", size: Float = 16f, bold: Boolean = false, color: String = INK) = TextView(this).apply {
-        text = s; textSize = size; setTextColor(Color.parseColor(color))
-        if (bold) setTypeface(null, Typeface.BOLD)
-    }
-
-    private fun card(vararg views: View) = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(20), dp(18), dp(20), dp(18))
-        background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(20).toFloat() }
-        views.forEach { addView(it) }
-        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) }
-    }
-
-    override fun onCreate(b: Bundle?) {
-        super.onCreate(b)
         prefs = getSharedPreferences("ppfd", Context.MODE_PRIVATE)
-        lightIdx = prefs.getInt("light", 0)
-        hours = prefs.getInt("hours", 12)
-        plant = PLANTS.getOrElse(prefs.getInt("plant", 0)) { PLANTS[0] }
-        sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        sensor = sm.getDefaultSensor(Sensor.TYPE_LIGHT)
+        loadPreferences()
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(24))
-        }
-        root.addView(text("Światło dla roślin", 26f, true))
-        root.addView(text("Połóż telefon płasko przy liściach, górną krawędzią do lampy.", 13f, color = MUTED).apply { setPadding(0, dp(2), 0, dp(10)) })
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
+        hasSensor = lightSensor != null
 
-        val plantSpinner = Spinner(this).apply {
-            adapter = adapter(PLANTS.map { it.name })
-            setSelection(PLANTS.indexOf(plant).coerceAtLeast(0))
-            onItemSelectedListener = sel { plant = PLANTS[it]; prefs.edit().putInt("plant", it).apply(); refresh() }
-        }
-        root.addView(card(text("Twoja roślina", 12f, color = MUTED), plantSpinner))
-
-        ppfdView = text("--", 60f, true).apply { gravity = Gravity.CENTER }
-        verdictView = text("", 20f, true).apply { gravity = Gravity.CENTER }
-        targetView = text("", 13f, color = MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) }
-        bar = RangeBar(this)
-        root.addView(card(
-            ppfdView,
-            text("PPFD (µmol/m²/s)", 12f, color = MUTED).apply { gravity = Gravity.CENTER },
-            verdictView, bar.also { it.setPadding(0, dp(8), 0, 0) }, targetView))
-
-        careBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(card(text("Jak dbać", 18f, true), careBox))
-
-        // Ustawienia schowane domyślnie
-        val settings = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-        settings.addView(text("Rodzaj światła", 12f, color = MUTED).apply { setPadding(0, dp(8), 0, 0) })
-        settings.addView(Spinner(this).apply {
-            adapter = adapter(LIGHTS.map { it.first }); setSelection(lightIdx)
-            onItemSelectedListener = sel { lightIdx = it; prefs.edit().putInt("light", it).apply(); refresh() }
-        })
-        settings.addView(text("Godziny światła na dobę", 12f, color = MUTED).apply { setPadding(0, dp(8), 0, 0) })
-        settings.addView(EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER; setText(hours.toString()); setTextColor(Color.parseColor(INK))
-            addTextChangedListener(object : android.text.TextWatcher {
-                override fun afterTextChanged(s: android.text.Editable?) {
-                    s?.toString()?.toIntOrNull()?.let { hours = it.coerceIn(1, 24); prefs.edit().putInt("hours", hours).apply(); refresh() }
-                }
-                override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
-                override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
-            })
-        })
-        settings.addView(text("Kalibracja: wpisz PPFD z miernika wzorcowego, mierząc w tym samym miejscu", 12f, color = MUTED).apply { setPadding(0, dp(8), 0, 0) })
-        val cal = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        refInput = EditText(this).apply {
-            hint = "wzorzec PPFD"; setTextColor(Color.parseColor(INK))
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-        }
-        cal.addView(refInput, LinearLayout.LayoutParams(0, -2, 1f))
-        cal.addView(Button(this).apply {
-            text = "Kalibruj"
-            setOnClickListener {
-                val ref = refInput.text.toString().toDoubleOrNull()
-                if (ref == null || ref <= 0 || smoothed < 1f) {
-                    Toast.makeText(context, "Wpisz wartość wzorca i oświetl czujnik", Toast.LENGTH_SHORT).show()
+        setContent {
+            val isDark = when (themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            LaunchedEffect(isDark) {
+                val barStyle = if (isDark) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 } else {
-                    prefs.edit().putFloat("custom", (ref / smoothed).toFloat()).putInt("light", LIGHTS.lastIndex).apply()
-                    lightIdx = LIGHTS.lastIndex; refresh()
-                    Toast.makeText(context, "Skalibrowano", Toast.LENGTH_SHORT).show()
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT,
+                    )
+                }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+            }
+
+            PpfdMeterTheme(themeMode = themeMode) {
+                PpfdMeterApp(
+                    hasSensor = hasSensor,
+                    smoothedLux = smoothedLux,
+                    isFrozen = isFrozen,
+                    lightIdx = lightIdx,
+                    customFactor = customFactor,
+                    hours = hours,
+                    autoHours = autoHours,
+                    selectedPlantId = selectedPlantId,
+                    selectedStageId = selectedStageId,
+                    themeMode = themeMode,
+                    onToggleFreeze = { isFrozen = !isFrozen },
+                    onSelectPlantAndStage = { plant, stage ->
+                        selectedPlantId = plant.id
+                        if (stage != null) {
+                            selectedStageId = stage.id
+                        }
+                        val target = plant.resolveTarget(stage?.id ?: selectedStageId)
+                        if (autoHours) {
+                            hours = target.hours.coerceIn(MIN_HOURS, MAX_HOURS)
+                        }
+                        savePlantSelection(plant.id, selectedStageId, hours)
+                    },
+                    onSelectStage = { stage ->
+                        selectedStageId = stage.id
+                        if (autoHours) {
+                            hours = stage.hours.coerceIn(MIN_HOURS, MAX_HOURS)
+                        }
+                        savePlantSelection(selectedPlantId, stage.id, hours)
+                    },
+                    onChangeHours = { newHours ->
+                        hours = newHours.coerceIn(MIN_HOURS, MAX_HOURS)
+                        prefs.edit().putInt("hours", hours).apply()
+                    },
+                    onToggleAutoHours = { enabled ->
+                        autoHours = enabled
+                        prefs.edit().putBoolean("auto_hours", enabled).apply()
+                        if (enabled) {
+                            val activePlant = findPlantById(selectedPlantId) ?: PLANTS.first()
+                            val target = activePlant.resolveTarget(selectedStageId)
+                            hours = target.hours.coerceIn(MIN_HOURS, MAX_HOURS)
+                            prefs.edit().putInt("hours", hours).apply()
+                        }
+                    },
+                    onSelectLightSource = { idx ->
+                        lightIdx = idx.coerceIn(0, LIGHT_SOURCES.lastIndex)
+                        prefs.edit().putInt("light", lightIdx).apply()
+                    },
+                    onCalibrate = { newFactor ->
+                        customFactor = newFactor.toFloat()
+                        lightIdx = LIGHT_SOURCES.lastIndex
+                        prefs.edit()
+                            .putFloat("custom", customFactor)
+                            .putInt("light", lightIdx)
+                            .apply()
+                    },
+                    onResetCalibration = {
+                        lightIdx = 0
+                        prefs.edit().putInt("light", lightIdx).apply()
+                    },
+                    onSelectTheme = { mode ->
+                        themeMode = mode
+                        prefs.edit().putString("theme_mode", mode.key).apply()
+                    },
+                )
+            }
+        }
+    }
+
+    private fun loadPreferences() {
+        lightIdx = prefs.getInt("light", 0).coerceIn(0, LIGHT_SOURCES.lastIndex)
+        customFactor = prefs.getFloat("custom", DEFAULT_CUSTOM_FACTOR)
+        hours = prefs.getInt("hours", 12).coerceIn(MIN_HOURS, MAX_HOURS)
+        autoHours = prefs.getBoolean("auto_hours", true)
+        themeMode = ThemeMode.fromKey(prefs.getString("theme_mode", null))
+
+        val savedPlantId = prefs.getString("plant_id", null)
+        selectedPlantId = if (savedPlantId != null && findPlantById(savedPlantId) != null) {
+            savedPlantId
+        } else if (prefs.contains("plant")) {
+            val legacyIdx = prefs.getInt("plant", 0)
+            LEGACY_PLANT_IDS.getOrElse(legacyIdx) { "monstera" }
+        } else {
+            "monstera"
+        }
+
+        val savedStageId = prefs.getString("stage_id", null)
+        selectedStageId = savedStageId?.takeIf { id -> CANNABIS_STAGES.any { it.id == id } } ?: "vegetative"
+    }
+
+    private fun savePlantSelection(plantId: String, stageId: String, currentHours: Int) {
+        prefs.edit()
+            .putString("plant_id", plantId)
+            .putString("stage_id", stageId)
+            .putInt("hours", currentHours)
+            .apply()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lightSensor?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        sensorManager.unregisterListener(this)
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        if (isFrozen) return
+        val lux = event.values.firstOrNull() ?: return
+        smoothedLux = LightMeterMath.smoothLux(smoothedLux, lux)
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+}
+
+@Composable
+private fun PpfdMeterApp(
+    hasSensor: Boolean,
+    smoothedLux: Float,
+    isFrozen: Boolean,
+    lightIdx: Int,
+    customFactor: Float,
+    hours: Int,
+    autoHours: Boolean,
+    selectedPlantId: String,
+    selectedStageId: String,
+    themeMode: ThemeMode,
+    onToggleFreeze: () -> Unit,
+    onSelectPlantAndStage: (Plant, GrowthStage?) -> Unit,
+    onSelectStage: (GrowthStage) -> Unit,
+    onChangeHours: (Int) -> Unit,
+    onToggleAutoHours: (Boolean) -> Unit,
+    onSelectLightSource: (Int) -> Unit,
+    onCalibrate: (Double) -> Unit,
+    onResetCalibration: () -> Unit,
+    onSelectTheme: (ThemeMode) -> Unit,
+) {
+    var currentTab by remember { mutableStateOf(AppTab.METER) }
+    var detailPlantId by remember { mutableStateOf<String?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    val activePlant = remember(selectedPlantId) {
+        findPlantById(selectedPlantId) ?: PLANTS.first()
+    }
+    val activeTarget = remember(activePlant, selectedStageId) {
+        activePlant.resolveTarget(selectedStageId)
+    }
+    val activeLightSource = remember(lightIdx) {
+        LIGHT_SOURCES.getOrElse(lightIdx) { LIGHT_SOURCES.first() }
+    }
+    val effectiveFactor = remember(lightIdx, customFactor) {
+        LightMeterMath.effectiveFactor(lightIdx, customFactor)
+    }
+
+    val detailPlant = remember(detailPlantId) { findPlantById(detailPlantId) }
+    if (detailPlant != null) {
+        BackHandler { detailPlantId = null }
+        PlantDetailScreen(
+            plant = detailPlant,
+            initialStageId = if (detailPlant.id == activePlant.id) selectedStageId else null,
+            onBack = { detailPlantId = null },
+            onApplyForMeter = { plant, stage ->
+                onSelectPlantAndStage(plant, stage)
+                detailPlantId = null
+                currentTab = AppTab.METER
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+        return
+    }
+
+    val cs = MaterialTheme.colorScheme
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = cs.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            NavigationBar(
+                containerColor = cs.surface,
+            ) {
+                AppTab.entries.forEach { tab ->
+                    val selected = tab == currentTab
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = { currentTab = tab },
+                        icon = {
+                            Icon(
+                                imageVector = tab.icon,
+                                contentDescription = tab.label,
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = tab.label,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = cs.onPrimaryContainer,
+                            selectedTextColor = cs.primary,
+                            indicatorColor = cs.primaryContainer,
+                            unselectedIconColor = cs.onSurfaceVariant,
+                            unselectedTextColor = cs.onSurfaceVariant,
+                        ),
+                    )
                 }
             }
-        })
-        settings.addView(cal)
-        infoView = text("", 13f, color = MUTED).apply { setPadding(0, dp(8), 0, 0) }
-        settings.addView(infoView)
-        val toggle = text("Ustawienia  ▾", 15f, true, "#3F7D4F").apply {
-            setOnClickListener {
-                val open = settings.visibility == View.GONE
-                settings.visibility = if (open) View.VISIBLE else View.GONE
-                text = if (open) "Ustawienia  ▴" else "Ustawienia  ▾"
-            }
-        }
-        root.addView(card(toggle, settings))
+        },
+    ) { innerPadding ->
+        val contentModifier = Modifier.padding(innerPadding)
+        when (currentTab) {
+            AppTab.METER -> MeterScreen(
+                plant = activePlant,
+                target = activeTarget,
+                hasSensor = hasSensor,
+                smoothedLux = smoothedLux,
+                factor = effectiveFactor,
+                lightSource = activeLightSource,
+                hours = hours,
+                isFrozen = isFrozen,
+                onToggleFreeze = onToggleFreeze,
+                onSelectStage = onSelectStage,
+                onSelectHours = onChangeHours,
+                onOpenPlantPicker = { currentTab = AppTab.PLANTS },
+                onOpenPlantDetail = { detailPlantId = activePlant.id },
+                onOpenSettings = { currentTab = AppTab.SETTINGS },
+                modifier = contentModifier,
+            )
 
-        root.addView(text("Czujnik telefonu mierzy luksy, a PPFD jest z nich przeliczane. Dokładność to ok. ±20–30% dla białych LED. " +
-            "Zakresy dla roślin są orientacyjne.", 11f, color = MUTED).apply { setPadding(dp(4), dp(14), dp(4), 0) })
+            AppTab.PLANTS -> PlantListScreen(
+                activePlantId = activePlant.id,
+                activeStageId = selectedStageId,
+                onOpenDetail = { plant -> detailPlantId = plant.id },
+                onSelectStageForMeter = { plant, stage ->
+                    onSelectPlantAndStage(plant, stage)
+                    currentTab = AppTab.METER
+                },
+                modifier = contentModifier,
+            )
 
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.parseColor(BG)); addView(root) }
-        scroll.setOnApplyWindowInsetsListener { v, ins ->
-            v.setPadding(0, ins.systemWindowInsetTop, 0, ins.systemWindowInsetBottom); ins
-        }
-        window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        setContentView(scroll)
-        refresh()
-    }
-
-    private fun adapter(items: List<String>) =
-        object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, items) {
-            override fun getView(p: Int, v: View?, g: ViewGroup): View =
-                (super.getView(p, v, g) as TextView).apply { setTextColor(Color.parseColor(INK)); textSize = 17f }
-        }
-
-    private fun sel(f: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
-        override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = f(pos)
-        override fun onNothingSelected(p: AdapterView<*>?) {}
-    }
-
-    private fun refresh() {
-        val ppfd = smoothed * factor()
-        ppfdView.text = if (sensor == null) "brak czujnika" else "%.0f".format(ppfd)
-        bar.min = plant.minPpfd.toFloat(); bar.max = plant.maxPpfd.toFloat(); bar.value = ppfd.toFloat()
-        targetView.text = "Cel dla tej rośliny: ${plant.minPpfd}–${plant.maxPpfd}, ok. ${plant.hours} h dziennie"
-        val dli = ppfd * 3600 * hours / 1e6
-        infoView.text = "Współczynnik: %.4f PPFD/lx · %.0f lx · DLI %.1f mol/m²/dobę".format(factor(), smoothed, dli)
-        val (msg, color) = when {
-            ppfd < plant.minPpfd * 0.5 -> "Za ciemno" to "#C62828"
-            ppfd < plant.minPpfd -> "Trochę za mało światła" to "#E08A00"
-            ppfd <= plant.maxPpfd -> "W sam raz" to "#2E7D32"
-            ppfd <= plant.maxPpfd * 1.3 -> "Trochę za jasno" to "#E08A00"
-            else -> "Za jasno" to "#C62828"
-        }
-        verdictView.text = msg; verdictView.setTextColor(Color.parseColor(color))
-
-        careBox.removeAllViews()
-        careBox.addView(text(plant.latin, 13f, color = MUTED).apply { setTypeface(null, Typeface.ITALIC) })
-        plant.care.forEach { (h, t) ->
-            careBox.addView(text(h, 13f, true, "#3F7D4F").apply { setPadding(0, dp(12), 0, 0) })
-            careBox.addView(text(t, 15f))
+            AppTab.SETTINGS -> SettingsScreen(
+                themeMode = themeMode,
+                lightIdx = lightIdx,
+                customFactor = customFactor,
+                hours = hours,
+                autoHours = autoHours,
+                smoothedLux = smoothedLux,
+                hasSensor = hasSensor,
+                onSelectTheme = onSelectTheme,
+                onSelectLightSource = onSelectLightSource,
+                onChangeHours = onChangeHours,
+                onToggleAutoHours = onToggleAutoHours,
+                onCalibrate = onCalibrate,
+                onResetCalibration = onResetCalibration,
+                onShowMessage = { msg ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar(msg)
+                    }
+                },
+                modifier = contentModifier,
+            )
         }
     }
-
-    override fun onResume() { super.onResume(); sensor?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }; refresh() }
-    override fun onPause() { super.onPause(); sm.unregisterListener(this) }
-    override fun onSensorChanged(e: SensorEvent) {
-        val lux = e.values[0]
-        smoothed = if (smoothed == 0f) lux else smoothed * 0.8f + lux * 0.2f
-        refresh()
-    }
-    override fun onAccuracyChanged(s: Sensor?, a: Int) {}
 }
