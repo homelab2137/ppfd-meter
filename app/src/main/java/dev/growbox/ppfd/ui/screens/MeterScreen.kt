@@ -47,7 +47,9 @@ import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.TargetSpec
 import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.LightMode
-import dev.growbox.ppfd.model.ppfdRangeForHours
+import dev.growbox.ppfd.model.PpfdTarget
+import dev.growbox.ppfd.model.ppfdRangeText
+import dev.growbox.ppfd.model.ppfdTargetForHours
 import dev.growbox.ppfd.model.LightSource
 import dev.growbox.ppfd.model.LightVerdict
 import dev.growbox.ppfd.ui.components.AppIcons
@@ -95,10 +97,10 @@ fun MeterScreen(
     val ppfd = lux?.let { LightMeterMath.calculatePpfd(it.toDouble(), lightSource.factor) }
     val dli = LightMeterMath.calculateDli(ppfd ?: 0.0, hours)
     // Hours only mean something for a lamp; a window is judged against the plant's own range.
-    val (minPpfd, maxPpfd) = if (isLamp) {
-        ppfdRangeForHours(target.minPpfd, target.maxPpfd, target.hours, hours)
+    val (minPpfd, maxPpfd, tooFewHours) = if (isLamp) {
+        ppfdTargetForHours(target.minPpfd, target.maxPpfd, target.hours, hours)
     } else {
-        target.minPpfd to target.maxPpfd
+        PpfdTarget(target.minPpfd, target.maxPpfd)
     }
     val verdict = LightMeterMath.evaluatePpfd(ppfd ?: 0.0, minPpfd, maxPpfd)
     val dliVerdict = LightMeterMath.evaluateDli(dli, target.minDli, target.maxDli)
@@ -301,6 +303,15 @@ fun MeterScreen(
                 )
             }
 
+            if (tooFewHours) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "Za mało godzin świecenia dla tej rośliny. Wydłuż czas.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = semantic.warningFg,
+                )
+            }
+
             if (!isLamp) {
                 Spacer(Modifier.height(10.dp))
                 Text(
@@ -322,7 +333,7 @@ fun MeterScreen(
             ) {
                 MetricTile(
                     label = "Cel PPFD",
-                    value = "$minPpfd–$maxPpfd",
+                    value = ppfdRangeText(minPpfd, maxPpfd),
                     sub = "µmol/m²/s",
                     modifier = Modifier.weight(1f),
                 )

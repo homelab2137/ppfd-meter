@@ -54,6 +54,7 @@ import dev.growbox.ppfd.model.LightSource
 import dev.growbox.ppfd.model.WINDOW_LIGHT
 import dev.growbox.ppfd.model.activeLight
 import dev.growbox.ppfd.model.availableLamps
+import dev.growbox.ppfd.model.replacedCalibrationNote
 import dev.growbox.ppfd.model.MAX_HOURS
 import dev.growbox.ppfd.model.MIN_HOURS
 import dev.growbox.ppfd.ui.components.BotanicalCard
@@ -106,6 +107,7 @@ fun SettingsScreen(
             onDismissRequest = { pending = null },
             title = { Text("Zapisać kalibrację?") },
             text = {
+                val replaced = replacedCalibrationNote(calibration)
                 Text(
                     String.format(
                         Locale.US,
@@ -115,7 +117,7 @@ fun SettingsScreen(
                         ready.lux,
                         ready.factor,
                         light.mode.label,
-                    ),
+                    ) + replaced?.let { "\n\n$it" }.orEmpty(),
                 )
             },
             confirmButton = {

@@ -14,7 +14,13 @@ import dev.growbox.ppfd.model.availableLamps
 import dev.growbox.ppfd.model.loadCalibration
 import dev.growbox.ppfd.model.loadLightSettings
 import dev.growbox.ppfd.model.loadPhotoperiod
-import dev.growbox.ppfd.model.ppfdRangeForHours
+import dev.growbox.ppfd.CANNABIS_STAGES
+import dev.growbox.ppfd.model.MAX_HOURS
+import dev.growbox.ppfd.model.MIN_HOURS
+import dev.growbox.ppfd.model.PpfdTarget
+import dev.growbox.ppfd.model.ppfdRangeText
+import dev.growbox.ppfd.model.ppfdTargetForHours
+import dev.growbox.ppfd.model.replacedCalibrationNote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -142,10 +148,56 @@ class LightSettingsTest {
         assertTrue(loadPhotoperiod(untouched, 12).auto)
     }
 
+    private fun monstera(hours: Int) = ppfdTargetForHours(150, 300, plantHours = 12, hours = hours)
+
     @Test
-    fun ppfdTargetKeepsTheDailyTotal() {
-        assertEquals(150 to 300, ppfdRangeForHours(150, 300, plantHours = 12, hours = 12))
-        assertEquals(113 to 225, ppfdRangeForHours(150, 300, plantHours = 12, hours = 16))
-        assertEquals(300 to 600, ppfdRangeForHours(150, 300, plantHours = 12, hours = 6))
+    fun plantsOwnHoursKeepThePlantsRange() {
+        assertEquals(PpfdTarget(150, 300), monstera(12))
+    }
+
+    @Test
+    fun moreHoursLowerTheRange() {
+        assertEquals(PpfdTarget(113, 225), monstera(16))
+        assertEquals(PpfdTarget(75, 150), monstera(24))
+    }
+
+    @Test
+    fun fewerHoursRaiseOnlyTheMinimum() {
+        assertEquals(PpfdTarget(200, 300), monstera(9))
+    }
+
+    @Test
+    fun atTheBoundaryTheRangeIsThePlantsMaximum() {
+        assertEquals(PpfdTarget(300, 300), monstera(6))
+        assertEquals("300", ppfdRangeText(300, 300))
+        assertEquals("150\u2013300", ppfdRangeText(150, 300))
+    }
+
+    @Test
+    fun tooFewHoursKeepThePlantsRange() {
+        val tooFew = PpfdTarget(150, 300, tooFewHours = true)
+        assertEquals(tooFew, monstera(5))
+        assertEquals(tooFew, monstera(1))
+    }
+
+    @Test
+    fun cannabisStageNeverExceedsItsMaximum() {
+        val stage = CANNABIS_STAGES.first { it.id == "vegetative" }
+        fun at(hours: Int) = ppfdTargetForHours(stage.minPpfd, stage.maxPpfd, stage.hours, hours)
+        for (hours in MIN_HOURS..MAX_HOURS) assertTrue(at(hours).maxPpfd <= stage.maxPpfd)
+        for (hours in MIN_HOURS until stage.hours) assertEquals(stage.maxPpfd, at(hours).maxPpfd)
+        assertTrue(at(1).tooFewHours)
+        assertFalse(at(stage.hours).tooFewHours)
+    }
+
+    @Test
+    fun savingOverACalibrationSaysWhichOneIsLost() {
+        assertEquals(null, replacedCalibrationNote(Calibration.None))
+        assertEquals(null, replacedCalibrationNote(Calibration.Invalid))
+        val window = Calibration.Valid(0.02f, null, LightMode.WINDOW)
+        assertEquals("Zast\u0105pi obecn\u0105 kalibracj\u0119 (dla: Okno).", replacedCalibrationNote(window))
+        // A v1.1 calibration is used for lamps, so that is what gets lost.
+        val legacy = Calibration.Valid(0.02f, null)
+        assertEquals("Zast\u0105pi obecn\u0105 kalibracj\u0119 (dla: Lampa).", replacedCalibrationNote(legacy))
     }
 }

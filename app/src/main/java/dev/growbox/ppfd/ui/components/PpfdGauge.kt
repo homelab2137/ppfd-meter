@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.LightVerdict
+import dev.growbox.ppfd.model.ppfdRangeText
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 import kotlin.math.PI
 import kotlin.math.cos
@@ -270,7 +271,11 @@ fun PpfdArcGauge(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "Zakres optymalny: $minPpfd–$maxPpfd",
+                    text = if (minPpfd == maxPpfd) {
+                        "Optymalnie: $maxPpfd"
+                    } else {
+                        "Zakres optymalny: ${ppfdRangeText(minPpfd, maxPpfd)}"
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = colorScheme.onSurfaceVariant,
                 )

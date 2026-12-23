@@ -76,6 +76,11 @@ sealed interface Calibration {
     }
 }
 
+/** Warning for the save dialog: only one calibration is kept. Null when there is none to lose. */
+fun replacedCalibrationNote(current: Calibration): String? = (current as? Calibration.Valid)?.let {
+    "Zastąpi obecną kalibrację (dla: ${it.mode.label})."
+}
+
 sealed interface CalibrationCheck {
     data class Ready(val referencePpfd: Double, val lux: Float, val factor: Double) : CalibrationCheck
     data class Rejected(val message: String) : CalibrationCheck
