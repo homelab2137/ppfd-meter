@@ -25,6 +25,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Adds createDebugUnitTestCoverageReport (JaCoCo XML and HTML).
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = false
             if (System.getenv("KEYSTORE_FILE") != null) signingConfig = signingConfigs.getByName("release")
@@ -35,6 +39,18 @@ android {
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.extensions.configure<JacocoTaskExtension> {
+                    // Robolectric loads app classes without a code location; JaCoCo skips those by default.
+                    isIncludeNoLocationClasses = true
+                    excludes = listOf("jdk.internal.*")
+                }
+            }
+        }
+    }
 }
 
 dependencies {
@@ -50,5 +66,10 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
 }

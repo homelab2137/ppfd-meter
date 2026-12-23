@@ -18,3 +18,5 @@ Signing key: the release keystore (alias `release`) and its password are kept ou
 
 ## Checks
 Pull requests and pushes to `master` run unit tests, lint and a debug build on GitHub-hosted runners (`.github/workflows/ci.yml`). Release tags run the unit tests before building the signed APK.
+
+Unit tests with a coverage report (JaCoCo XML and HTML in `app/build/reports/coverage/test/debug/`): `./gradlew :app:createDebugUnitTestCoverageReport`.
