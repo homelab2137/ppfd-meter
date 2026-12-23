@@ -1,58 +1,5 @@
 package dev.growbox.ppfd.model
 
-/**
- * Light source preset with approximate PPFD-per-lux conversion factor
- * (µmol/m²/s per lx).
- */
-data class LightSource(
-    val id: String,
-    val label: String,
-    val shortLabel: String,
-    val description: String,
-    val factor: Double,
-    val isCustom: Boolean = false,
-)
-
-val LIGHT_SOURCES: List<LightSource> = listOf(
-    LightSource(
-        id = "white_led_full",
-        label = "Biała LED, pełne spektrum (3500–5000 K)",
-        shortLabel = "Biała LED (pełne spektrum)",
-        description = "Panele quantum board, żarówki full-spectrum i większość nowoczesnych lamp do roślin.",
-        factor = 0.0170,
-    ),
-    LightSource(
-        id = "white_led_warm",
-        label = "Biała LED, ciepła (2700–3000 K)",
-        shortLabel = "Biała LED (ciepła)",
-        description = "Ciepłe diody LED o większym udziale pasma czerwonego.",
-        factor = 0.0150,
-    ),
-    LightSource(
-        id = "white_led_cool",
-        label = "Biała LED, zimna (6000 K+)",
-        shortLabel = "Biała LED (zimna)",
-        description = "Chłodne światło białe do rozsad, wegetacji i świetlówek LED.",
-        factor = 0.0160,
-    ),
-    LightSource(
-        id = "sunlight",
-        label = "Światło dzienne (słońce)",
-        shortLabel = "Światło dzienne",
-        description = "Naturalne światło słoneczne na parapecie, balkonie lub w szklarni.",
-        factor = 0.0185,
-    ),
-    LightSource(
-        id = "custom",
-        label = "Własna kalibracja",
-        shortLabel = "Własna kalibracja",
-        description = "Współczynnik wyznaczony na podstawie referencyjnego miernika PAR/PPFD.",
-        factor = 0.0,
-        isCustom = true,
-    ),
-)
-
-const val DEFAULT_CUSTOM_FACTOR = 0.017f
 const val MIN_HOURS = 1
 const val MAX_HOURS = 24
 
@@ -68,15 +15,6 @@ enum class LightVerdict(
 }
 
 object LightMeterMath {
-    fun effectiveFactor(lightIdx: Int, customFactor: Float): Double {
-        val source = LIGHT_SOURCES.getOrElse(lightIdx) { LIGHT_SOURCES[0] }
-        return if (source.isCustom) {
-            customFactor.toDouble().takeIf(::isPlausibleFactor) ?: DEFAULT_CUSTOM_FACTOR.toDouble()
-        } else {
-            source.factor
-        }
-    }
-
     fun calculatePpfd(lux: Double, factor: Double): Double =
         (lux.coerceAtLeast(0.0) * factor.coerceAtLeast(0.0))
 

@@ -1,6 +1,5 @@
 package dev.growbox.ppfd
 
-import dev.growbox.ppfd.model.LIGHT_SOURCES
 import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.LightVerdict
 import org.junit.Assert.assertEquals
@@ -30,15 +29,6 @@ class LightMeterMathTest {
         assertEquals(LightVerdict.OPTIMAL, LightMeterMath.evaluatePpfd(600.0, 300, 600))
         assertEquals(LightVerdict.SLIGHTLY_HIGH, LightMeterMath.evaluatePpfd(720.0, 300, 600))
         assertEquals(LightVerdict.TOO_BRIGHT, LightMeterMath.evaluatePpfd(850.0, 300, 600))
-    }
-
-    @Test
-    fun effectiveFactorHandlesPresetsAndCustom() {
-        assertEquals(0.0170, LightMeterMath.effectiveFactor(0, 0.02f), 0.00001)
-        assertEquals(0.0185, LightMeterMath.effectiveFactor(3, 0.02f), 0.00001)
-        assertEquals(0.0215, LightMeterMath.effectiveFactor(LIGHT_SOURCES.lastIndex, 0.0215f), 0.0001)
-        // An implausible stored factor is never used.
-        assertEquals(0.0170, LightMeterMath.effectiveFactor(LIGHT_SOURCES.lastIndex, 0.1125f), 0.0001)
     }
 
     @Test

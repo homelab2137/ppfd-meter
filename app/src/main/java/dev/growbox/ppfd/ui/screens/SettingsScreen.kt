@@ -46,12 +46,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.model.Calibration
 import dev.growbox.ppfd.model.CalibrationCheck
-import dev.growbox.ppfd.model.DEFAULT_CUSTOM_FACTOR
-import dev.growbox.ppfd.model.LIGHT_SOURCES
+import dev.growbox.ppfd.model.CUSTOM_LAMP
 import dev.growbox.ppfd.model.LightMeterMath
+import dev.growbox.ppfd.model.LightMode
+import dev.growbox.ppfd.model.LightSettings
+import dev.growbox.ppfd.model.LightSource
+import dev.growbox.ppfd.model.WINDOW_LIGHT
+import dev.growbox.ppfd.model.activeLight
+import dev.growbox.ppfd.model.availableLamps
+import dev.growbox.ppfd.model.replacedCalibrationNote
 import dev.growbox.ppfd.model.MAX_HOURS
 import dev.growbox.ppfd.model.MIN_HOURS
 import dev.growbox.ppfd.ui.components.BotanicalCard
+import dev.growbox.ppfd.ui.components.LightModeSelector
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 import dev.growbox.ppfd.ui.theme.ThemeMode
 import java.text.SimpleDateFormat
@@ -64,14 +71,17 @@ private val HOURS_PRESETS = listOf(10, 12, 16, 18, 20, 24)
 @Composable
 fun SettingsScreen(
     themeMode: ThemeMode,
-    lightIdx: Int,
+    light: LightSettings,
     calibration: Calibration,
     hours: Int,
     autoHours: Boolean,
     lux: Float?,
     hasSensor: Boolean,
     onSelectTheme: (ThemeMode) -> Unit,
-    onSelectLightSource: (Int) -> Unit,
+    onSelectMode: (LightMode) -> Unit,
+    onSelectLamp: (String) -> Unit,
+    onSetWindowCalibrated: (Boolean) -> Unit,
+    onMoveCalibrationToWindow: () -> Unit,
     onChangeHours: (Int) -> Unit,
     onToggleAutoHours: (Boolean) -> Unit,
     onCheckCalibration: (Double?) -> CalibrationCheck,
@@ -83,8 +93,9 @@ fun SettingsScreen(
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
     val saved = calibration as? Calibration.Valid
-    val currentFactor = LightMeterMath.effectiveFactor(lightIdx, saved?.factor ?: DEFAULT_CUSTOM_FACTOR)
-    val currentPpfd = LightMeterMath.calculatePpfd(lux?.toDouble() ?: 0.0, currentFactor)
+    val active = activeLight(light, calibration)
+    val isLamp = light.mode == LightMode.LAMP
+    val currentPpfd = LightMeterMath.calculatePpfd(lux?.toDouble() ?: 0.0, active.factor)
     val currentDli = LightMeterMath.calculateDli(currentPpfd, hours)
 
     var refInput by remember { mutableStateOf("") }
@@ -96,14 +107,17 @@ fun SettingsScreen(
             onDismissRequest = { pending = null },
             title = { Text("Zapisać kalibrację?") },
             text = {
+                val replaced = replacedCalibrationNote(calibration)
                 Text(
                     String.format(
                         Locale.US,
-                        "Miernik: %.0f PPFD\nCzujnik telefonu: %.0f lx\nWspółczynnik: %.4f PPFD/lx",
+                        "Miernik: %.0f PPFD\nCzujnik telefonu: %.0f lx\nWspółczynnik: %.4f PPFD/lx\n" +
+                            "Będzie działać tylko dla: %s.",
                         ready.referencePpfd,
                         ready.lux,
                         ready.factor,
-                    ),
+                        light.mode.label,
+                    ) + replaced?.let { "\n\n$it" }.orEmpty(),
                 )
             },
             confirmButton = {
@@ -183,69 +197,47 @@ fun SettingsScreen(
             }
         }
 
-        // Light source profile selector
+        // Window or lamp, with the factor behind each choice
         BotanicalCard {
             Text(
-                text = "Rodzaj źródła światła",
+                text = "Źródło światła",
                 style = MaterialTheme.typography.titleMedium,
                 color = cs.onSurface,
             )
             Text(
-                text = "Wybierz spektrum lampy, aby przeliczyć luksy na przybliżone PPFD.",
+                text = "Liczby to przelicznik luksów na PPFD. Dla lamp czerwono-niebieskich potrzebna jest kalibracja.",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
             )
+            LightModeSelector(selected = light.mode, onSelect = onSelectMode)
+            Spacer(Modifier.height(10.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LIGHT_SOURCES.forEachIndexed { index, source ->
-                    val selected = index == lightIdx
-                    val enabled = !source.isCustom || saved != null
-                    val displayedFactor = if (source.isCustom) saved?.factor?.toDouble() else source.factor
-                    Surface(
-                        onClick = { onSelectLightSource(index) },
-                        enabled = enabled,
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected) cs.primaryContainer.copy(alpha = 0.5f) else cs.surfaceContainerLow,
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) cs.primary.copy(alpha = 0.55f) else semantic.cardBorder,
-                        ),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(
-                                selected = selected,
-                                onClick = { onSelectLightSource(index) },
-                                enabled = enabled,
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = source.label,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (enabled) cs.onSurface else cs.onSurfaceVariant,
-                                )
-                                Text(
-                                    text = if (enabled) source.description else "Najpierw skalibruj poniżej.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = cs.onSurfaceVariant,
-                                )
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = displayedFactor?.let { String.format(Locale.US, "%.4f", it) } ?: "—",
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontFeatureSettings = "tnum",
-                                ),
-                                color = cs.primary,
-                            )
-                        }
+                if (isLamp) {
+                    availableLamps(calibration).forEach { lamp ->
+                        LightRow(
+                            source = if (lamp.id == active.id) active else lamp,
+                            factor = if (lamp.isCustom) saved?.factor?.toDouble() else lamp.factor,
+                            selected = lamp.id == active.id,
+                            onClick = { onSelectLamp(lamp.id) },
+                        )
+                    }
+                } else {
+                    val calibratedForWindow = saved?.mode == LightMode.WINDOW
+                    LightRow(
+                        source = WINDOW_LIGHT,
+                        factor = WINDOW_LIGHT.factor,
+                        selected = !active.isCustom,
+                        onClick = { onSetWindowCalibrated(false) },
+                    )
+                    if (calibratedForWindow) {
+                        LightRow(
+                            source = CUSTOM_LAMP,
+                            factor = saved?.factor?.toDouble(),
+                            selected = active.isCustom,
+                            onClick = { onSetWindowCalibrated(true) },
+                        )
                     }
                 }
             }
@@ -254,7 +246,7 @@ fun SettingsScreen(
         // Photoperiod & DLI hours
         BotanicalCard {
             Text(
-                text = "Fotoperiod (godziny światła na dobę)",
+                text = "Godziny świecenia lampy na dobę",
                 style = MaterialTheme.typography.titleMedium,
                 color = cs.onSurface,
             )
@@ -271,7 +263,7 @@ fun SettingsScreen(
                         color = cs.onSurface,
                     )
                     Text(
-                        text = "Zmiana fazy (np. Wegetacja 18/6 -> Kwitnienie 12/12) ustawi domyślny czas świecenia.",
+                        text = "Po ręcznej zmianie godzin wyłącza się. Włącz, aby wrócić do godzin rośliny.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -337,7 +329,8 @@ fun SettingsScreen(
                 color = cs.onSurface,
             )
             Text(
-                text = "Zmierz natężenie miernikiem PAR/PPFD w tym samym punkcie, wpisz odczyt poniżej i naciśnij Kalibruj.",
+                text = "Zmierz miernikiem PAR/PPFD w tym samym punkcie, wpisz odczyt i naciśnij Kalibruj. " +
+                    "Kalibracja będzie działać dla: ${light.mode.label}.",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
@@ -367,7 +360,11 @@ fun SettingsScreen(
                     Text("Aktualnie przeliczone", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                     Text(
                         text = if (lux != null) {
-                            String.format(Locale.US, "%.0f PPFD · DLI %.1f", currentPpfd, currentDli)
+                            if (isLamp) {
+                                String.format(Locale.US, "%.0f PPFD · DLI %.1f", currentPpfd, currentDli)
+                            } else {
+                                String.format(Locale.US, "%.0f PPFD", currentPpfd)
+                            }
                         } else {
                             "--"
                         },
@@ -422,16 +419,35 @@ fun SettingsScreen(
                         "Zapisana kalibracja jest błędna i nie jest używana. Skalibruj ponownie lub ją usuń."
                     is Calibration.Valid -> String.format(
                         Locale.US,
-                        "Zapisany współczynnik: %.4f PPFD/lx. Data: %s.",
+                        "Zapisany współczynnik: %.4f PPFD/lx. Data: %s.\n%s",
                         calibration.factor,
                         calibration.savedAtMs?.let {
                             SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date(it))
                         } ?: "nieznana",
+                        when (calibration.madeFor) {
+                            null -> "Ze starszej wersji: działa dla lampy (Własna kalibracja). " +
+                                "Jeśli robiono ją przy oknie, przenieś ją."
+                            else -> "Działa tylko dla: ${calibration.mode.label}."
+                        },
                     )
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (calibration == Calibration.Invalid) semantic.warningFg else cs.onSurfaceVariant,
             )
+
+            if (saved != null && saved.madeFor == null) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        onMoveCalibrationToWindow()
+                        onShowMessage("Kalibracja przypisana do okna")
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text("To kalibracja z okna")
+                }
+            }
 
             if (calibration != Calibration.None) {
                 Spacer(Modifier.height(8.dp))
@@ -456,12 +472,55 @@ fun SettingsScreen(
             HorizontalDivider(color = semantic.cardBorder)
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Czujnik światła w telefonie mierzy natężenie w luksach (pasmo widzialne dla ludzkiego oka), z którego aplikacja szacuje PPFD (400–700 nm). Dla białych diod LED dokładność wynosi ok. ±20–30%. Dla wąskopasmowych lamp czerwono-niebieskich zalecana jest kalibracja miernikiem wzorcowym. Wartości dla roślin i faz wzrostu mają charakter orientacyjny (ogrodniczy).",
+                text = "Czujnik telefonu mierzy luksy, czyli światło widziane przez oko. Aplikacja szacuje z nich PPFD (światło dla roślin). Wynik to szacunek: czujniki telefonów się różnią i nie znamy błędu Twojego. Dla lamp czerwono-niebieskich zrób kalibrację. Zakresy dla roślin są orientacyjne.",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
             )
         }
 
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun LightRow(source: LightSource, factor: Double?, selected: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val semantic = LocalBotanicalColors.current
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) cs.primaryContainer.copy(alpha = 0.5f) else cs.surfaceContainerLow,
+        border = BorderStroke(1.dp, if (selected) cs.primary.copy(alpha = 0.55f) else semantic.cardBorder),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = selected, onClick = onClick)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = source.label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    color = cs.onSurface,
+                )
+                Text(
+                    text = source.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = factor?.let { String.format(Locale.US, "%.4f", it) } ?: "—",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = cs.primary,
+            )
+        }
     }
 }

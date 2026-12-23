@@ -31,24 +31,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.growbox.ppfd.model.DEFAULT_CUSTOM_FACTOR
 import dev.growbox.ppfd.model.Calibration
 import dev.growbox.ppfd.model.CalibrationCheck
-import dev.growbox.ppfd.model.LIGHT_SOURCES
-import dev.growbox.ppfd.model.LightMeterMath
+import dev.growbox.ppfd.model.LightMode
+import dev.growbox.ppfd.model.LightSettings
 import dev.growbox.ppfd.model.LiveReading
-import dev.growbox.ppfd.model.MAX_HOURS
-import dev.growbox.ppfd.model.MIN_HOURS
+import dev.growbox.ppfd.model.Photoperiod
+import dev.growbox.ppfd.model.PrefKeys
+import dev.growbox.ppfd.model.SensorRange
+import dev.growbox.ppfd.model.activeLight
+import dev.growbox.ppfd.model.availableLamps
+import dev.growbox.ppfd.model.afterCalibration
+import dev.growbox.ppfd.model.afterCalibrationRemoved
+import dev.growbox.ppfd.model.afterMovedToWindow
 import dev.growbox.ppfd.model.checkCalibration
 import dev.growbox.ppfd.model.isSaturated
-import dev.growbox.ppfd.model.resolveLightIdx
+import dev.growbox.ppfd.model.loadCalibration
+import dev.growbox.ppfd.model.loadLightSettings
+import dev.growbox.ppfd.model.loadPhotoperiod
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.screens.MeterScreen
 import dev.growbox.ppfd.ui.screens.PlantDetailScreen
@@ -67,6 +73,7 @@ private enum class AppTab(val label: String, val icon: ImageVector) {
 class MainActivity : ComponentActivity(), SensorEventListener {
     private lateinit var sensorManager: SensorManager
     private var lightSensor: Sensor? = null
+    private var sensorRange = SensorRange(0f)
     private lateinit var prefs: SharedPreferences
 
     private val reading = LiveReading()
@@ -84,10 +91,9 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private var isFrozen by mutableStateOf(false)
     private var hasSensor by mutableStateOf(false)
 
-    private var lightIdx by mutableIntStateOf(0)
+    private var light by mutableStateOf(LightSettings())
     private var calibration by mutableStateOf<Calibration>(Calibration.None)
-    private var hours by mutableIntStateOf(12)
-    private var autoHours by mutableStateOf(true)
+    private var photoperiod by mutableStateOf(Photoperiod())
     private var selectedPlantId by mutableStateOf("monstera")
     private var selectedStageId by mutableStateOf("vegetative")
     private var themeMode by mutableStateOf(ThemeMode.SYSTEM)
@@ -102,6 +108,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
         hasSensor = lightSensor != null
+        sensorRange = SensorRange(lightSensor?.maximumRange ?: 0f)
 
         setContent {
             val isDark = when (themeMode) {
@@ -127,10 +134,9 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     lux = shownLux,
                     saturated = saturated,
                     isFrozen = isFrozen,
-                    lightIdx = lightIdx,
+                    light = light,
                     calibration = calibration,
-                    hours = hours,
-                    autoHours = autoHours,
+                    photoperiod = photoperiod,
                     selectedPlantId = selectedPlantId,
                     selectedStageId = selectedStageId,
                     themeMode = themeMode,
@@ -140,43 +146,28 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                         if (stage != null) {
                             selectedStageId = stage.id
                         }
-                        val target = plant.resolveTarget(stage?.id ?: selectedStageId)
-                        if (autoHours) {
-                            hours = target.hours.coerceIn(MIN_HOURS, MAX_HOURS)
-                        }
-                        savePlantSelection(plant.id, selectedStageId, hours)
+                        savePlantSelection(plant.id, selectedStageId)
                     },
                     onSelectStage = { stage ->
                         selectedStageId = stage.id
-                        if (autoHours) {
-                            hours = stage.hours.coerceIn(MIN_HOURS, MAX_HOURS)
-                        }
-                        savePlantSelection(selectedPlantId, stage.id, hours)
+                        savePlantSelection(selectedPlantId, stage.id)
                     },
-                    onChangeHours = { newHours ->
-                        hours = newHours.coerceIn(MIN_HOURS, MAX_HOURS)
-                        prefs.edit().putInt("hours", hours).apply()
-                    },
+                    onChangeHours = { newHours -> applyPhotoperiod(photoperiod.chosen(newHours)) },
                     onToggleAutoHours = { enabled ->
-                        autoHours = enabled
-                        prefs.edit().putBoolean("auto_hours", enabled).apply()
-                        if (enabled) {
-                            val activePlant = findPlantById(selectedPlantId) ?: PLANTS.first()
-                            val target = activePlant.resolveTarget(selectedStageId)
-                            hours = target.hours.coerceIn(MIN_HOURS, MAX_HOURS)
-                            prefs.edit().putInt("hours", hours).apply()
-                        }
+                        applyPhotoperiod(
+                            photoperiod.copy(auto = enabled, manualHours = photoperiod.hours(plantHours())),
+                        )
                     },
-                    onSelectLightSource = { idx ->
-                        lightIdx = idx.coerceIn(0, LIGHT_SOURCES.lastIndex)
-                        prefs.edit().putInt("light", lightIdx).apply()
-                    },
+                    onSelectMode = { mode -> applyLight(light.copy(mode = mode)) },
+                    onSelectLamp = { id -> applyLight(light.copy(lampId = id)) },
+                    onSetWindowCalibrated = { on -> applyLight(light.copy(windowCalibrated = on)) },
+                    onMoveCalibrationToWindow = ::moveCalibrationToWindow,
                     onCheckCalibration = { reference ->
                         checkCalibration(
                             referencePpfd = reference,
                             reading = reading,
                             nowMs = SystemClock.elapsedRealtime(),
-                            maximumRange = lightSensor?.maximumRange ?: 0f,
+                            maximumRange = sensorRange.maximum,
                             isFrozen = isFrozen,
                         )
                     },
@@ -192,13 +183,6 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun loadPreferences() {
-        calibration = Calibration.fromStored(
-            factor = if (prefs.contains("custom")) prefs.getFloat("custom", 0f) else null,
-            savedAtMs = if (prefs.contains("custom_date")) prefs.getLong("custom_date", 0L) else null,
-        )
-        lightIdx = resolveLightIdx(prefs.getInt("light", 0), calibration)
-        hours = prefs.getInt("hours", 12).coerceIn(MIN_HOURS, MAX_HOURS)
-        autoHours = prefs.getBoolean("auto_hours", true)
         themeMode = ThemeMode.fromKey(prefs.getString("theme_mode", null))
 
         val savedPlantId = prefs.getString("plant_id", null)
@@ -213,35 +197,72 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
         val savedStageId = prefs.getString("stage_id", null)
         selectedStageId = savedStageId?.takeIf { id -> CANNABIS_STAGES.any { it.id == id } } ?: "vegetative"
+
+        val stored = prefs.all
+        calibration = loadCalibration(stored)
+        light = loadLightSettings(stored, calibration)
+        photoperiod = loadPhotoperiod(stored, plantHours())
+        // Written at once so the v1.1 keys are interpreted only one time.
+        applyPhotoperiod(photoperiod)
+        applyLight(light)
     }
 
-    private fun savePlantSelection(plantId: String, stageId: String, currentHours: Int) {
+    private fun plantHours(): Int =
+        (findPlantById(selectedPlantId) ?: PLANTS.first()).resolveTarget(selectedStageId).hours
+
+    private fun applyLight(settings: LightSettings) {
+        light = settings
+        prefs.edit()
+            .putString(PrefKeys.MODE, settings.mode.key)
+            .putString(PrefKeys.LAMP, settings.lampId)
+            .putBoolean(PrefKeys.WINDOW_CALIBRATED, settings.windowCalibrated)
+            .remove(PrefKeys.LEGACY_LIGHT)
+            .apply()
+    }
+
+    private fun applyPhotoperiod(value: Photoperiod) {
+        photoperiod = value
+        prefs.edit()
+            .putBoolean(PrefKeys.AUTO_HOURS, value.auto)
+            .putInt(PrefKeys.HOURS, value.hours(plantHours()))
+            .apply()
+    }
+
+    private fun savePlantSelection(plantId: String, stageId: String) {
         prefs.edit()
             .putString("plant_id", plantId)
             .putString("stage_id", stageId)
-            .putInt("hours", currentHours)
             .apply()
+        // Keeps the stored hours in step with the plant while they are automatic.
+        applyPhotoperiod(photoperiod)
     }
 
     private fun saveCalibration(factor: Double) {
         val savedAt = System.currentTimeMillis()
-        calibration = Calibration.Valid(factor.toFloat(), savedAt)
-        lightIdx = LIGHT_SOURCES.lastIndex
+        calibration = Calibration.Valid(factor.toFloat(), savedAt, light.mode)
         prefs.edit()
-            .putFloat("custom", factor.toFloat())
-            .putLong("custom_date", savedAt)
-            .putInt("light", lightIdx)
+            .putFloat(PrefKeys.CUSTOM, factor.toFloat())
+            .putLong(PrefKeys.CUSTOM_DATE, savedAt)
+            .putString(PrefKeys.CUSTOM_FOR, light.mode.key)
             .apply()
+        applyLight(afterCalibration(light))
     }
 
     private fun resetCalibration() {
         calibration = Calibration.None
-        lightIdx = resolveLightIdx(lightIdx, calibration)
         prefs.edit()
-            .remove("custom")
-            .remove("custom_date")
-            .putInt("light", lightIdx)
+            .remove(PrefKeys.CUSTOM)
+            .remove(PrefKeys.CUSTOM_DATE)
+            .remove(PrefKeys.CUSTOM_FOR)
             .apply()
+        applyLight(afterCalibrationRemoved(light))
+    }
+
+    private fun moveCalibrationToWindow() {
+        val saved = calibration as? Calibration.Valid ?: return
+        calibration = saved.copy(madeFor = LightMode.WINDOW)
+        prefs.edit().putString(PrefKeys.CUSTOM_FOR, LightMode.WINDOW.key).apply()
+        applyLight(afterMovedToWindow(light))
     }
 
     private fun toggleFreeze() {
@@ -259,7 +280,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         if (isFrozen) return
         val lux = reading.value(SystemClock.elapsedRealtime())
         shownLux = lux
-        val maximumRange = lightSensor?.maximumRange ?: 0f
+        val maximumRange = sensorRange.maximum
         saturated = lux != null &&
             (isSaturated(lux, maximumRange) || isSaturated(reading.latest() ?: 0f, maximumRange))
     }
@@ -284,6 +305,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
     override fun onSensorChanged(event: SensorEvent) {
         val lux = event.values.firstOrNull() ?: return
+        sensorRange.observe(lux)
         reading.onEvent(lux, SystemClock.elapsedRealtime())
         publishReading()
     }
@@ -299,10 +321,9 @@ private fun PpfdMeterApp(
     lux: Float?,
     saturated: Boolean,
     isFrozen: Boolean,
-    lightIdx: Int,
+    light: LightSettings,
     calibration: Calibration,
-    hours: Int,
-    autoHours: Boolean,
+    photoperiod: Photoperiod,
     selectedPlantId: String,
     selectedStageId: String,
     themeMode: ThemeMode,
@@ -311,7 +332,10 @@ private fun PpfdMeterApp(
     onSelectStage: (GrowthStage) -> Unit,
     onChangeHours: (Int) -> Unit,
     onToggleAutoHours: (Boolean) -> Unit,
-    onSelectLightSource: (Int) -> Unit,
+    onSelectMode: (LightMode) -> Unit,
+    onSelectLamp: (String) -> Unit,
+    onSetWindowCalibrated: (Boolean) -> Unit,
+    onMoveCalibrationToWindow: () -> Unit,
     onCheckCalibration: (Double?) -> CalibrationCheck,
     onSaveCalibration: (Double) -> Unit,
     onResetCalibration: () -> Unit,
@@ -328,13 +352,8 @@ private fun PpfdMeterApp(
     val activeTarget = remember(activePlant, selectedStageId) {
         activePlant.resolveTarget(selectedStageId)
     }
-    val activeLightSource = remember(lightIdx) {
-        LIGHT_SOURCES.getOrElse(lightIdx) { LIGHT_SOURCES.first() }
-    }
-    val customFactor = (calibration as? Calibration.Valid)?.factor ?: DEFAULT_CUSTOM_FACTOR
-    val effectiveFactor = remember(lightIdx, customFactor) {
-        LightMeterMath.effectiveFactor(lightIdx, customFactor)
-    }
+    val activeLightSource = activeLight(light, calibration)
+    val hours = photoperiod.hours(activeTarget.hours)
 
     val detailPlant = remember(detailPlantId) { findPlantById(detailPlantId) }
     if (detailPlant != null) {
@@ -400,13 +419,18 @@ private fun PpfdMeterApp(
                 lux = lux,
                 saturated = saturated,
                 calibrationInvalid = calibration == Calibration.Invalid,
-                factor = effectiveFactor,
+                mode = light.mode,
                 lightSource = activeLightSource,
+                lamps = availableLamps(calibration),
                 hours = hours,
+                autoHours = photoperiod.auto,
                 isFrozen = isFrozen,
                 onToggleFreeze = onToggleFreeze,
                 onSelectStage = onSelectStage,
                 onSelectHours = onChangeHours,
+                onUseAutoHours = { onToggleAutoHours(true) },
+                onSelectMode = onSelectMode,
+                onSelectLamp = onSelectLamp,
                 onOpenPlantPicker = { currentTab = AppTab.PLANTS },
                 onOpenPlantDetail = { detailPlantId = activePlant.id },
                 onOpenSettings = { currentTab = AppTab.SETTINGS },
@@ -426,14 +450,17 @@ private fun PpfdMeterApp(
 
             AppTab.SETTINGS -> SettingsScreen(
                 themeMode = themeMode,
-                lightIdx = lightIdx,
+                light = light,
                 calibration = calibration,
                 hours = hours,
-                autoHours = autoHours,
+                autoHours = photoperiod.auto,
                 lux = lux,
                 hasSensor = hasSensor,
                 onSelectTheme = onSelectTheme,
-                onSelectLightSource = onSelectLightSource,
+                onSelectMode = onSelectMode,
+                onSelectLamp = onSelectLamp,
+                onSetWindowCalibrated = onSetWindowCalibrated,
+                onMoveCalibrationToWindow = onMoveCalibrationToWindow,
                 onChangeHours = onChangeHours,
                 onToggleAutoHours = onToggleAutoHours,
                 onCheckCalibration = onCheckCalibration,

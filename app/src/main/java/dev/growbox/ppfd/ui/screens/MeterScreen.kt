@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,12 +46,18 @@ import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.TargetSpec
 import dev.growbox.ppfd.model.LightMeterMath
+import dev.growbox.ppfd.model.LightMode
+import dev.growbox.ppfd.model.PpfdTarget
+import dev.growbox.ppfd.model.ppfdRangeText
+import dev.growbox.ppfd.model.ppfdTargetForHours
 import dev.growbox.ppfd.model.LightSource
 import dev.growbox.ppfd.model.LightVerdict
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
 import dev.growbox.ppfd.ui.components.BotanicalCard
 import dev.growbox.ppfd.ui.components.CareNoteRow
+import dev.growbox.ppfd.ui.components.LampChips
+import dev.growbox.ppfd.ui.components.LightModeSelector
 import dev.growbox.ppfd.ui.components.PpfdArcGauge
 import dev.growbox.ppfd.ui.components.StagePickerRow
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
@@ -57,6 +65,7 @@ import java.util.Locale
 
 private val QUICK_HOURS_OPTIONS = listOf(10, 12, 16, 18, 20, 24)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MeterScreen(
     plant: Plant,
@@ -65,13 +74,18 @@ fun MeterScreen(
     lux: Float?,
     saturated: Boolean,
     calibrationInvalid: Boolean,
-    factor: Double,
+    mode: LightMode,
     lightSource: LightSource,
+    lamps: List<LightSource>,
     hours: Int,
+    autoHours: Boolean,
     isFrozen: Boolean,
     onToggleFreeze: () -> Unit,
     onSelectStage: (GrowthStage) -> Unit,
     onSelectHours: (Int) -> Unit,
+    onUseAutoHours: () -> Unit,
+    onSelectMode: (LightMode) -> Unit,
+    onSelectLamp: (String) -> Unit,
     onOpenPlantPicker: () -> Unit,
     onOpenPlantDetail: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -79,9 +93,16 @@ fun MeterScreen(
 ) {
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
-    val ppfd = lux?.let { LightMeterMath.calculatePpfd(it.toDouble(), factor) }
+    val isLamp = mode == LightMode.LAMP
+    val ppfd = lux?.let { LightMeterMath.calculatePpfd(it.toDouble(), lightSource.factor) }
     val dli = LightMeterMath.calculateDli(ppfd ?: 0.0, hours)
-    val verdict = LightMeterMath.evaluatePpfd(ppfd ?: 0.0, target.minPpfd, target.maxPpfd)
+    // Hours only mean something for a lamp; a window is judged against the plant's own range.
+    val (minPpfd, maxPpfd, tooFewHours) = if (isLamp) {
+        ppfdTargetForHours(target.minPpfd, target.maxPpfd, target.hours, hours)
+    } else {
+        PpfdTarget(target.minPpfd, target.maxPpfd)
+    }
+    val verdict = LightMeterMath.evaluatePpfd(ppfd ?: 0.0, minPpfd, maxPpfd)
     val dliVerdict = LightMeterMath.evaluateDli(dli, target.minDli, target.maxDli)
     var showHoursPicker by remember { mutableStateOf(false) }
 
@@ -168,6 +189,14 @@ fun MeterScreen(
                 text = "Zapisana kalibracja jest błędna i nie jest używana. Skalibruj ponownie lub usuń ją w ustawieniach.",
                 onClick = onOpenSettings,
             )
+        }
+
+        // Window or lamp
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LightModeSelector(selected = mode, onSelect = onSelectMode)
+            if (isLamp) {
+                LampChips(lamps = lamps, selectedId = lightSource.id, onSelect = onSelectLamp)
+            }
         }
 
         // Active plant selector card
@@ -260,8 +289,8 @@ fun MeterScreen(
         BotanicalCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp)) {
             PpfdArcGauge(
                 ppfd = ppfd,
-                minPpfd = target.minPpfd,
-                maxPpfd = target.maxPpfd,
+                minPpfd = minPpfd,
+                maxPpfd = maxPpfd,
                 hasSensor = hasSensor,
                 verdict = verdict,
                 saturated = saturated,
@@ -271,6 +300,25 @@ fun MeterScreen(
                 Spacer(Modifier.height(10.dp))
                 WarningNote(
                     text = "Czujnik jest na maksimum. Prawdziwa wartość może być dużo wyższa.",
+                )
+            }
+
+            if (tooFewHours) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "Za mało godzin świecenia dla tej rośliny. Wydłuż czas.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = semantic.warningFg,
+                )
+            }
+
+            if (!isLamp) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "Ocena dotyczy światła w tej chwili. Jeden pomiar nie mówi, ile światła " +
+                        "jest przez cały dzień — zmierz rano, w południe i po południu.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
                 )
             }
 
@@ -285,28 +333,30 @@ fun MeterScreen(
             ) {
                 MetricTile(
                     label = "Cel PPFD",
-                    value = "${target.minPpfd}–${target.maxPpfd}",
+                    value = ppfdRangeText(minPpfd, maxPpfd),
                     sub = "µmol/m²/s",
                     modifier = Modifier.weight(1f),
                 )
-                MetricTile(
-                    label = "DLI (${hours} h)",
-                    value = if (ppfd != null) String.format(Locale.US, "%.1f", dli) else "--",
-                    sub = "cel ${target.minDli}–${target.maxDli} mol",
-                    accentColor = if (ppfd != null && !saturated) semantic.fgFor(dliVerdict) else cs.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                MetricTile(
-                    label = "Fotoperiod",
-                    value = "$hours h",
-                    sub = if (target.stage != null) "zal. ${target.photoperiod}" else "dotknij",
-                    isInteractive = true,
-                    onClick = { showHoursPicker = !showHoursPicker },
-                    modifier = Modifier.weight(1f),
-                )
+                if (isLamp) {
+                    MetricTile(
+                        label = "DLI (${hours} h)",
+                        value = if (ppfd != null) String.format(Locale.US, "%.1f", dli) else "--",
+                        sub = "cel ${target.minDli}–${target.maxDli} mol",
+                        accentColor = if (ppfd != null && !saturated) semantic.fgFor(dliVerdict) else cs.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    MetricTile(
+                        label = "Fotoperiod",
+                        value = "$hours h",
+                        sub = if (autoHours) "auto" else "ręcznie",
+                        isInteractive = true,
+                        onClick = { showHoursPicker = !showHoursPicker },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
 
-            if (showHoursPicker) {
+            if (isLamp && showHoursPicker) {
                 Spacer(Modifier.height(10.dp))
                 Surface(
                     color = cs.surfaceContainerLow,
@@ -318,28 +368,34 @@ fun MeterScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "Czas świecenia na dobę (do obliczenia DLI)",
+                            text = "Godziny świecenia lampy (zmieniają DLI i cel PPFD)",
                             style = MaterialTheme.typography.labelMedium,
                             color = cs.onSurfaceVariant,
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
+                        FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
+                            FilterChip(
+                                selected = autoHours,
+                                onClick = {
+                                    onUseAutoHours()
+                                    showHoursPicker = false
+                                },
+                                label = { Text("Auto", style = MaterialTheme.typography.labelMedium) },
+                            )
                             QUICK_HOURS_OPTIONS.forEach { preset ->
                                 FilterChip(
-                                    selected = hours == preset,
+                                    selected = !autoHours && hours == preset,
                                     onClick = {
                                         onSelectHours(preset)
                                         showHoursPicker = false
                                     },
                                     label = {
                                         Text(
-                                            text = "${preset}h",
+                                            text = "$preset h",
                                             style = MaterialTheme.typography.labelMedium,
                                         )
                                     },
-                                    modifier = Modifier.weight(1f),
                                 )
                             }
                         }
@@ -364,14 +420,13 @@ fun MeterScreen(
                     Text(
                         text = String.format(
                             Locale.US,
-                            "%s · %s · %.4f PPFD/lx",
-                            lightSource.shortLabel,
+                            "%s · %s",
+                            lightSource.label,
                             when {
                                 !hasSensor -> "brak czujnika"
                                 lux == null -> "-- lx"
                                 else -> String.format(Locale.US, "%.0f lx", lux)
                             },
-                            factor,
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
@@ -463,7 +518,8 @@ fun MeterScreen(
 
         // Compact sensor placement & accuracy guidance
         Text(
-            text = "Połóż telefon płasko przy liściach, czujnikiem do lampy. Przelicznik luksów na PPFD ma dokładność ok. ±20–30% dla białych LED; zakresy mają charakter orientacyjny.",
+            text = "Połóż telefon płasko przy liściach, czujnikiem do " +
+                "${if (isLamp) "lampy" else "okna"}. Wynik i zakresy to szacunek.",
             style = MaterialTheme.typography.bodySmall,
             color = cs.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),

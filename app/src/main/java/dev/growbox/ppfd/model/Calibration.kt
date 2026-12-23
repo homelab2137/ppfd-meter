@@ -22,6 +22,26 @@ private const val SATURATION_SHARE = 0.98f
 fun isSaturated(lux: Float, maximumRange: Float): Boolean =
     maximumRange > 0f && lux >= maximumRange * SATURATION_SHARE
 
+/**
+ * Some phones report a [Sensor.maximumRange][android.hardware.Sensor.getMaximumRange] below the
+ * values the sensor then returns. One reading clearly above it proves the number wrong, and from
+ * then on it is not used.
+ */
+class SensorRange(private val reported: Float) {
+    private var trusted = true
+
+    /** The range to compare readings with, or 0 when there is none to trust. */
+    val maximum: Float get() = if (trusted) reported else 0f
+
+    fun observe(lux: Float) {
+        if (reported > 0f && lux > reported * UNTRUSTED_SHARE) trusted = false
+    }
+
+    private companion object {
+        const val UNTRUSTED_SHARE = 1.05f
+    }
+}
+
 fun isPlausibleFactor(factor: Double): Boolean =
     // The stored value is a Float, so allow its rounding at both ends.
     factor >= MIN_CALIBRATION_FACTOR - 1e-7 && factor <= MAX_CALIBRATION_FACTOR + 1e-7
@@ -33,22 +53,32 @@ sealed interface Calibration {
     /** A factor saved by an older version that must not be used. */
     data object Invalid : Calibration
 
-    /** [savedAtMs] is null for calibrations saved before the date was recorded. */
-    data class Valid(val factor: Float, val savedAtMs: Long?) : Calibration
+    /**
+     * [savedAtMs] is null for calibrations saved before the date was recorded. [madeFor] is the
+     * light the calibration was made under; null for v1.1 calibrations, which did not record it.
+     */
+    data class Valid(
+        val factor: Float,
+        val savedAtMs: Long?,
+        val madeFor: LightMode? = null,
+    ) : Calibration {
+        /** A v1.1 calibration stays with lamps, where the user can still pick or reassign it. */
+        val mode: LightMode get() = madeFor ?: LightMode.LAMP
+    }
 
     companion object {
-        fun fromStored(factor: Float?, savedAtMs: Long?): Calibration = when {
-            factor == null -> None
-            !isPlausibleFactor(factor.toDouble()) -> Invalid
-            else -> Valid(factor, savedAtMs)
-        }
+        fun fromStored(factor: Float?, savedAtMs: Long?, madeFor: LightMode? = null): Calibration =
+            when {
+                factor == null -> None
+                !isPlausibleFactor(factor.toDouble()) -> Invalid
+                else -> Valid(factor, savedAtMs, madeFor)
+            }
     }
 }
 
-/** Falls back to the default preset when "own calibration" is selected without a usable one. */
-fun resolveLightIdx(savedIdx: Int, calibration: Calibration): Int {
-    val idx = savedIdx.coerceIn(0, LIGHT_SOURCES.lastIndex)
-    return if (LIGHT_SOURCES[idx].isCustom && calibration !is Calibration.Valid) 0 else idx
+/** Warning for the save dialog: only one calibration is kept. Null when there is none to lose. */
+fun replacedCalibrationNote(current: Calibration): String? = (current as? Calibration.Valid)?.let {
+    "Zastąpi obecną kalibrację (dla: ${it.mode.label})."
 }
 
 sealed interface CalibrationCheck {

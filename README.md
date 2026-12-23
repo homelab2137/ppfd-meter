@@ -1,12 +1,13 @@
 # Światło roślin
 
-Android app (Jetpack Compose / Material 3): phone light sensor -> PPFD & DLI estimate, plus a Polish horticultural care guide for common house plants and Cannabis growth stages (seedling, clone, vegetative, early flowering, late flowering/ripening, mother plant).
+Android app (Jetpack Compose / Material 3): phone light sensor -> PPFD estimate (and a daily light total, DLI, for lamps), plus a Polish horticultural care guide for common house plants and Cannabis growth stages (seedling, clone, vegetative, early flowering, late flowering/ripening, mother plant).
 
 ## Features
-- Live PPFD arc gauge with target range indicator, reading hold/freeze, DLI calculation, and outdoor-readable light/dark themes.
+- Live PPFD arc gauge with target range indicator, reading hold/freeze, DLI for lamps, and outdoor-readable light/dark themes.
 - Plant catalog with search, category filters, and detailed Polish care guides.
 - Cannabis stage picker with horticultural PPFD/DLI targets (without CO₂), photoperiods (18/6, 12/12), autoflower guidance, lamp distance hints, and light-stress symptoms.
-- Light-source presets (white LED full/warm/cool, sunlight) and custom reference PAR/PPFD meter calibration.
+- Window or lamp (white LED, fluorescent, HPS, metal halide) and calibration against a reference PAR/PPFD meter, used only for the kind of light it was made under. Sources for the conversion factors are in `model/LightSources.kt`.
+- Every reading is an estimate: phone light sensors differ and the app has not been checked against a reference meter.
 
 ## Release
 1. Bump nothing by hand: `git tag v1.1 && git push origin v1.1`.
