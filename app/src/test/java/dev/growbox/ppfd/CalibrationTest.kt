@@ -2,19 +2,16 @@ package dev.growbox.ppfd
 
 import dev.growbox.ppfd.model.Calibration
 import dev.growbox.ppfd.model.CalibrationCheck
-import dev.growbox.ppfd.model.LIGHT_SOURCES
 import dev.growbox.ppfd.model.LiveReading
 import dev.growbox.ppfd.model.checkCalibration
 import dev.growbox.ppfd.model.isSaturated
-import dev.growbox.ppfd.model.resolveLightIdx
+import dev.growbox.ppfd.model.SensorRange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CalibrationTest {
-    private val custom = LIGHT_SOURCES.lastIndex
-
     private fun steady(lux: Float) = LiveReading().apply { onEvent(lux, 0) }
 
     private fun check(
@@ -79,10 +76,24 @@ class CalibrationTest {
         assertEquals(Calibration.Valid(0.08f, 5L), Calibration.fromStored(0.08f, 5L))
         assertEquals(Calibration.Invalid, Calibration.fromStored(0.1125f, null))
         assertEquals(Calibration.Invalid, Calibration.fromStored(Float.NaN, null))
+    }
 
-        assertEquals(custom, resolveLightIdx(custom, Calibration.Valid(0.02f, null)))
-        assertEquals(0, resolveLightIdx(custom, Calibration.None))
-        assertEquals(0, resolveLightIdx(custom, Calibration.Invalid))
-        assertEquals(3, resolveLightIdx(3, Calibration.Invalid))
+    @Test
+    fun readingWithinReportedRangeIsSaturatedNearTheTop() {
+        val range = SensorRange(10_000f)
+        range.observe(10_000f)
+        range.observe(10_400f) // not clearly above: the range is still trusted
+        assertTrue(isSaturated(10_000f, range.maximum))
+    }
+
+    @Test
+    fun readingClearlyAboveReportedRangeDropsIt() {
+        val range = SensorRange(10_000f)
+        range.observe(25_000f)
+        assertFalse(isSaturated(25_000f, range.maximum))
+        range.observe(9_900f)
+        assertFalse(isSaturated(9_900f, range.maximum))
+        val result = checkCalibration(450.0, steady(25_000f), 3_000, range.maximum, isFrozen = false)
+        assertTrue(result.toString(), result is CalibrationCheck.Ready)
     }
 }
