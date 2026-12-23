@@ -13,5 +13,7 @@ Android app (Jetpack Compose / Material 3): phone light sensor -> PPFD & DLI est
 2. CI builds a signed APK (`versionCode` = run number) and attaches it to the GitHub Release.
 3. Phone updates via Obtainium (source: this repo).
 
-Signing key: OpenBao `kv/integrations/ppfd-meter/android-signing` (`keystore_b64`, `password`), alias `release`.
-Losing it means a new app identity. It is mirrored to Bitwarden.
+Signing key: the release keystore (alias `release`) and its password are kept outside this repository and must be backed up. Losing the key means a new app identity.
+
+## Checks
+Pull requests and pushes to `master` run unit tests, lint and a debug build on GitHub-hosted runners (`.github/workflows/ci.yml`). Release tags run the unit tests before building the signed APK.
