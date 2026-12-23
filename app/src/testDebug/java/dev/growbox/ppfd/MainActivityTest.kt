@@ -105,6 +105,14 @@ class MainActivityTest {
     }
 
     @Test
+    fun oldPlantIndexOutOfRangeFallsBackToTheFirstPlant() {
+        prefs.edit().putInt("plant", 99).commit()
+        launch()
+
+        text("Monstera deliciosa").assertIsDisplayed()
+    }
+
+    @Test
     fun oldLedPresetBecomesALampAndTheOldKeyIsDropped() {
         prefs.edit().putInt("light", 0).putInt("hours", 16).commit()
         launch()
@@ -124,6 +132,14 @@ class MainActivityTest {
         launch()
 
         compose.onNodeWithText("Własna kalibracja").assertIsSelected()
+    }
+
+    @Test
+    fun theSavedPlantIsShownAfterARestart() {
+        prefs.edit().putString("plant_id", "sansewieria").commit()
+        launch()
+
+        text("Dracaena trifasciata").assertIsDisplayed()
     }
 
     @Test
