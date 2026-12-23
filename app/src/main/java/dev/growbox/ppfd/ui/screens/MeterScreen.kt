@@ -45,6 +45,7 @@ import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.TargetSpec
 import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.LightSource
+import dev.growbox.ppfd.model.LightVerdict
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
 import dev.growbox.ppfd.ui.components.BotanicalCard
@@ -61,7 +62,9 @@ fun MeterScreen(
     plant: Plant,
     target: TargetSpec,
     hasSensor: Boolean,
-    smoothedLux: Float,
+    lux: Float?,
+    saturated: Boolean,
+    calibrationInvalid: Boolean,
     factor: Double,
     lightSource: LightSource,
     hours: Int,
@@ -76,9 +79,9 @@ fun MeterScreen(
 ) {
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
-    val ppfd = LightMeterMath.calculatePpfd(smoothedLux.toDouble(), factor)
-    val dli = LightMeterMath.calculateDli(ppfd, hours)
-    val verdict = LightMeterMath.evaluatePpfd(ppfd, target.minPpfd, target.maxPpfd)
+    val ppfd = lux?.let { LightMeterMath.calculatePpfd(it.toDouble(), factor) }
+    val dli = LightMeterMath.calculateDli(ppfd ?: 0.0, hours)
+    val verdict = LightMeterMath.evaluatePpfd(ppfd ?: 0.0, target.minPpfd, target.maxPpfd)
     val dliVerdict = LightMeterMath.evaluateDli(dli, target.minDli, target.maxDli)
     var showHoursPicker by remember { mutableStateOf(false) }
 
@@ -108,7 +111,7 @@ fun MeterScreen(
                 ) {
                     val dotColor = when {
                         !hasSensor -> semantic.dangerFg
-                        isFrozen -> semantic.warningFg
+                        isFrozen || lux == null -> semantic.warningFg
                         else -> semantic.optimalFg
                     }
                     Box(
@@ -120,6 +123,7 @@ fun MeterScreen(
                         text = when {
                             !hasSensor -> "Brak czujnika światła"
                             isFrozen -> "Odczyt wstrzymany"
+                            lux == null -> "Czekam na odczyt"
                             else -> "Pomiar na żywo"
                         },
                         style = MaterialTheme.typography.labelMedium,
@@ -128,7 +132,7 @@ fun MeterScreen(
                 }
             }
 
-            if (hasSensor) {
+            if (hasSensor && (lux != null || isFrozen)) {
                 Surface(
                     onClick = onToggleFreeze,
                     shape = RoundedCornerShape(999.dp),
@@ -157,6 +161,13 @@ fun MeterScreen(
                     }
                 }
             }
+        }
+
+        if (calibrationInvalid) {
+            WarningNote(
+                text = "Zapisana kalibracja jest błędna i nie jest używana. Skalibruj ponownie lub usuń ją w ustawieniach.",
+                onClick = onOpenSettings,
+            )
         }
 
         // Active plant selector card
@@ -253,7 +264,15 @@ fun MeterScreen(
                 maxPpfd = target.maxPpfd,
                 hasSensor = hasSensor,
                 verdict = verdict,
+                saturated = saturated,
             )
+
+            if (saturated) {
+                Spacer(Modifier.height(10.dp))
+                WarningNote(
+                    text = "Czujnik jest na maksimum. Prawdziwa wartość może być dużo wyższa.",
+                )
+            }
 
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = semantic.cardBorder)
@@ -272,9 +291,9 @@ fun MeterScreen(
                 )
                 MetricTile(
                     label = "DLI (${hours} h)",
-                    value = if (hasSensor) String.format(Locale.US, "%.1f", dli) else "--",
+                    value = if (ppfd != null) String.format(Locale.US, "%.1f", dli) else "--",
                     sub = "cel ${target.minDli}–${target.maxDli} mol",
-                    accentColor = if (hasSensor) semantic.fgFor(dliVerdict) else cs.onSurfaceVariant,
+                    accentColor = if (ppfd != null && !saturated) semantic.fgFor(dliVerdict) else cs.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 MetricTile(
@@ -345,9 +364,13 @@ fun MeterScreen(
                     Text(
                         text = String.format(
                             Locale.US,
-                            "%s · %.0f lx · %.4f PPFD/lx",
+                            "%s · %s · %.4f PPFD/lx",
                             lightSource.shortLabel,
-                            smoothedLux,
+                            when {
+                                !hasSensor -> "brak czujnika"
+                                lux == null -> "-- lx"
+                                else -> String.format(Locale.US, "%.0f lx", lux)
+                            },
                             factor,
                         ),
                         style = MaterialTheme.typography.bodySmall,
@@ -447,6 +470,22 @@ fun MeterScreen(
         )
         Spacer(Modifier.height(4.dp))
     }
+}
+
+@Composable
+private fun WarningNote(text: String, onClick: (() -> Unit)? = null) {
+    val semantic = LocalBotanicalColors.current
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = semantic.warningFg,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(semantic.bgFor(LightVerdict.SLIGHTLY_HIGH))
+            .let { m -> if (onClick != null) m.clickable(onClick = onClick) else m }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
 }
 
 @Composable

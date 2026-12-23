@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -31,6 +32,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +44,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import dev.growbox.ppfd.model.Calibration
+import dev.growbox.ppfd.model.CalibrationCheck
+import dev.growbox.ppfd.model.DEFAULT_CUSTOM_FACTOR
 import dev.growbox.ppfd.model.LIGHT_SOURCES
 import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.MAX_HOURS
@@ -49,6 +54,8 @@ import dev.growbox.ppfd.model.MIN_HOURS
 import dev.growbox.ppfd.ui.components.BotanicalCard
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 import dev.growbox.ppfd.ui.theme.ThemeMode
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 private val HOURS_PRESETS = listOf(10, 12, 16, 18, 20, 24)
@@ -58,27 +65,82 @@ private val HOURS_PRESETS = listOf(10, 12, 16, 18, 20, 24)
 fun SettingsScreen(
     themeMode: ThemeMode,
     lightIdx: Int,
-    customFactor: Float,
+    calibration: Calibration,
     hours: Int,
     autoHours: Boolean,
-    smoothedLux: Float,
+    lux: Float?,
     hasSensor: Boolean,
     onSelectTheme: (ThemeMode) -> Unit,
     onSelectLightSource: (Int) -> Unit,
     onChangeHours: (Int) -> Unit,
     onToggleAutoHours: (Boolean) -> Unit,
-    onCalibrate: (Double) -> Unit,
+    onCheckCalibration: (Double?) -> CalibrationCheck,
+    onSaveCalibration: (Double) -> Unit,
     onResetCalibration: () -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
-    val currentFactor = LightMeterMath.effectiveFactor(lightIdx, customFactor)
-    val currentPpfd = LightMeterMath.calculatePpfd(smoothedLux.toDouble(), currentFactor)
+    val saved = calibration as? Calibration.Valid
+    val currentFactor = LightMeterMath.effectiveFactor(lightIdx, saved?.factor ?: DEFAULT_CUSTOM_FACTOR)
+    val currentPpfd = LightMeterMath.calculatePpfd(lux?.toDouble() ?: 0.0, currentFactor)
     val currentDli = LightMeterMath.calculateDli(currentPpfd, hours)
 
     var refInput by remember { mutableStateOf("") }
+    var pending by remember { mutableStateOf<CalibrationCheck.Ready?>(null) }
+    var confirmReset by remember { mutableStateOf(false) }
+
+    pending?.let { ready ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text("Zapisać kalibrację?") },
+            text = {
+                Text(
+                    String.format(
+                        Locale.US,
+                        "Miernik: %.0f PPFD\nCzujnik telefonu: %.0f lx\nWspółczynnik: %.4f PPFD/lx",
+                        ready.referencePpfd,
+                        ready.lux,
+                        ready.factor,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onSaveCalibration(ready.factor)
+                        pending = null
+                        refInput = ""
+                        onShowMessage("Zapisano kalibrację")
+                    },
+                ) { Text("Zapisz") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pending = null }) { Text("Anuluj") }
+            },
+        )
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text("Usunąć kalibrację?") },
+            text = { Text("Zapisany współczynnik zostanie usunięty.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onResetCalibration()
+                        confirmReset = false
+                        onShowMessage("Usunięto kalibrację")
+                    },
+                ) { Text("Usuń") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) { Text("Anuluj") }
+            },
+        )
+    }
 
     Column(
         modifier = modifier
@@ -138,9 +200,11 @@ fun SettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LIGHT_SOURCES.forEachIndexed { index, source ->
                     val selected = index == lightIdx
-                    val displayedFactor = if (source.isCustom) customFactor.toDouble() else source.factor
+                    val enabled = !source.isCustom || saved != null
+                    val displayedFactor = if (source.isCustom) saved?.factor?.toDouble() else source.factor
                     Surface(
                         onClick = { onSelectLightSource(index) },
+                        enabled = enabled,
                         shape = RoundedCornerShape(14.dp),
                         color = if (selected) cs.primaryContainer.copy(alpha = 0.5f) else cs.surfaceContainerLow,
                         border = BorderStroke(
@@ -157,23 +221,24 @@ fun SettingsScreen(
                             RadioButton(
                                 selected = selected,
                                 onClick = { onSelectLightSource(index) },
+                                enabled = enabled,
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = source.label,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = cs.onSurface,
+                                    color = if (enabled) cs.onSurface else cs.onSurfaceVariant,
                                 )
                                 Text(
-                                    text = source.description,
+                                    text = if (enabled) source.description else "Najpierw skalibruj poniżej.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = cs.onSurfaceVariant,
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = String.format(Locale.US, "%.4f", displayedFactor),
+                                text = displayedFactor?.let { String.format(Locale.US, "%.4f", it) } ?: "—",
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     fontFeatureSettings = "tnum",
@@ -289,7 +354,11 @@ fun SettingsScreen(
                 Column {
                     Text("Czujnik telefonu", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                     Text(
-                        text = if (hasSensor) String.format(Locale.US, "%.0f lx", smoothedLux) else "brak czujnika",
+                        text = when {
+                            !hasSensor -> "brak czujnika"
+                            lux == null -> "-- lx"
+                            else -> String.format(Locale.US, "%.0f lx", lux)
+                        },
                         style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                         color = cs.onSurface,
                     )
@@ -297,7 +366,7 @@ fun SettingsScreen(
                 Column(horizontalAlignment = Alignment.End) {
                     Text("Aktualnie przeliczone", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                     Text(
-                        text = if (hasSensor) {
+                        text = if (lux != null) {
                             String.format(Locale.US, "%.0f PPFD · DLI %.1f", currentPpfd, currentDli)
                         } else {
                             "--"
@@ -317,6 +386,7 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = refInput,
                     onValueChange = { refInput = it },
+                    enabled = hasSensor,
                     modifier = Modifier.weight(1f),
                     label = { Text("Wzorzec PPFD") },
                     placeholder = { Text("np. 450") },
@@ -326,16 +396,13 @@ fun SettingsScreen(
                 )
                 Button(
                     onClick = {
-                        val ref = refInput.replace(',', '.').toDoubleOrNull()
-                        val calibrated = ref?.let { LightMeterMath.calibrateFactor(it, smoothedLux.toDouble()) }
-                        if (calibrated == null) {
-                            onShowMessage("Wpisz dodatni wzorzec PPFD i oświetl czujnik telefonu")
-                        } else {
-                            onCalibrate(calibrated)
-                            refInput = ""
-                            onShowMessage(String.format(Locale.US, "Skalibrowano (%.4f PPFD/lx)", calibrated))
+                        val reference = refInput.trim().replace(',', '.').toDoubleOrNull()
+                        when (val check = onCheckCalibration(reference)) {
+                            is CalibrationCheck.Ready -> pending = check
+                            is CalibrationCheck.Rejected -> onShowMessage(check.message)
                         }
                     },
+                    enabled = hasSensor,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.height(56.dp),
                 ) {
@@ -343,17 +410,37 @@ fun SettingsScreen(
                 }
             }
 
-            if (lightIdx == LIGHT_SOURCES.lastIndex) {
-                Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = when (calibration) {
+                    Calibration.None -> if (hasSensor) {
+                        "Brak kalibracji."
+                    } else {
+                        "Ten telefon nie ma czujnika światła, więc kalibracja jest niedostępna."
+                    }
+                    Calibration.Invalid ->
+                        "Zapisana kalibracja jest błędna i nie jest używana. Skalibruj ponownie lub ją usuń."
+                    is Calibration.Valid -> String.format(
+                        Locale.US,
+                        "Zapisany współczynnik: %.4f PPFD/lx. Data: %s.",
+                        calibration.factor,
+                        calibration.savedAtMs?.let {
+                            SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date(it))
+                        } ?: "nieznana",
+                    )
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (calibration == Calibration.Invalid) semantic.warningFg else cs.onSurfaceVariant,
+            )
+
+            if (calibration != Calibration.None) {
+                Spacer(Modifier.height(8.dp))
                 OutlinedButton(
-                    onClick = {
-                        onResetCalibration()
-                        onShowMessage("Przywrócono domyślny profil białej LED")
-                    },
+                    onClick = { confirmReset = true },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                 ) {
-                    Text("Wróć do domyślnego profilu (Biała LED)")
+                    Text("Usuń kalibrację")
                 }
             }
         }

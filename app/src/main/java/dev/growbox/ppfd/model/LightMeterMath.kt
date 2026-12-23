@@ -71,7 +71,7 @@ object LightMeterMath {
     fun effectiveFactor(lightIdx: Int, customFactor: Float): Double {
         val source = LIGHT_SOURCES.getOrElse(lightIdx) { LIGHT_SOURCES[0] }
         return if (source.isCustom) {
-            customFactor.toDouble().takeIf { it > 0.0 } ?: DEFAULT_CUSTOM_FACTOR.toDouble()
+            customFactor.toDouble().takeIf(::isPlausibleFactor) ?: DEFAULT_CUSTOM_FACTOR.toDouble()
         } else {
             source.factor
         }
@@ -83,11 +83,6 @@ object LightMeterMath {
     fun calculateDli(ppfd: Double, hours: Int): Double {
         val clampedHours = hours.coerceIn(MIN_HOURS, MAX_HOURS)
         return ppfd.coerceAtLeast(0.0) * 3600.0 * clampedHours / 1_000_000.0
-    }
-
-    fun smoothLux(previous: Float, rawLux: Float): Float {
-        val clamped = rawLux.coerceAtLeast(0f)
-        return if (previous <= 0f) clamped else previous * 0.8f + clamped * 0.2f
     }
 
     fun evaluatePpfd(ppfd: Double, minPpfd: Int, maxPpfd: Int): LightVerdict = when {
@@ -104,14 +99,6 @@ object LightMeterMath {
         dli <= maxDli -> LightVerdict.OPTIMAL
         dli <= maxDli * 1.25 -> LightVerdict.SLIGHTLY_HIGH
         else -> LightVerdict.TOO_BRIGHT
-    }
-
-    fun calibrateFactor(referencePpfd: Double, measuredLux: Double): Double? {
-        if (!referencePpfd.isFinite() || !measuredLux.isFinite()) return null
-        if (referencePpfd <= 0.0 || measuredLux < 1.0) return null
-        val factor = referencePpfd / measuredLux
-        if (!factor.isFinite() || factor <= 0.0) return null
-        return factor
     }
 
     fun gaugeScaleMax(maxPpfd: Int): Float {

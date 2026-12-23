@@ -4,8 +4,6 @@ import dev.growbox.ppfd.model.LIGHT_SOURCES
 import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.LightVerdict
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -35,29 +33,12 @@ class LightMeterMathTest {
     }
 
     @Test
-    fun smoothLuxInitializesAndSmooths() {
-        assertEquals(10_000f, LightMeterMath.smoothLux(0f, 10_000f), 0.01f)
-        assertEquals(12_000f, LightMeterMath.smoothLux(10_000f, 20_000f), 0.01f)
-        assertEquals(0f, LightMeterMath.smoothLux(0f, -50f), 0.01f)
-    }
-
-    @Test
-    fun calibrateFactorRejectsInvalidInputs() {
-        assertNull(LightMeterMath.calibrateFactor(0.0, 10_000.0))
-        assertNull(LightMeterMath.calibrateFactor(-100.0, 10_000.0))
-        assertNull(LightMeterMath.calibrateFactor(400.0, 0.5))
-        assertNull(LightMeterMath.calibrateFactor(Double.NaN, 10_000.0))
-
-        val calibrated = LightMeterMath.calibrateFactor(510.0, 30_000.0)
-        assertNotNull(calibrated)
-        assertEquals(0.017, calibrated!!, 0.0001)
-    }
-
-    @Test
     fun effectiveFactorHandlesPresetsAndCustom() {
         assertEquals(0.0170, LightMeterMath.effectiveFactor(0, 0.02f), 0.00001)
         assertEquals(0.0185, LightMeterMath.effectiveFactor(3, 0.02f), 0.00001)
         assertEquals(0.0215, LightMeterMath.effectiveFactor(LIGHT_SOURCES.lastIndex, 0.0215f), 0.0001)
+        // An implausible stored factor is never used.
+        assertEquals(0.0170, LightMeterMath.effectiveFactor(LIGHT_SOURCES.lastIndex, 0.1125f), 0.0001)
     }
 
     @Test
