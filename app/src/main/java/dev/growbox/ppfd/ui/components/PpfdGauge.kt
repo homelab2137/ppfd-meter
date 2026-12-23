@@ -55,18 +55,23 @@ private const val GAUGE_SWEEP_ANGLE = 240f
  */
 @Composable
 fun PpfdArcGauge(
-    ppfd: Double,
+    ppfd: Double?,
     minPpfd: Int,
     maxPpfd: Int,
     hasSensor: Boolean,
     verdict: LightVerdict,
     modifier: Modifier = Modifier,
+    saturated: Boolean = false,
 ) {
     val semantic = LocalBotanicalColors.current
     val colorScheme = MaterialTheme.colorScheme
     val scaleMax = LightMeterMath.gaugeScaleMax(maxPpfd)
 
-    val targetFraction = if (hasSensor) {
+    val hasReading = hasSensor && ppfd != null
+    // A clipped or missing reading gets no verdict about the plant.
+    val judged = hasReading && !saturated
+
+    val targetFraction = if (ppfd != null && hasSensor) {
         (ppfd.toFloat() / scaleMax).coerceIn(0f, 1f)
     } else {
         0f
@@ -85,8 +90,16 @@ fun PpfdArcGauge(
     val lowWarnFraction = ((minPpfd * 0.5f) / scaleMax).coerceIn(0f, minFraction)
     val highWarnFraction = ((maxPpfd * 1.3f) / scaleMax).coerceIn(maxFraction, 1f)
 
-    val verdictFg = if (hasSensor) semantic.fgFor(verdict) else colorScheme.onSurfaceVariant
-    val verdictBg = if (hasSensor) semantic.bgFor(verdict) else colorScheme.surfaceContainer
+    val verdictFg = when {
+        !hasReading -> colorScheme.onSurfaceVariant
+        saturated -> semantic.warningFg
+        else -> semantic.fgFor(verdict)
+    }
+    val verdictBg = when {
+        !hasReading -> colorScheme.surfaceContainer
+        saturated -> semantic.bgFor(LightVerdict.SLIGHTLY_HIGH)
+        else -> semantic.bgFor(verdict)
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -179,7 +192,7 @@ fun PpfdArcGauge(
                 }
 
                 // Live indicator marker
-                if (hasSensor) {
+                if (hasReading) {
                     val markerAngleDeg = GAUGE_START_ANGLE + animatedFraction * GAUGE_SWEEP_ANGLE
                     val markerRad = markerAngleDeg * PI / 180.0
                     val mx = center.x + (radius * cos(markerRad)).toFloat()
@@ -210,7 +223,7 @@ fun PpfdArcGauge(
                 modifier = Modifier.padding(top = 18.dp),
             ) {
                 Text(
-                    text = if (hasSensor) ppfd.roundToInt().toString() else "--",
+                    text = if (ppfd != null && hasSensor) ppfd.roundToInt().toString() else "--",
                     style = MaterialTheme.typography.displayLarge,
                     color = colorScheme.onSurface,
                     textAlign = TextAlign.Center,
@@ -222,9 +235,14 @@ fun PpfdArcGauge(
                 )
                 Spacer(Modifier.height(8.dp))
                 VerdictPill(
-                    text = if (hasSensor) verdict.label else "Brak czujnika światła",
-                    verdict = verdict,
-                    hasSensor = hasSensor,
+                    text = when {
+                        !hasSensor -> "Brak czujnika światła"
+                        !hasReading -> "Czekam na odczyt"
+                        !judged -> "Czujnik na maksimum"
+                        else -> verdict.label
+                    },
+                    showIcon = hasReading,
+                    isOptimal = judged && verdict == LightVerdict.OPTIMAL,
                     fgColor = verdictFg,
                     bgColor = verdictBg,
                 )
@@ -269,8 +287,8 @@ fun PpfdArcGauge(
 @Composable
 private fun VerdictPill(
     text: String,
-    verdict: LightVerdict,
-    hasSensor: Boolean,
+    showIcon: Boolean,
+    isOptimal: Boolean,
     fgColor: Color,
     bgColor: Color,
 ) {
@@ -283,9 +301,9 @@ private fun VerdictPill(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            if (hasSensor) {
+            if (showIcon) {
                 Icon(
-                    imageVector = if (verdict == LightVerdict.OPTIMAL) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+                    imageVector = if (isOptimal) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                     contentDescription = null,
                     tint = fgColor,
                     modifier = Modifier.size(15.dp),

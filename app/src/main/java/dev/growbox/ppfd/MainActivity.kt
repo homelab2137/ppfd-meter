@@ -7,6 +7,9 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -36,10 +39,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.growbox.ppfd.model.DEFAULT_CUSTOM_FACTOR
+import dev.growbox.ppfd.model.Calibration
+import dev.growbox.ppfd.model.CalibrationCheck
 import dev.growbox.ppfd.model.LIGHT_SOURCES
 import dev.growbox.ppfd.model.LightMeterMath
+import dev.growbox.ppfd.model.LiveReading
 import dev.growbox.ppfd.model.MAX_HOURS
 import dev.growbox.ppfd.model.MIN_HOURS
+import dev.growbox.ppfd.model.checkCalibration
+import dev.growbox.ppfd.model.isSaturated
+import dev.growbox.ppfd.model.resolveLightIdx
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.screens.MeterScreen
 import dev.growbox.ppfd.ui.screens.PlantDetailScreen
@@ -60,12 +69,23 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private var lightSensor: Sensor? = null
     private lateinit var prefs: SharedPreferences
 
-    private var smoothedLux by mutableFloatStateOf(0f)
+    private val reading = LiveReading()
+    private val handler = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            publishReading()
+            handler.postDelayed(this, TICK_MS)
+        }
+    }
+
+    /** Null means there is no fresh reading to show. */
+    private var shownLux by mutableStateOf<Float?>(null)
+    private var saturated by mutableStateOf(false)
     private var isFrozen by mutableStateOf(false)
     private var hasSensor by mutableStateOf(false)
 
     private var lightIdx by mutableIntStateOf(0)
-    private var customFactor by mutableFloatStateOf(DEFAULT_CUSTOM_FACTOR)
+    private var calibration by mutableStateOf<Calibration>(Calibration.None)
     private var hours by mutableIntStateOf(12)
     private var autoHours by mutableStateOf(true)
     private var selectedPlantId by mutableStateOf("monstera")
@@ -104,16 +124,17 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             PpfdMeterTheme(themeMode = themeMode) {
                 PpfdMeterApp(
                     hasSensor = hasSensor,
-                    smoothedLux = smoothedLux,
+                    lux = shownLux,
+                    saturated = saturated,
                     isFrozen = isFrozen,
                     lightIdx = lightIdx,
-                    customFactor = customFactor,
+                    calibration = calibration,
                     hours = hours,
                     autoHours = autoHours,
                     selectedPlantId = selectedPlantId,
                     selectedStageId = selectedStageId,
                     themeMode = themeMode,
-                    onToggleFreeze = { isFrozen = !isFrozen },
+                    onToggleFreeze = ::toggleFreeze,
                     onSelectPlantAndStage = { plant, stage ->
                         selectedPlantId = plant.id
                         if (stage != null) {
@@ -150,18 +171,17 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                         lightIdx = idx.coerceIn(0, LIGHT_SOURCES.lastIndex)
                         prefs.edit().putInt("light", lightIdx).apply()
                     },
-                    onCalibrate = { newFactor ->
-                        customFactor = newFactor.toFloat()
-                        lightIdx = LIGHT_SOURCES.lastIndex
-                        prefs.edit()
-                            .putFloat("custom", customFactor)
-                            .putInt("light", lightIdx)
-                            .apply()
+                    onCheckCalibration = { reference ->
+                        checkCalibration(
+                            referencePpfd = reference,
+                            reading = reading,
+                            nowMs = SystemClock.elapsedRealtime(),
+                            maximumRange = lightSensor?.maximumRange ?: 0f,
+                            isFrozen = isFrozen,
+                        )
                     },
-                    onResetCalibration = {
-                        lightIdx = 0
-                        prefs.edit().putInt("light", lightIdx).apply()
-                    },
+                    onSaveCalibration = ::saveCalibration,
+                    onResetCalibration = ::resetCalibration,
                     onSelectTheme = { mode ->
                         themeMode = mode
                         prefs.edit().putString("theme_mode", mode.key).apply()
@@ -172,8 +192,11 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun loadPreferences() {
-        lightIdx = prefs.getInt("light", 0).coerceIn(0, LIGHT_SOURCES.lastIndex)
-        customFactor = prefs.getFloat("custom", DEFAULT_CUSTOM_FACTOR)
+        calibration = Calibration.fromStored(
+            factor = if (prefs.contains("custom")) prefs.getFloat("custom", 0f) else null,
+            savedAtMs = if (prefs.contains("custom_date")) prefs.getLong("custom_date", 0L) else null,
+        )
+        lightIdx = resolveLightIdx(prefs.getInt("light", 0), calibration)
         hours = prefs.getInt("hours", 12).coerceIn(MIN_HOURS, MAX_HOURS)
         autoHours = prefs.getBoolean("auto_hours", true)
         themeMode = ThemeMode.fromKey(prefs.getString("theme_mode", null))
@@ -200,34 +223,84 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             .apply()
     }
 
+    private fun saveCalibration(factor: Double) {
+        val savedAt = System.currentTimeMillis()
+        calibration = Calibration.Valid(factor.toFloat(), savedAt)
+        lightIdx = LIGHT_SOURCES.lastIndex
+        prefs.edit()
+            .putFloat("custom", factor.toFloat())
+            .putLong("custom_date", savedAt)
+            .putInt("light", lightIdx)
+            .apply()
+    }
+
+    private fun resetCalibration() {
+        calibration = Calibration.None
+        lightIdx = resolveLightIdx(lightIdx, calibration)
+        prefs.edit()
+            .remove("custom")
+            .remove("custom_date")
+            .putInt("light", lightIdx)
+            .apply()
+    }
+
+    private fun toggleFreeze() {
+        if (isFrozen) {
+            isFrozen = false
+            // The listener stayed registered while frozen, so the newest event is current.
+            reading.restartFromLatest(SystemClock.elapsedRealtime())
+            publishReading()
+        } else if (shownLux != null) {
+            isFrozen = true
+        }
+    }
+
+    private fun publishReading() {
+        if (isFrozen) return
+        val lux = reading.value(SystemClock.elapsedRealtime())
+        shownLux = lux
+        val maximumRange = lightSensor?.maximumRange ?: 0f
+        saturated = lux != null &&
+            (isSaturated(lux, maximumRange) || isSaturated(reading.latest() ?: 0f, maximumRange))
+    }
+
     override fun onResume() {
         super.onResume()
+        reading.reset()
+        publishReading()
         lightSensor?.let {
             sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+            handler.post(tick)
         }
     }
 
     override fun onPause() {
         super.onPause()
         sensorManager.unregisterListener(this)
+        handler.removeCallbacks(tick)
+        reading.reset()
+        publishReading()
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        if (isFrozen) return
         val lux = event.values.firstOrNull() ?: return
-        smoothedLux = LightMeterMath.smoothLux(smoothedLux, lux)
+        reading.onEvent(lux, SystemClock.elapsedRealtime())
+        publishReading()
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 }
 
+private const val TICK_MS = 100L
+
 @Composable
 private fun PpfdMeterApp(
     hasSensor: Boolean,
-    smoothedLux: Float,
+    lux: Float?,
+    saturated: Boolean,
     isFrozen: Boolean,
     lightIdx: Int,
-    customFactor: Float,
+    calibration: Calibration,
     hours: Int,
     autoHours: Boolean,
     selectedPlantId: String,
@@ -239,7 +312,8 @@ private fun PpfdMeterApp(
     onChangeHours: (Int) -> Unit,
     onToggleAutoHours: (Boolean) -> Unit,
     onSelectLightSource: (Int) -> Unit,
-    onCalibrate: (Double) -> Unit,
+    onCheckCalibration: (Double?) -> CalibrationCheck,
+    onSaveCalibration: (Double) -> Unit,
     onResetCalibration: () -> Unit,
     onSelectTheme: (ThemeMode) -> Unit,
 ) {
@@ -257,6 +331,7 @@ private fun PpfdMeterApp(
     val activeLightSource = remember(lightIdx) {
         LIGHT_SOURCES.getOrElse(lightIdx) { LIGHT_SOURCES.first() }
     }
+    val customFactor = (calibration as? Calibration.Valid)?.factor ?: DEFAULT_CUSTOM_FACTOR
     val effectiveFactor = remember(lightIdx, customFactor) {
         LightMeterMath.effectiveFactor(lightIdx, customFactor)
     }
@@ -322,7 +397,9 @@ private fun PpfdMeterApp(
                 plant = activePlant,
                 target = activeTarget,
                 hasSensor = hasSensor,
-                smoothedLux = smoothedLux,
+                lux = lux,
+                saturated = saturated,
+                calibrationInvalid = calibration == Calibration.Invalid,
                 factor = effectiveFactor,
                 lightSource = activeLightSource,
                 hours = hours,
@@ -350,16 +427,17 @@ private fun PpfdMeterApp(
             AppTab.SETTINGS -> SettingsScreen(
                 themeMode = themeMode,
                 lightIdx = lightIdx,
-                customFactor = customFactor,
+                calibration = calibration,
                 hours = hours,
                 autoHours = autoHours,
-                smoothedLux = smoothedLux,
+                lux = lux,
                 hasSensor = hasSensor,
                 onSelectTheme = onSelectTheme,
                 onSelectLightSource = onSelectLightSource,
                 onChangeHours = onChangeHours,
                 onToggleAutoHours = onToggleAutoHours,
-                onCalibrate = onCalibrate,
+                onCheckCalibration = onCheckCalibration,
+                onSaveCalibration = onSaveCalibration,
                 onResetCalibration = onResetCalibration,
                 onShowMessage = { msg ->
                     scope.launch {
