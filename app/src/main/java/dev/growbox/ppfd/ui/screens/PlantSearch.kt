@@ -60,6 +60,7 @@ fun PlantSearch(
     onQuery: (String) -> Unit,
     category: PlantCategory?,
     onCategory: (PlantCategory?) -> Unit,
+    categories: List<PlantCategory> = PlantCategory.entries,
 ) {
     val cs = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -92,7 +93,7 @@ fun PlantSearch(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
             val shape = RoundedCornerShape(12.dp)
             ChoiceChip(category == null, { onCategory(null) }, "Każde światło", shape = shape)
-            PlantCategory.entries.forEach { entry ->
+            categories.forEach { entry ->
                 ChoiceChip(
                     selected = category == entry,
                     onClick = { onCategory(if (category == entry) null else entry) },

@@ -1,0 +1,126 @@
+{
+ "id": "sansewieria",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Roślina z kępą sztywno stojących liści w poprzeczne, jaśniejsze i ciemniejsze pasy.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/"
+    ]
+   },
+   {
+    "text": "Kwiaty są małe, zielonkawobiałe do kremowych, lepkie i pachnące. W domu pojawiają się rzadko, a pomarańczowe owoce jeszcze rzadziej widać.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z tropikalnej Afryki, głównie środkowej. W wielu ciepłych krajach zdziczała.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/",
+     "https://api.gbif.org/v1/species/11041822/distributions?limit=300",
+     "https://plantuse.plantnet.org/en/Sansevieria_Thunb._(PROSEA)"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Nazwę Sansevieria trifasciata nadano w 1903 roku. W 2017 roku roślinę przeniesiono do rodzaju Dracaena, dlatego spotyka się obie nazwy.",
+    "sources": [
+     "https://plantuse.plantnet.org/en/Sansevieria_Thunb._(PROSEA)",
+     "https://api.gbif.org/v1/species/11041822"
+    ]
+   },
+   {
+    "text": "Uprawiano ją nie tylko dla ozdoby: z włókien liści robi się sznurki, liny, maty i kapelusze.",
+    "sources": [
+     "https://plantuse.plantnet.org/en/Sansevieria_Thunb._(PROSEA)"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Po angielsku włókno tych roślin to „konopie cięciwne”: z włókien sansewierii od dawna robiono w Afryce i Indiach cięciwy łuków.",
+    "sources": [
+     "https://plantuse.plantnet.org/en/Sansevieria_Thunb._(PROSEA)"
+    ]
+   },
+   {
+    "text": "„Trifasciata” znaczy „z trzema poprzecznymi pasami”, choć pasów może być więcej.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "Laurentii: ciemnozielona z jaśniejszymi zygzakami i żółtymi brzegami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/"
+    ],
+    "photo": "sansewieria-laurentii.webp"
+   },
+   {
+    "text": "Hahnii: karłowa, niska rozeta w kształcie lejka z kremowymi poziomymi pasami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/"
+    ],
+    "photo": "sansewieria-hahnii.webp"
+   },
+   {
+    "text": "Moonshine: srebrnoszare liście z jasnozielonymi plamami i wąskim ciemnym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/"
+    ],
+    "photo": "sansewieria-moonshine.webp"
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "sansewieria-pokroj.webp",
+   "caption": "Kępa w gruncie (Tajwan, poza naturalnym zasięgiem)",
+   "author": "chen ying-hsiao (chenyinghsiao)",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/143938340",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "sansewieria-laurentii.webp",
+   "caption": "Odmiana Laurentii",
+   "author": "Daderot",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dracaena_trifasciata_%27Laurentii%27_-_Begonia_House_-_Wellington_Botanic_Garden_-_Wellington,_NZ_-_DSC09390.jpg",
+   "width": 960,
+   "height": 640,
+   "variety": "Laurentii"
+  },
+  {
+   "file": "sansewieria-hahnii.webp",
+   "caption": "Odmiana Hahnii",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Sansevieria_trifasciata_%27Hahnii%27_kz02.jpg",
+   "width": 960,
+   "height": 686,
+   "variety": "Hahnii"
+  },
+  {
+   "file": "sansewieria-moonshine.webp",
+   "caption": "Odmiana Moonshine",
+   "author": "Mokkie",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Sansevieria_trifasciata_%27Moonshine%27_1.jpg",
+   "width": 960,
+   "height": 540,
+   "variety": "Moonshine"
+  }
+ ]
+}

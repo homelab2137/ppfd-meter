@@ -1,0 +1,115 @@
+{
+ "id": "filodendron",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Pnącze o błyszczących, sercowatych liściach. Zwisa albo wspina się, jeśli ma podporę.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/"
+    ]
+   },
+   {
+    "text": "Od epipremnum odróżniają go wyraźne przylistki (cienkie osłonki) przy nowych liściach i ogonki bez rowka.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z tropikalnej Ameryki: od Meksyku przez Amerykę Środkową i Karaiby po Peru, Boliwię i Brazylię.",
+    "sources": [
+     "https://colplanta.org/taxon/urn:lsid:ipni.org:names:87797-1/general-information",
+     "https://api.gbif.org/v1/species/2871003/distributions?limit=300"
+    ]
+   },
+   {
+    "text": "W naturze żyje w wilgotnych lasach tropikalnych, często rosnąc po pniach wysoko w drzewa.",
+    "sources": [
+     "https://colplanta.org/taxon/urn:lsid:ipni.org:names:87797-1/general-information",
+     "https://api.gbif.org/v1/species/2871003/descriptions"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Obecna nazwa naukowa pochodzi z 1829 roku (botanik Schott).",
+    "sources": [
+     "https://api.gbif.org/v1/species/2871003"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Nazwa rodzaju Philodendron znaczy „kochający drzewa”.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP150"
+    ]
+   },
+   {
+    "text": "„Hederaceum” znaczy „podobny do bluszczu”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "Brasil: żółty do jasnozielonego pas przez środek liścia, brzegi ciemnozielone.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/"
+    ],
+    "photo": "filodendron-brasil.webp"
+   },
+   {
+    "text": "Są też m.in. odmiany Cream Splash, Lemon Lime, Rio i Silver Stripe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/philodendron-hederaceum/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "filodendron-pokroj.webp",
+   "caption": "Zwisające pędy w oranżerii",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Philodendron_hederaceum_kz01.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "filodendron-natura-peru.webp",
+   "caption": "W naturze: Tambopata, Peru",
+   "author": "Kyle Van Houtan",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/130817815",
+   "width": 648,
+   "height": 960
+  },
+  {
+   "file": "filodendron-natura-veracruz.webp",
+   "caption": "W naturze: Veracruz, Meksyk",
+   "author": "Carlos Domínguez-Rodríguez (blakesito)",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/20217869",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "filodendron-brasil.webp",
+   "caption": "Odmiana Brasil",
+   "author": "David J. Stang",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Philodendron_hederaceum_hederaceum_Brasil_0zz.jpg",
+   "width": 960,
+   "height": 638,
+   "variety": "Brasil"
+  }
+ ]
+}

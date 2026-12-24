@@ -1,0 +1,115 @@
+{
+ "id": "peperomia",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Krzaczasta, wyprostowana roślina zielna, która dorasta do około 60 cm.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/"
+    ]
+   },
+   {
+    "text": "Liście są błyszczące, lekko miseczkowate i szersze przy końcu. Ogonki i łodygi często mają różowy odcień.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/"
+    ]
+   },
+   {
+    "text": "Kwiaty tworzą kremowy, wąski kłos.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z tropikalnej Ameryki: od Meksyku przez Amerykę Środkową i Karaiby po Peru, Boliwię i Brazylię. Rośnie też na Florydzie.",
+    "sources": [
+     "https://api.gbif.org/v1/species/207496020/distributions?limit=200"
+    ]
+   },
+   {
+    "text": "Na Florydzie żyje w wilgotnych lasach i na bagnach, często na pniach i kłodach, a czasem w ściółce z liści.",
+    "sources": [
+     "https://www.regionalconservation.org/beta/nfyn/plantdetail.asp?tx=Pepeobtu",
+     "https://www.fnps.org/plant/peperomia-obtusifolia"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Karol Linneusz opisał ją w 1753 r. jako gatunek pieprzu (Piper obtusifolium). Do rodzaju Peperomia przeniósł ją później A. Dietrich (publikacja datowana na 1831 r.).",
+    "sources": [
+     "https://api.gbif.org/v1/species/207496020/synonyms?limit=60",
+     "https://api.gbif.org/v1/species/207496020"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "To krewna pieprzu: należy do rodziny pieprzowatych. Sama nazwa „Peperomia” znaczy mniej więcej „podobna do pieprzu”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/peperomia/"
+    ]
+   },
+   {
+    "text": "Choć w domach jest pospolita, na Florydzie dzika peperomia jest uznana za gatunek zagrożony.",
+    "sources": [
+     "https://www.fnps.org/plant/peperomia-obtusifolia"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Variegata’: błyszczące zielone liście z kremowym wzorem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/"
+    ]
+   },
+   {
+    "text": "‘Alba’: młode rośliny mają kremowobiałe przebarwienia, z wiekiem liście zielenieją.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/"
+    ]
+   },
+   {
+    "text": "‘Gold Tip’: marmurkowe liście ze złotawymi końcami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/peperomia-obtusifolia/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "peperomia-pokroj.webp",
+   "caption": "Uprawiana roślina: łodygi i błyszczące liście",
+   "author": "Obsidian Soul",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Peperomia_obtusifolia_1.jpg",
+   "width": 540,
+   "height": 960
+  },
+  {
+   "file": "peperomia-natura-kostaryka.webp",
+   "caption": "W naturze: na pniu drzewa, z kłosami kwiatów (Kostaryka)",
+   "author": "Reid Hardin",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/29221829",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "peperomia-natura-dominikana.webp",
+   "caption": "W naturze: wśród mchów (Dominikana)",
+   "author": "Yolanda M. Leon",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/89153815",
+   "width": 720,
+   "height": 960
+  }
+ ]
+}

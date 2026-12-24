@@ -1,0 +1,120 @@
+{
+ "id": "szeflera",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Zimozielony krzew. Każdy liść składa się z 7–9 błyszczących listków ułożonych w kółko, jak parasol.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+    ]
+   },
+   {
+    "text": "W doniczce ma zwykle około 1–2 m. Na dworze w ciepłym klimacie rośnie znacznie wyżej. W domu rzadko kwitnie.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z Tajwanu i chińskiej wyspy Hajnan.",
+    "sources": [
+     "https://api.gbif.org/v1/species/206574445/distributions?limit=200"
+    ]
+   },
+   {
+    "text": "Rośnie nad strumieniami i w wilgotnych lasach poniżej 900 m n.p.m., czasem na innych drzewach.",
+    "sources": [
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/4/2432"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Japoński botanik Hayata opisał ją w 1916 r. Nazwa Schefflera, pod którą wciąż się ją sprzedaje, pochodzi z 1929 r.; dziś obowiązuje Heptapleurum.",
+    "sources": [
+     "https://api.gbif.org/v1/species/206574445",
+     "https://api.gbif.org/v1/species/206574445/synonyms?limit=60"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "„Arboricola” znaczy „mieszkający na drzewach”.",
+    "sources": [
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/4/2432"
+    ]
+   },
+   {
+    "text": "Uprawiana w Europie jako ozdoba, na Sycylii zaczęła w latach 2017–2019 sama wysiewać się w mieście.",
+    "sources": [
+     "https://www.reabic.net/journals/bir/2021/4/BIR_2021_Badalamenti.pdf"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Trinette’: liście kremowo-zielone.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+    ],
+    "photo": "szeflera-trinette.webp"
+   },
+   {
+    "text": "‘Gold Capella’: liście żółto- lub złoto-zielone.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+    ]
+   },
+   {
+    "text": "‘Compacta’: mniejsza, z gęstymi kępami błyszczących liści.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/heptapleurum-arboricola/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "szeflera-doniczka.webp",
+   "caption": "Cała roślina w donicy",
+   "author": "Slyronit",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dwarf_Umbrella_Tree_in_a_ceramic_pot.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "szeflera-trinette.webp",
+   "caption": "Odmiana ‘Trinette’",
+   "author": "Satin66Flower",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Schefflera_arboricola_Trinette01ra.jpg",
+   "width": 720,
+   "height": 960,
+   "variety": "Trinette"
+  },
+  {
+   "file": "szeflera-natura-tajwan.webp",
+   "caption": "W naturze: na skalnej ścianie, z kwiatami (Tajwan)",
+   "author": "國立臺灣博物館",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/35372045",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "file": "szeflera-natura-owoce.webp",
+   "caption": "W naturze: owocujący krzew (Tajwan)",
+   "author": "Meng-Ying Tsai",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/68896207",
+   "width": 720,
+   "height": 960
+  }
+ ]
+}

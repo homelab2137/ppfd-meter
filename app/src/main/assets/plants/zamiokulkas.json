@@ -1,0 +1,133 @@
+{
+ "id": "zamiokulkas",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Z grubego podziemnego kłącza wyrastają sztywne, wzniesione „pióra”: długie ogonki z parami błyszczących, eliptycznych listków.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+    ]
+   },
+   {
+    "text": "Rośnie powoli i dorasta mniej więcej do 60–120 cm.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+    ]
+   },
+   {
+    "text": "Kwiatostan to kolbka otoczona pochwą, jak u innych obrazkowatych.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi ze wschodu Afryki: od Kenii i Tanzanii przez Malawi, Mozambik i Zimbabwe po prowincję KwaZulu-Natal w RPA.",
+    "sources": [
+     "https://api.gbif.org/v1/species/2869014/distributions?limit=200"
+    ]
+   },
+   {
+    "text": "Rośnie w lasach wilgotnych i suchych, w widnych zadrzewieniach, na zadrzewionych łąkach i w gęstwinach, często na skałach.",
+    "sources": [
+     "https://api.gbif.org/v1/species/2869014/descriptions?limit=100"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Opisano ją naukowo w 1829 r. jako Caladium zamiifolium; obecną nazwę z rodzajem Zamioculcas ustalono w publikacji z 1905 r.",
+    "sources": [
+     "https://www.ipni.org/api/1/search?q=Caladium%20zamiifolium",
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+     "https://api.gbif.org/v1/species/2869014"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Gatunkowa nazwa znaczy „o liściach jak zamia”, choć zamia to zupełnie inna, niespokrewniona roślina.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+    ]
+   },
+   {
+    "text": "W czasie suszy potrafi częściowo przejść na „nocny tryb” pobierania dwutlenku węgla, jak sukulenty, co oszczędza wodę.",
+    "sources": [
+     "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21636363&format=json&resultType=core"
+    ]
+   },
+   {
+    "text": "Nową roślinę można uzyskać z samego liścia albo przez podział.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "Raven (‘Dowon’): młode liście limonkowe, z wiekiem robią się purpurowoczarne.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+    ],
+    "photo": "zamiokulkas-raven.webp"
+   },
+   {
+    "text": "‘Chameleon’: liście wyrastają złotożółte, potem ciemnozielenieją.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+    ]
+   },
+   {
+    "text": "‘Lucky’: szerokie listki o zaokrąglonych końcach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "zamiokulkas-pokroj.webp",
+   "caption": "Cała roślina w doniczce",
+   "author": "Rajasekhar1961",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Plants_in_my_Home_garden_2026_August_15.jpg",
+   "width": 648,
+   "height": 960
+  },
+  {
+   "file": "zamiokulkas-natura.webp",
+   "caption": "W naturze: Richards Bay (RPA)",
+   "author": "Erwin Sieben (erwinsieben)",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/257570105",
+   "width": 640,
+   "height": 960
+  },
+  {
+   "file": "zamiokulkas-nasada.webp",
+   "caption": "Grube nasady liści (Maui, Hawaje)",
+   "author": "Forest & Kim Starr",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Starr_080103-1155_Zamioculcas_zamiifolia.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "zamiokulkas-raven.webp",
+   "caption": "Odmiana Raven (‘Dowon’): prawie czarne liście",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Zamioculcas_zamiifolia_%27Dowon%27_vel_Raven_kz01.jpg",
+   "width": 720,
+   "height": 960,
+   "variety": "Raven"
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "id": "fiolek_afrykanski",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Niska rozeta mięsistych, owłosionych liści. Standardowa roślina ma około 20–25 cm szerokości, miniatury około 8 cm.",
+    "sources": [
+     "https://www.uaex.uada.edu/yard-garden/resource-library/plant-week/Saintpaulia-ionantha-African-Violet-03-08-2019.aspx"
+    ]
+   },
+   {
+    "text": "Kwiaty są niebieskie, fioletowe, białe, różowe lub czerwone; pojedyncze albo pełne, także z falbankami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/streptocarpus-ionanthus/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi ze wschodniej Afryki: z Tanzanii i Kenii.",
+    "sources": [
+     "https://api.gbif.org/v1/species/6710927/distributions?limit=100"
+    ]
+   },
+   {
+    "text": "W naturze dzikie fiołki afrykańskie rosną najczęściej w mocno ocienionych lasach, na skałach i stromych zboczach w pobliżu rzek i strumieni.",
+    "sources": [
+     "https://gesneriads.info/wp-content/uploads/2020/02/EastwoodCurtis1998.pdf"
+    ]
+   },
+   {
+    "text": "Dzikim stanowiskom zagraża przede wszystkim niszczenie siedlisk, czyli wycinka lasów.",
+    "sources": [
+     "https://gesneriads.info/wp-content/uploads/2020/02/EastwoodCurtis1998.pdf"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Pierwsze okazy zebrał w 1884 r. Sir John Kirk. W 1892 r. baron Walter von Saint Paul znalazł roślinę niedaleko Tangi (dziś Tanzania) i wysłał ją ojcu do Niemiec.",
+    "sources": [
+     "https://gesneriads.info/wp-content/uploads/2020/02/EastwoodCurtis1998.pdf",
+     "https://www.uaex.uada.edu/yard-garden/resource-library/plant-week/african-violet.aspx"
+    ]
+   },
+   {
+    "text": "Botanik Hermann Wendland z Hanoweru opisał ją w 1893 r. jako Saintpaulia ionantha; nazwa rodzaju upamiętnia rodzinę Saint Paul.",
+    "sources": [
+     "https://gesneriads.info/wp-content/uploads/2020/02/EastwoodCurtis1998.pdf",
+     "https://www.uaex.uada.edu/yard-garden/resource-library/plant-week/african-violet.aspx"
+    ]
+   },
+   {
+    "text": "Już w 1893 r. prawa do sprzedaży kupiła niemiecka firma nasienna Ernst Benary. W USA prawdziwa popularność przyszła po 1927 r.",
+    "sources": [
+     "https://www.uaex.uada.edu/yard-garden/resource-library/plant-week/african-violet.aspx"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Mimo nazwy nie jest spokrewniony z fiołkami.",
+    "sources": [
+     "https://www.uaex.uada.edu/yard-garden/resource-library/plant-week/Saintpaulia-ionantha-African-Violet-03-08-2019.aspx"
+    ]
+   },
+   {
+    "text": "U dzikiego krewniaka z Kenii (S. teitensis) pyłek wytrząsają z kwiatów pszczoły, wprawiając je w drgania. Jedne kwiaty mają szyjkę słupka wygiętą w lewo, inne w prawo.",
+    "sources": [
+     "https://gesneriads.info/wp-content/uploads/2019/03/Martins-2008-Saintpaulia-pollination-observations.pdf"
+    ]
+   },
+   {
+    "text": "Odmian są tysiące. Wielkością dzieli się je od mikrominiatur po duże.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/streptocarpus-ionanthus/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Amethyst’: pojedyncze jasnofioletowe kwiaty, zielone liście.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/streptocarpus-ionanthus/"
+    ]
+   },
+   {
+    "text": "‘Harlequin’: białe kwiaty z falbanką i ciemnoróżowym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/streptocarpus-ionanthus/"
+    ]
+   },
+   {
+    "text": "‘Little Ruby’: mikrominiatura o ciemnoczerwonych, półpełnych kwiatach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/streptocarpus-ionanthus/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "fiolek-cala-roslina.webp",
+   "caption": "Cała roślina w doniczce",
+   "author": "RobertoMM",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Saintpaulia_ionantha.jpg",
+   "width": 960,
+   "height": 501
+  },
+  {
+   "file": "fiolek-w-naturze.webp",
+   "caption": "W naturze, na skałach w Tanzanii",
+   "author": "Valentin Moser",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/250059927",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "fiolek-odmiana-z-falbankami.webp",
+   "caption": "Odmiana ogrodowa z falbankami (nazwa nieznana)",
+   "author": "Kor!An (Корзун Андрей)",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Saintpaulia_(cultivar)_01.jpg",
+   "width": 960,
+   "height": 689
+  }
+ ]
+}

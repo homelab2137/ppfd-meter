@@ -1,0 +1,139 @@
+{
+ "id": "difenbachia",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Wyprostowana, zimozielona roślina o dużych, błyszczących liściach w kremowe, białe lub żółte plamy. Osiąga 90–240 cm wysokości i prawie się nie rozgałęzia.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+    ]
+   },
+   {
+    "text": "W mieszkaniu rzadko zakwita.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Difenbachia seguine pochodzi z Ameryki Środkowej i Południowej.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+    ]
+   },
+   {
+    "text": "W Los Tuxtlas w Meksyku rośnie w niższym piętrze lasu deszczowego i rozrasta się w kępy.",
+    "sources": [
+     "https://www.nature.com/articles/hdy2009179"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Nazwa rodzaju upamiętnia J.F. Dieffenbacha, który w latach 30. XIX wieku zarządzał cesarskimi ogrodami pałacowymi w Wiedniu.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+    ]
+   },
+   {
+    "text": "Gatunek pod obecną nazwą Dieffenbachia seguine ogłoszono w 1832 roku.",
+    "sources": [
+     "https://api.gbif.org/v1/species/2869345"
+    ]
+   },
+   {
+    "text": "W 1985 roku Uniwersytet Florydy wypuścił swój pierwszy mieszaniec difenbachii, ‘Triumph’.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP382/pdf"
+    ]
+   },
+   {
+    "text": "Liczba odmian w handlu wzrosła z 7 w 1975 roku do 29 pod koniec lat 80., po czym spadła do około 20.",
+    "sources": [
+     "https://www.hort.purdue.edu/newcrop/ncnu02/pdf/chen.pdf"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "W naturze zapylają ją małe chrząszcze. Na dole kwiatostanu są kwiaty żeńskie, na górze męskie, a żeńskie dojrzewają wcześniej.",
+    "sources": [
+     "https://www.nature.com/articles/hdy2009179"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Rudolph Roehrs’: żółtawe liście w kremowobiałe plamy, z ciemnozielonym nerwem środkowym i brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+    ],
+    "photo": "difenbachia-rudolph-roehrs.webp"
+   },
+   {
+    "text": "‘Superba’: grube liście z białym wzorem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+    ],
+    "photo": "difenbachia-superba.webp"
+   },
+   {
+    "text": "‘Camille’: do około 90 cm, jasnożółte liście z białym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+    ]
+   },
+   {
+    "text": "‘Tropic Snow’: wysoka, około 180 cm, o kremowo-zielonych liściach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dieffenbachia-seguine/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "difenbachia-pokroj.webp",
+   "caption": "Dieffenbachia seguine",
+   "author": "H. Zell",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dieffenbachia_seguine_001.JPG",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "difenbachia-natura.webp",
+   "caption": "Difenbachia w lesie na Gwadelupie",
+   "author": "fmunoz",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/145419581",
+   "width": 640,
+   "height": 960
+  },
+  {
+   "file": "difenbachia-rudolph-roehrs.webp",
+   "caption": "Odmiana ‘Rudolph Roehrs’",
+   "author": "Photo by David J. Stang",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dieffenbachia_maculata_Rudolph_Roehrs_1zz.jpg",
+   "width": 640,
+   "height": 960,
+   "variety": "Rudolph Roehrs"
+  },
+  {
+   "file": "difenbachia-superba.webp",
+   "caption": "Odmiana ‘Superba’",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dieffenbachia_seguine_%27Superba%27_kz01.jpg",
+   "width": 686,
+   "height": 960,
+   "variety": "Superba"
+  }
+ ]
+}

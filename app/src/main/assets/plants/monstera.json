@@ -1,0 +1,209 @@
+{
+ "id": "monstera",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Dorosłe liście są skórzaste, błyszczące, długie nawet na około 90 cm, głęboko wcięte i dziurawe. Liście młodej rośliny są mniejsze i całe.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/morton/ceriman.html",
+     "https://www3.ctahr.hawaii.edu/oc/freepubs/pdf/OF-5.pdf",
+     "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+    ]
+   },
+   {
+    "text": "Po drzewach wspina się na 9 m i wyżej. W domu zwykle ma około 2–2,5 m.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/morton/ceriman.html",
+     "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+    ]
+   },
+   {
+    "text": "Kwiaty są drobne i zebrane w kolbę otoczoną białą „łódką”. W mieszkaniu roślina kwitnie rzadko.",
+    "sources": [
+     "https://www3.ctahr.hawaii.edu/oc/freepubs/pdf/OF-5.pdf",
+     "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Ojczyzna to południowy Meksyk i Gwatemala. Niektóre źródła dodają kraje dalej na południe, aż po Panamę; baza Kew uważa ją w Hondurasie, Nikaragui i Kostaryce za sprowadzoną.",
+    "sources": [
+     "https://api.gbif.org/v1/species/2868241/distributions?limit=80",
+     "https://www3.ctahr.hawaii.edu/oc/freepubs/pdf/OF-5.pdf",
+     "https://hort.purdue.edu/newcrop/morton/ceriman.html",
+     "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+    ]
+   },
+   {
+    "text": "Rośnie w wilgotnych lasach. Zaczyna na ziemi, a gdy trafi na mocne drzewo, wspina się po nim.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/morton/ceriman.html",
+     "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+    ]
+   },
+   {
+    "text": "Bez podpory płoży się po ziemi i tworzy gęste kobierce.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/morton/ceriman.html"
+    ]
+   },
+   {
+    "text": "Dziś rośnie też poza ojczyzną, między innymi na Azorach, Balearach i Seszelach.",
+    "sources": [
+     "https://api.gbif.org/v1/species/2868241/distributions?limit=80"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Pierwszy okaz zebrał w Meksyku w 1832 r. botanik Karwinski i wysłał do ogrodu botanicznego w Monachium, gdzie nie zwrócono na niego uwagi.",
+    "sources": [
+     "https://catalystjournal.org/index.php/catalyst/article/download/32875/25423?inline=1"
+    ]
+   },
+   {
+    "text": "Około dziesięciu lat później dwie osoby niezależnie sprowadziły żywe rośliny: Liebmann z Meksyku do Kopenhagi, a Józef Warszewicz, polski botanik, z Gwatemali do Berlina.",
+    "sources": [
+     "https://catalystjournal.org/index.php/catalyst/article/download/32875/25423?inline=1"
+    ]
+   },
+   {
+    "text": "Według botanika M. Madisona większość monster w uprawie pochodzi z tych dwóch sprowadzeń.",
+    "sources": [
+     "https://catalystjournal.org/index.php/catalyst/article/download/32875/25423?inline=1"
+    ]
+   },
+   {
+    "text": "Nazwę Monstera deliciosa opublikował Liebmann w 1849 r. w Kopenhadze.",
+    "sources": [
+     "https://www.ipni.org/n/87478-1"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "„Deliciosa” znaczy „smakowita”: dojrzały owoc jest jadalny i smakuje jak banan z ananasem.",
+    "sources": [
+     "https://catalystjournal.org/index.php/catalyst/article/download/32875/25423?inline=1",
+     "https://hort.purdue.edu/newcrop/morton/ceriman.html"
+    ]
+   },
+   {
+    "text": "Od kwiatu do dojrzałego owocu mija 12–14 miesięcy. Niedojrzały owoc parzy usta, a niektórych uczula także dojrzały.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/morton/ceriman.html"
+    ]
+   },
+   {
+    "text": "Po hiszpańsku i portugalsku bywa nazywana „żebrem Adama”.",
+    "sources": [
+     "https://catalystjournal.org/index.php/catalyst/article/download/32875/25423?inline=1"
+    ]
+   },
+   {
+    "text": "Z jej korzeni powietrznych w Peru robiono liny, a w Meksyku mocne kosze.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/morton/ceriman.html"
+    ]
+   },
+   {
+    "text": "Skąd dziury w liściach? Jedna z naukowych hipotez (model, nie dowód): dzięki nim roślina w cieniu lasu pewniej łapie przelotne plamy słońca i rośnie równiej.",
+    "sources": [
+     "https://www.zoology.ubc.ca/files/Muir_2013.pdf"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Thai Constellation’: liście z kremowobiałymi plamkami i smugami, rzadsza w sprzedaży.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+    ],
+    "photo": "monstera-deliciosa-thai-constellation.webp"
+   },
+   {
+    "text": "‘Albo Variegata’: pstra, rzadka i droga.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
+    ]
+   },
+   {
+    "text": "‘Borsigiana’: forma pnąca o mniejszych, błyszczących liściach.",
+    "sources": [
+     "https://www3.ctahr.hawaii.edu/oc/freepubs/pdf/OF-5.pdf"
+    ]
+   },
+   {
+    "text": "Odmiany pstre potrzebują więcej światła. Nowe przyrosty u ‘Variegata’ mogą wracać do zieleni.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/",
+     "https://www3.ctahr.hawaii.edu/oc/freepubs/pdf/OF-5.pdf"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "monstera-deliciosa-pokroj.webp",
+   "caption": "Duża, dorosła roślina (Maui, Hawaje)",
+   "author": "Forest & Kim Starr",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Starr_070308-5361_Monstera_deliciosa.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "monstera-deliciosa-natura-chiapas.webp",
+   "caption": "W naturze: Cañón del Sumidero, Chiapas (Meksyk), z owocami",
+   "author": "Neptalí Ramírez Marcial (huracan)",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/5150755",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "monstera-deliciosa-natura-oaxaca.webp",
+   "caption": "W naturze: pnie drzew w San Miguel Chimalapa, Oaxaca (Meksyk)",
+   "author": "fern Wildtruth (climbing_fern)",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/300605511",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "monstera-deliciosa-kwiatostan.webp",
+   "caption": "Kwiatostan: kolba w białej pochwie",
+   "author": "Enzo^",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Monstera_deliciosa_inflorescence.jpg",
+   "width": 768,
+   "height": 960
+  },
+  {
+   "file": "monstera-deliciosa-owoce.webp",
+   "caption": "Niedojrzałe owoce, niejadalne",
+   "author": "B.navez",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Monstera_deliciosa_fruits.JPG",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "monstera-deliciosa-thai-constellation.webp",
+   "caption": "Odmiana ‘Thai Constellation’: kremowe plamki i smugi",
+   "author": "cultivar413",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:201016_117_San_Diego_Botanic_Garden_-_Dickinson_Family_Conseratory,_Monstera_deliciosa_%27Thai_Constellation%27_Variegated_Mexican_Breadfruit,_Aglaomorpha_coronans_Santa_Rosa_Fern.jpg",
+   "width": 754,
+   "height": 960,
+   "variety": "Thai Constellation"
+  }
+ ]
+}

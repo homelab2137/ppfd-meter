@@ -2,7 +2,6 @@ package dev.growbox.ppfd.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -49,10 +48,11 @@ import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
+import dev.growbox.ppfd.model.PlantPages
 import dev.growbox.ppfd.model.canOwn
+import dev.growbox.ppfd.ui.components.PlantThumbnail
 import dev.growbox.ppfd.model.piecesCount
 import dev.growbox.ppfd.model.speciesCount
-import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.BotanicalCard
 import dev.growbox.ppfd.ui.components.ChoiceBar
 import dev.growbox.ppfd.ui.components.OwnershipControl
@@ -78,7 +78,9 @@ fun PlantListScreen(
 
     var mineOnly by rememberSaveable { mutableStateOf(false) }
 
-    val found = remember(query, selectedCategory) { findPlants(query, selectedCategory) }
+    // Cannabis cannot be owned, so among the user's own plants its filter would only ever find nothing.
+    val category = selectedCategory.takeUnless { mineOnly && it == PlantCategory.CANNABIS }
+    val found = remember(query, category) { findPlants(query, category) }
     val filtered = if (mineOnly) found.filter { it.id in owned } else found
     val nothingOwned = mineOnly && owned.isEmpty()
 
@@ -110,13 +112,26 @@ fun PlantListScreen(
                     selected = mineOnly,
                     label = { mine -> if (mine) "Moje rośliny (${owned.size})" else "Wszystkie" },
                     spoken = { mine -> if (mine) "Moje rośliny, ${speciesCount(owned.size)}" else "Wszystkie" },
-                    onSelect = { mineOnly = it },
+                    onSelect = {
+                        mineOnly = it
+                        if (it && selectedCategory == PlantCategory.CANNABIS) selectedCategory = null
+                    },
                     // Half of a narrow phone does not hold these words at a large font.
                     stackAtLargeFont = true,
                 )
 
                 if (!nothingOwned) {
-                    PlantSearch(query, { query = it }, selectedCategory, { selectedCategory = it })
+                    PlantSearch(
+                        query,
+                        { query = it },
+                        category,
+                        { selectedCategory = it },
+                        categories = if (mineOnly) {
+                            PlantCategory.entries - PlantCategory.CANNABIS
+                        } else {
+                            PlantCategory.entries
+                        },
+                    )
                 }
             }
         }
@@ -208,20 +223,7 @@ private fun MultiStagePlantCard(
                 modifier = Modifier.weight(1f),
             ) {
                 // At large fonts the text needs the room that the picture would take.
-                if (!isLargeFont()) Surface(
-                    color = cs.primaryContainer,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.size(40.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = AppIcons.Leaf,
-                            contentDescription = null,
-                            tint = cs.onPrimaryContainer,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
+                if (!isLargeFont()) PlantThumbnail(thumbnailOf(plant))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = plant.name,
@@ -345,8 +347,9 @@ private fun SinglePlantCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            // At large fonts the text needs the room that the picture would take.
+            if (!isLargeFont()) PlantThumbnail(thumbnailOf(plant), Modifier.padding(end = 10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -374,14 +377,14 @@ private fun SinglePlantCard(
                     style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                     color = cs.onSurfaceVariant,
                 )
-            }
-
-            if (!isLargeFont()) {
-                Spacer(Modifier.width(8.dp))
-                RangeBadge(plant)
+                // Under the names: beside them and the picture it would squeeze them into broken words.
+                if (!isLargeFont()) {
+                    Spacer(Modifier.height(4.dp))
+                    RangeBadge(plant)
+                }
             }
         }
-        // Beside the name it would squeeze it into a column of broken words.
+        // The badge takes the card's whole width where the text is large.
         if (isLargeFont()) {
             Spacer(Modifier.height(6.dp))
             RangeBadge(plant)
@@ -422,6 +425,12 @@ private fun SinglePlantCard(
             OwnershipControl(plant, count, "Ile masz?", onSetCount)
         }
     }
+}
+
+@Composable
+private fun thumbnailOf(plant: Plant): String? {
+    val context = LocalContext.current
+    return remember(plant.id) { PlantPages.get(context, plant.id)?.photos?.firstOrNull()?.file }
 }
 
 @Composable

@@ -1,0 +1,112 @@
+{
+ "id": "epipremnum",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Pnącze o błyszczących, sercowatych liściach z żółtymi przebarwieniami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+    ]
+   },
+   {
+    "text": "W doniczce zwykle zachowuje małe, młodociane liście. W tropikach wspina się po drzewach, a liście mogą mieć nawet około 90 cm i wcięcia.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/",
+     "https://ask.ifas.ufl.edu/publication/EP151"
+    ]
+   },
+   {
+    "text": "Łatwo pomylić je z filodendronem pnącym. Epipremnum ma rowek na ogonku liściowym i nie ma wyraźnych przylistków przy nowych liściach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Według Kew pochodzi z Wysp Towarzystwa na Pacyfiku (Polinezja). Dziś rośnie też dziko w wielu innych ciepłych krajach, dokąd trafiło z człowiekiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/",
+     "https://api.gbif.org/v1/species/2868323/distributions?limit=300"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Nazwę opublikowano w 1880 roku jako Pothos aureus, stąd potoczna nazwa „pothos”. Do rodzaju Epipremnum roślinę przeniesiono w latach 60. XX wieku.",
+    "sources": [
+     "https://api.gbif.org/v1/species/103417218",
+     "https://ask.ifas.ufl.edu/publication/EP151"
+    ]
+   },
+   {
+    "text": "To od dawna bardzo popularna roślina do wnętrz: sprzedano ich miliony.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP151"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Prawie nigdy nie kwitnie. Badacze wiążą to z niedoborem giberelin (hormonów roślinnych); po ich podaniu roślina zakwitła.",
+    "sources": [
+     "https://www.nature.com/articles/srep28598"
+    ]
+   },
+   {
+    "text": "Nazwa „aureum” znaczy po łacinie „złoty”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "Marble Queen: liście i łodygi marmurkowane na biało.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+    ],
+    "photo": "epipremnum-marble-queen.webp"
+   },
+   {
+    "text": "Istnieją też m.in. odmiany o ciemnozielonych liściach (Jade) i jaskrawo żółtozielonych (Neon).",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "epipremnum-pokroj.webp",
+   "caption": "Pnie się po drzewie (w uprawie, Floryda)",
+   "author": "KATHERINE WAGNER-REISS",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Epipremnum_aureum%E2%80%94_growing_up_a_tree_at_the_Society_of_the_Four_Arts,_Palm_Beach,_Florida_USA.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "epipremnum-polinezja.webp",
+   "caption": "W naturze: Moorea, Polinezja",
+   "author": "Hugh Chan (nugn)",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/397996164",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "epipremnum-marble-queen.webp",
+   "caption": "Odmiana Marble Queen",
+   "author": "Spnq",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Epipremnum_aureum_(Marble_Queen)_houseplant_(cropped).png",
+   "width": 960,
+   "height": 938,
+   "variety": "Marble Queen"
+  }
+ ]
+}

@@ -223,7 +223,9 @@ class MyPlantsTest {
         shown("monst")
         absent("Epipremnum")
 
-        tap("Konopie · fazy")
+        // Cannabis cannot be owned, so its filter is not offered here.
+        absent("Konopie · fazy")
+        tap("Dużo światła")
         shown("Żadna z Twoich roślin nie pasuje")
         tap("Wyczyść wyszukiwanie")
         shown("Epipremnum")

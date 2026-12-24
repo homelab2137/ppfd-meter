@@ -1,0 +1,144 @@
+{
+ "id": "fikus_benjamina",
+ "sections": {
+  "appearance": [
+   {
+    "text": "W naturze to drzewo wysokie na kilkanaście–dwadzieścia metrów, w doniczce zwykle ma 60–300 cm.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-benjamina/",
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2902"
+    ]
+   },
+   {
+    "text": "Gałązki i liście zwisają, stąd angielska nazwa „weeping fig” (płacząca figa). Po zranieniu wypływa biały, mleczny sok.",
+    "sources": [
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2902"
+    ]
+   },
+   {
+    "text": "Pnie młodych roślin bywają splatane dla ozdoby.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-benjamina/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z Azji Południowo-Wschodniej i Australii, a zasięg sięga południowo-zachodniego Pacyfiku.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-benjamina/"
+    ]
+   },
+   {
+    "text": "Rośnie w lasach pierwotnych, wtórnych i monsunowych.",
+    "sources": [
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2902"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Linneusz opisał ten gatunek w 1767 roku.",
+    "sources": [
+     "https://api.gbif.org/v1/species/5361932"
+    ]
+   },
+   {
+    "text": "Jeszcze w latach 70. XX wieku uprawiano tylko jedną do trzech odmian z każdego popularnego rodzaju fikusów.",
+    "sources": [
+     "https://www.hort.purdue.edu/newcrop/ncnu02/pdf/chen.pdf"
+    ]
+   },
+   {
+    "text": "Odmiany ‘Indigo’ i ‘Midnight’ powstały w Holandii z samoistnych zmian na odmianie ‘Exotica’, wybranych przez Jana van Geesta.",
+    "sources": [
+     "https://www.hort.purdue.edu/newcrop/ncnu02/pdf/chen.pdf"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Poza domem może wyrosnąć w duże „drzewo dusiciela” z wieloma pniami.",
+    "sources": [
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2902"
+    ]
+   },
+   {
+    "text": "Uwaga dla alergików: fikus benjamina może uczulać przez drogi oddechowe. Opisano przypadek ciężkiej reakcji podczas odkurzania dwumetrowej rośliny.",
+    "sources": [
+     "https://pubmed.ncbi.nlm.nih.gov/11715387/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Variegata’: zielono-białe liście z kremowożółtym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-benjamina/"
+    ],
+    "photo": "fikus-benjamina-variegata.webp"
+   },
+   {
+    "text": "‘Too Little’: miniaturowa, lubiana na bonsai.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-benjamina/"
+    ]
+   },
+   {
+    "text": "‘Golden King’: liście z kremowym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-benjamina/"
+    ]
+   },
+   {
+    "text": "‘Pandora’: pofalowane liście.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-benjamina/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "fikus-benjamina-drzewo.webp",
+   "caption": "Fikus benjamina jako duże drzewo w parku (Chiny)",
+   "author": "Alialb",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Ficus_benjamina_-_Habitus.jpg",
+   "width": 480,
+   "height": 960
+  },
+  {
+   "file": "fikus-benjamina-mlode-rosliny.webp",
+   "caption": "Młode pstre fikusy w szkółce",
+   "author": "Forest & Kim Starr",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Starr_080103-1367_Ficus_benjamina.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "fikus-benjamina-natura.webp",
+   "caption": "Liście i owoce w naturze (Australia)",
+   "author": "Matt B (holocene_matt)",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/103569182",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "fikus-benjamina-variegata.webp",
+   "caption": "Odmiana ‘Variegata’",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Ficus_benjamina_%27Variegata%27_kz01.jpg",
+   "width": 686,
+   "height": 960,
+   "variety": "Variegata"
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "id": "aglaonema",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Krzaczasta, wyprostowana roślina dorastająca do około 45 cm, podobna do difenbachii, ale z mniejszą liczbą głównych nerwów bocznych na liściu (5–8).",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aglaonema/"
+    ]
+   },
+   {
+    "text": "Liście są lancetowate, długie na około 10–20 cm i szerokie na 5–8 cm, często z białym, srebrnym, różowym lub czerwonym wzorem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aglaonema/"
+    ]
+   },
+   {
+    "text": "Kwiatostan to biała kolba w zielonkawobiałej pochwie, po nim pojawiają się czerwone jagody. W domu przy słabym świetle roślina może nie kwitnąć.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aglaonema/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Rodzaj pochodzi z tropikalnej i subtropikalnej Azji Południowo-Wschodniej oraz z Nowej Gwinei. W naturze rośnie w wilgotnych, mocno zacienionych lasach tropikalnych.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aglaonema/",
+     "https://journals.flvc.org/edis/article/download/109137/104298/152240"
+    ]
+   },
+   {
+    "text": "Aglaonema commutatum pochodzi z Filipin i Celebesu.",
+    "sources": [
+     "https://api.gbif.org/v1/species/2866467/distributions?limit=300"
+    ]
+   },
+   {
+    "text": "Aglaonema modestum pochodzi z Bangladeszu, Mjanmy, Tajlandii, Laosu, Kambodży, Wietnamu i południowych Chin.",
+    "sources": [
+     "https://api.gbif.org/v1/species/2866488/distributions?limit=300"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "W Chinach i innych krajach Azji aglaonemy od stuleci uprawiano jako rośliny przynoszące szczęście.",
+    "sources": [
+     "https://journals.flvc.org/edis/article/download/109137/104298/152240"
+    ]
+   },
+   {
+    "text": "Do świata zachodniego trafiły w 1885 roku.",
+    "sources": [
+     "https://journals.flvc.org/edis/article/download/109137/104298/152240"
+    ]
+   },
+   {
+    "text": "Na Florydzie zaczęto je produkować w latach 30. XX wieku, ale dopiero po prawie 30 latach doceniono, że dobrze znoszą słabe światło we wnętrzach.",
+    "sources": [
+     "https://journals.flvc.org/edis/article/download/109137/104298/152240"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Angielska nazwa „Chinese evergreen” (chińska wiecznie zielona) wiąże się z długą uprawą w Chinach.",
+    "sources": [
+     "https://journals.flvc.org/edis/article/download/109137/104298/152240"
+    ]
+   },
+   {
+    "text": "Aglaonema commutatum i modestum opisano naukowo w XIX wieku: w 1856 i 1879 roku.",
+    "sources": [
+     "https://api.gbif.org/v1/species/2866467",
+     "https://api.gbif.org/v1/species/2866488"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Silver Queen’: ciemnozielone liście ze srebrnoszarym wzorem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aglaonema/"
+    ],
+    "photo": "aglaonema-silver-queen.webp"
+   },
+   {
+    "text": "‘Maria’: ciemnozielone liście w srebrne pasy, dobrze znosi cień.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aglaonema/"
+    ]
+   },
+   {
+    "text": "‘Silver Bay’: liście ze srebrzystym środkiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aglaonema/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "aglaonema-silver-queen.webp",
+   "caption": "Aglaonema ‘Silver Queen’ w doniczce",
+   "author": "Jerzy Opioła",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Aglaonema_commutatum_a1.jpg",
+   "width": 960,
+   "height": 720,
+   "variety": "Silver Queen"
+  },
+  {
+   "file": "aglaonema-kepa.webp",
+   "caption": "Aglaonema commutatum w ogrodzie botanicznym",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Aglaonema_commutatum_kz1.jpg",
+   "width": 960,
+   "height": 711
+  },
+  {
+   "file": "aglaonema-natura.webp",
+   "caption": "Aglaonema modestum rosnąca dziko w Hongkongu",
+   "author": "Agnes Trekker (agnestrekker)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/334080287",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "file": "aglaonema-kwiat.webp",
+   "caption": "Kwitnąca Aglaonema modestum w naturze (Hongkong)",
+   "author": "Agnes Trekker (agnestrekker)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/361125406",
+   "width": 674,
+   "height": 960
+  }
+ ]
+}

@@ -36,12 +36,15 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -57,7 +60,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.Plant
+import dev.growbox.ppfd.model.PlantPage
+import dev.growbox.ppfd.model.PlantPages
 import dev.growbox.ppfd.model.canOwn
+import dev.growbox.ppfd.ui.components.CaptionedPhoto
+import dev.growbox.ppfd.ui.components.CoverPhoto
+import dev.growbox.ppfd.ui.components.FoldedSection
+import dev.growbox.ppfd.ui.components.PhotoViewer
 import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
@@ -94,6 +103,15 @@ fun PlantDetailScreen(
         )
     }
     val target = remember(plant, selectedStageId) { plant.resolveTarget(selectedStageId) }
+
+    val context = LocalContext.current
+    val page = remember(plant.id) { PlantPages.get(context, plant.id) }
+    // The photo shown enlarged; none while this is null.
+    var enlarged by rememberSaveable(plant.id) { mutableStateOf<Int?>(null) }
+    val open = enlarged
+    if (page != null && open != null) {
+        PhotoViewer(plant, page.photos, open, onClose = { enlarged = null })
+    }
 
     // The bar has a fixed height, so at a large font the names move into the page, where they have room.
     val large = isLargeFont()
@@ -192,6 +210,10 @@ fun PlantDetailScreen(
                     )
                     Text(plant.latin, style = latinStyle, color = cs.onSurfaceVariant)
                 }
+            }
+
+            if (page != null && page.photos.isNotEmpty()) {
+                CoverPhoto(page.photos) { enlarged = 0 }
             }
 
             // Stage picker for multi-stage plants (Cannabis)
@@ -316,9 +338,41 @@ fun PlantDetailScreen(
                 }
             }
 
-            SourcesCard(plant, target.light, target.care)
+            if (page != null) PageSections(plant, page) { enlarged = it }
+
+            SourcesCard(plant, target.light, target.care, page)
 
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** The longer read: each part folded into its own card until asked for. */
+@Composable
+private fun PageSections(plant: Plant, page: PlantPage, onOpenPhoto: (Int) -> Unit) {
+    if (page.photos.isNotEmpty()) {
+        BotanicalCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+            FoldedSection("Zdjęcia (${page.photos.size})", key = plant.id) {
+                page.photos.forEachIndexed { index, photo -> CaptionedPhoto(photo) { onOpenPhoto(index) } }
+            }
+        }
+    }
+    page.sections.forEach { (section, entries) ->
+        if (entries.isEmpty()) return@forEach
+        key(section) {
+            BotanicalCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+                FoldedSection(section.title, key = plant.id) {
+                    entries.forEach { entry ->
+                        val index = page.photos.indexOfFirst { it.file == entry.photo }
+                        if (index >= 0) CaptionedPhoto(page.photos[index]) { onOpenPhoto(index) }
+                        Text(
+                            entry.text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
         }
     }
 }

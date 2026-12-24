@@ -1,0 +1,134 @@
+{
+ "id": "bluszcz",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Zimozielone pnącze. Młode pędy pną się lub płożą, mają korzonki przybyszowe i błyszczące, klapowane liście.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hedera-helix/",
+     "https://bsbi.org/in-your-area/local-botany/co-fermanagh/fermanagh-species-accounts/hedera-helix-l"
+    ]
+   },
+   {
+    "text": "Starsze, dojrzałe pędy przestają się piąć i rosną jak krzew. Wtedy pojawiają się zielonkawobiałe kwiaty, a po nich granatowoczarne owoce (trujące).",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hedera-helix/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z Europy (w tym z Polski) i Turcji, sięga po Kaukaz i Rosję. W wielu innych krajach, np. w USA i Australii, został sprowadzony i bywa inwazyjny.",
+    "sources": [
+     "https://api.gbif.org/v1/species/206571915/distributions?limit=200",
+     "https://plants.ces.ncsu.edu/plants/hedera-helix/"
+    ]
+   },
+   {
+    "text": "Lubi gleby o umiarkowanej wilgotności. Unika mokradeł, bardzo suchej i bardzo kwaśnej ziemi oraz wysokich, zimnych miejsc.",
+    "sources": [
+     "https://bsbi.org/in-your-area/local-botany/co-fermanagh/fermanagh-species-accounts/hedera-helix-l"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "W greckiej legendzie wieniec z bluszczu nosił bóg wina Dionizos.",
+    "sources": [
+     "https://bsbi.org/in-your-area/local-botany/co-fermanagh/fermanagh-species-accounts/hedera-helix-l"
+    ]
+   },
+   {
+    "text": "Ma bardzo długą tradycję ozdobną: w sztuce Zachodu jest dawnym symbolem świąt Bożego Narodzenia, a w starożytności oznaczał wierność.",
+    "sources": [
+     "https://bsbi.org/in-your-area/local-botany/co-fermanagh/fermanagh-species-accounts/hedera-helix-l"
+    ]
+   },
+   {
+    "text": "W 1980 r. liczbę odmian bluszczu (całego rodzaju) szacowano na około 200, w większości pochodzących od tego gatunku.",
+    "sources": [
+     "https://bsbi.org/in-your-area/local-botany/co-fermanagh/fermanagh-species-accounts/hedera-helix-l"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Bluszcz wspina się po drzewach, ale nie pobiera z nich wody ani pokarmu, więc nie jest pasożytem. Mocno rozrośnięty może jednak szkodzić drzewu.",
+    "sources": [
+     "https://bsbi.org/in-your-area/local-botany/co-fermanagh/fermanagh-species-accounts/hedera-helix-l"
+    ]
+   },
+   {
+    "text": "Jego owoce są bogate w tłuszcz i chętnie zjadane przez ptaki. Dla ludzi są trujące.",
+    "sources": [
+     "https://bsbi.org/in-your-area/local-botany/co-fermanagh/fermanagh-species-accounts/hedera-helix-l",
+     "https://plants.ces.ncsu.edu/plants/hedera-helix/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Ivalace’: ciemne, błyszczące liście o 5 klapach, z falistymi lub kędzierzawymi brzegami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hedera-helix/"
+    ],
+    "photo": "bluszcz-ivalace.webp"
+   },
+   {
+    "text": "‘Glacier’: trójkątne liście szarozielone z kremowobiałym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hedera-helix/"
+    ]
+   },
+   {
+    "text": "‘Goldchild’: szarozielone liście z jasnozłotym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hedera-helix/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "bluszcz-liscie.webp",
+   "caption": "Liście z jasnymi żyłkami",
+   "author": "Alexis Tinker-Tsavalas",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/32098007",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "bluszcz-ivalace.webp",
+   "caption": "Odmiana ‘Ivalace’",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Hedera_helix_%27Ivalace%27_kz01.jpg",
+   "width": 686,
+   "height": 960,
+   "variety": "Ivalace"
+  },
+  {
+   "file": "bluszcz-natura-drzewo.webp",
+   "caption": "W naturze: na pniu w lesie sosnowym (Austria)",
+   "author": "David Sandler",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/78470227",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "file": "bluszcz-kwiaty.webp",
+   "caption": "Kwiaty na dojrzałych pędach",
+   "author": "Gianni Del Bufalo bygdb",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/16005151",
+   "width": 782,
+   "height": 960
+  }
+ ]
+}

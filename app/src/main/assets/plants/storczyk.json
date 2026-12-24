@@ -1,0 +1,152 @@
+{
+ "id": "storczyk",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Grube, mięsiste liście, w których roślina magazynuje wodę i składniki odżywcze.",
+    "sources": [
+     "https://pdfs.semanticscholar.org/e627/300af24ef4cc356df98c7e34366b5b7d7607.pdf"
+    ]
+   },
+   {
+    "text": "Kwiaty tworzą długie kiście na wygiętych pędach. U dużych mieszańców mają około 7–15 cm szerokości, u miniatur 2,5–5 cm. Mogą się utrzymać 4 miesiące i dłużej.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/"
+    ]
+   },
+   {
+    "text": "Kolory to m.in. biały, różowy, żółty i purpurowy, także w cętki i plamy. Niebieskie storczyki ze sklepu to zwykle białe kwiaty ufarbowane; następne będą białe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Dzikie gatunki pochodzą z tropikalnej i podzwrotnikowej Azji oraz północno-wschodniej Australii.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/"
+    ]
+   },
+   {
+    "text": "W naturze rosną na drzewach, z korzeniami wystawionymi na wilgotne powietrze, w cieniu koron.",
+    "sources": [
+     "https://pdfs.semanticscholar.org/e627/300af24ef4cc356df98c7e34366b5b7d7607.pdf"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Rodzaj Phalaenopsis opisał botanik Blume w 1825 r.",
+    "sources": [
+     "https://pdfs.semanticscholar.org/e627/300af24ef4cc356df98c7e34366b5b7d7607.pdf"
+    ]
+   },
+   {
+    "text": "W epoce wiktoriańskiej uchodził za trudny: w ogrzewanych nierówno domach się nie udawał i rósł głównie w szklarniach.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/ncnu02/v5-458.html"
+    ]
+   },
+   {
+    "text": "Pierwszego sztucznego mieszańca uzyskał w 1875 r. John Seden w angielskiej szkółce Veitcha. Przeżyła jedna siewka i zakwitła dopiero w 1886 r.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/ncnu02/v5-458.html"
+    ]
+   },
+   {
+    "text": "W latach 80. XX w. falenopsis stał się najpopularniejszym storczykiem, wypierając katleję.",
+    "sources": [
+     "https://hort.purdue.edu/newcrop/ncnu02/v5-458.html"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Nazwa pochodzi z greki i znaczy „podobny do ćmy”, od kształtu kwiatów.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/"
+    ]
+   },
+   {
+    "text": "Korzenie też robią fotosyntezę, dlatego są zielone i często sadzi się je w przezroczystych doniczkach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/"
+    ]
+   },
+   {
+    "text": "Współczesne odmiany to wielopokoleniowe mieszańce; zarejestrowano ich ponad 34 tysiące, a nowsze opracowanie podaje ponad 39 tysięcy.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/",
+     "https://pdfs.semanticscholar.org/e627/300af24ef4cc356df98c7e34366b5b7d7607.pdf"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "Mieszańce (najczęstsze w sklepach): kwiaty w wielu kolorach i wzorach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/"
+    ]
+   },
+   {
+    "text": "Gatunek P. schilleriana: białoróżowe kwiaty i pstre liście.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/"
+    ],
+    "photo": "phalaenopsis-schilleriana.webp"
+   },
+   {
+    "text": "Gatunek P. equestris: fioletowe kwiaty.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/phalaenopsis/"
+    ],
+    "photo": "phalaenopsis-equestris.webp"
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "phalaenopsis-cala-roslina.webp",
+   "caption": "Typowy storczyk z kwiaciarni",
+   "author": "Wildfeuer",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:2007-12-17AdventFlowerShop02.jpg",
+   "width": 600,
+   "height": 960
+  },
+  {
+   "file": "phalaenopsis-schilleriana.webp",
+   "caption": "P. schilleriana: pstre liście, kwiaty w pąkach",
+   "author": "Maja Dumat from Deutschland (Germany)",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Phalaenopsis_schilleriana_(6813769379).jpg",
+   "width": 631,
+   "height": 960,
+   "variety": "P. schilleriana"
+  },
+  {
+   "file": "phalaenopsis-equestris.webp",
+   "caption": "P. equestris",
+   "author": "AtonX",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Phalaenopsis_equestris.jpg",
+   "width": 858,
+   "height": 771,
+   "variety": "P. equestris"
+  },
+  {
+   "file": "phalaenopsis-w-naturze.webp",
+   "caption": "W naturze, Filipiny (P. aphrodite)",
+   "author": "Forest Botial-Jarvis",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/138235668",
+   "width": 960,
+   "height": 720
+  }
+ ]
+}
