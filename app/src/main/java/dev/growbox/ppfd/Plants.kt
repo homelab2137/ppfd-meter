@@ -152,8 +152,6 @@ private const val ASPCA_MARIJUANA =
     "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/marijuana"
 private const val WAGENINGEN_THESIS =
     "https://edepot.wur.nl/706571"
-private const val GUELPH_THESIS =
-    "https://atrium.lib.uoguelph.ca/server/api/core/bitstreams/88155bdf-573e-41ea-b4a8-d0cb249ce41b/content"
 private const val MISSOURI_HOUSEPLANTS =
     "https://web.archive.org/web/20231130204757/https://extension.missouri.edu/publications/g6515"
 private const val ASPCA_SWISS_CHEESE_PLANT =
@@ -189,7 +187,7 @@ val CANNABIS_STAGES: List<GrowthStage> = listOf(
         light = LightNeeds(
             min = Figure.converted(100, IOWA_SUPPLEMENTAL_LIGHT),
             max = Figure.converted(250, IOWA_SUPPLEMENTAL_LIGHT),
-            hours = Figure.direct(18, RODRIGUEZ_MORRISON_2021),
+            hours = Figure.unsourced(18),
         ),
         lightDistanceHint = "LED na 50–70 cm lub ściemniona do 25–40% mocy; zwiększaj natężenie stopniowo.",
         autoflowerNote = "Odmiany automatyczne (autoflower): zwykle 18/6 lub 20/4 od pierwszego dnia. Przy 20/4 celuj w 150–250 µmol/m²/s, aby nie przekroczyć DLI.",
@@ -223,7 +221,7 @@ val CANNABIS_STAGES: List<GrowthStage> = listOf(
         subtitle = "Szczepki w trakcie budowania bryły korzeniowej",
         photoperiod = "18/6",
         light = LightNeeds(
-            min = Figure.direct(150, WAGENINGEN_THESIS),
+            min = Figure.unsourced(150),
             max = Figure.direct(250, WAGENINGEN_THESIS),
             hours = Figure.direct(18, RODRIGUEZ_MORRISON_2021),
         ),
@@ -259,7 +257,7 @@ val CANNABIS_STAGES: List<GrowthStage> = listOf(
         subtitle = "Budowa masy zielonej, pędów i systemu korzeniowego",
         photoperiod = "18/6",
         light = LightNeeds(
-            min = Figure.direct(300, GUELPH_THESIS),
+            min = Figure.unsourced(300),
             max = Figure.unsourced(600),
             hours = Figure.direct(18, RODRIGUEZ_MORRISON_2021),
         ),
@@ -368,8 +366,8 @@ val CANNABIS_STAGES: List<GrowthStage> = listOf(
         photoperiod = "18/6",
         light = LightNeeds(
             min = Figure.unsourced(250),
-            max = Figure.direct(400, WAGENINGEN_THESIS),
-            hours = Figure.direct(18, RODRIGUEZ_MORRISON_2021),
+            max = Figure.unsourced(400),
+            hours = Figure.unsourced(18),
         ),
         lightDistanceHint = "Około 45–60 cm przy 40–60% mocy LED — stabilny, kontrolowany przyrost.",
         autoflowerNote = "Rośliny mateczne prowadzi się wyłącznie z odmian fotoperiodycznych — odmiany automatyczne nie utrzymają stałej fazy wegetatywnej.",
@@ -516,7 +514,7 @@ val PLANTS: List<Plant> = listOf(
             cats = ToxicityLevel.TOXIC,
             dogs = ToxicityLevel.TOXIC,
             sourceUrl = ASPCA_INDIAN_RUBBER_PLANT,
-            note = "Ocena dla rodzaju Ficus, nie dla tego gatunku.",
+            note = "Źródło ocenia fikus benjamina (Ficus benjamina), nie ten gatunek.",
         ),
         summary = "Stabilne, jasne stanowisko bez częstego przestawiania.",
         care = listOf(
@@ -624,6 +622,7 @@ val PLANTS: List<Plant> = listOf(
             cats = ToxicityLevel.NOT_TOXIC,
             dogs = ToxicityLevel.NOT_TOXIC,
             sourceUrl = ASPCA_CALATHEA,
+            note = "Marantę opisuje osobna strona ASPCA „Prayer Plant”: też nietrująca.",
         ),
         summary = "Lubi rozproszone światło i wysoką wilgotność powietrza.",
         care = listOf(
@@ -666,7 +665,7 @@ val PLANTS: List<Plant> = listOf(
             cats = ToxicityLevel.TOXIC,
             dogs = ToxicityLevel.TOXIC,
             sourceUrl = ASPCA_ALOE,
-            note = "Aloes jest trujący dla kotów i psów, haworsja nie.",
+            note = "Aloes jest trujący dla kotów i psów, haworsja nie (ocena z osobnej strony ASPCA „Haworthia”).",
         ),
         summary = "Wymaga dużo światła i przepuszczalnego podłoża mineralnego.",
         care = listOf(

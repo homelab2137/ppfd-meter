@@ -128,7 +128,8 @@ class PlantsDataTest {
         }
         assertEquals(
             setOf(
-                "zamiokulkas min", "zamiokulkas max", "vegetative max", "mother min",
+                "zamiokulkas min", "zamiokulkas max", "seedling hours", "clone min",
+                "vegetative min", "vegetative max", "mother min", "mother max", "mother hours",
                 "early_flowering min", "early_flowering max",
                 "late_flowering min", "late_flowering max",
             ),

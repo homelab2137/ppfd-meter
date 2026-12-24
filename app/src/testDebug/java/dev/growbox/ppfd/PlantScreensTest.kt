@@ -167,7 +167,7 @@ class PlantScreensTest {
     fun theAloePageTellsAloeFromHaworthia() {
         detail(findPlantById("aloes")!!)
 
-        compose.onNodeWithText("Aloes jest trujący dla kotów i psów, haworsja nie.").assertIsDisplayed()
+        compose.onNodeWithText("Aloes jest trujący dla kotów i psów, haworsja nie (ocena z osobnej strony ASPCA „Haworthia”).").assertIsDisplayed()
     }
 
     @Test
