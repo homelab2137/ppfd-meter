@@ -128,7 +128,7 @@ class PlantsDataTest {
         }
         assertEquals(
             setOf(
-                "zamiokulkas min", "zamiokulkas max", "mother min",
+                "zamiokulkas min", "zamiokulkas max", "vegetative max", "mother min",
                 "early_flowering min", "early_flowering max",
                 "late_flowering min", "late_flowering max",
             ),
@@ -163,6 +163,13 @@ class PlantsDataTest {
             ),
             of(PlantCategory.LOW_LIGHT),
         )
+    }
+
+    @Test
+    fun anUnknownToxicityAlwaysComesWithANote() {
+        PLANTS.filter { ToxicityLevel.UNKNOWN in listOf(it.toxicity.cats, it.toxicity.dogs) }.forEach { plant ->
+            assertTrue(plant.id, !plant.toxicity.note.isNullOrBlank())
+        }
     }
 
     @Test

@@ -154,8 +154,6 @@ private const val WAGENINGEN_THESIS =
     "https://edepot.wur.nl/706571"
 private const val GUELPH_THESIS =
     "https://atrium.lib.uoguelph.ca/server/api/core/bitstreams/88155bdf-573e-41ea-b4a8-d0cb249ce41b/content"
-private const val MOHER_VEGETATIVE =
-    "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=cannabis+vegetative+light+intensity+Moher&format=json&resultType=core&pageSize=6"
 private const val MISSOURI_HOUSEPLANTS =
     "https://web.archive.org/web/20231130204757/https://extension.missouri.edu/publications/g6515"
 private const val ASPCA_SWISS_CHEESE_PLANT =
@@ -262,7 +260,7 @@ val CANNABIS_STAGES: List<GrowthStage> = listOf(
         photoperiod = "18/6",
         light = LightNeeds(
             min = Figure.direct(300, GUELPH_THESIS),
-            max = Figure.direct(600, MOHER_VEGETATIVE),
+            max = Figure.unsourced(600),
             hours = Figure.direct(18, RODRIGUEZ_MORRISON_2021),
         ),
         lightDistanceHint = "Zwykle 40–60 cm przy 50–75% mocy panelu LED; utrzymuj równą wysokość korony.",
@@ -583,6 +581,7 @@ val PLANTS: List<Plant> = listOf(
         toxicity = Toxicity(
             cats = ToxicityLevel.UNKNOWN,
             dogs = ToxicityLevel.UNKNOWN,
+            note = "Nie znaleźliśmy pewnych danych. Na wszelki wypadek trzymaj ją z dala od zwierząt.",
         ),
         summary = "Świetny do półcienia; kłącza magazynują wodę.",
         care = listOf(
