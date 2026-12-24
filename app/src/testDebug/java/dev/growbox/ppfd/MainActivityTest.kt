@@ -435,6 +435,37 @@ class MainActivityTest {
     }
 
     @Test
+    fun comingBackFromThePlantPageDropsAnAnswerOlderThanTenMinutes() {
+        measured()
+        tap("Szczegóły: liczby")
+
+        openGuide()
+        pass(60_000)
+        back()
+        text("Teraz światła jest w sam raz").assertExists()
+
+        openGuide()
+        pass(11 * 60_000)
+        back()
+        absent("Teraz światła")
+    }
+
+    @Test
+    fun comingBackFromThePlantPickerDropsAnAnswerOlderThanTenMinutes() {
+        measured()
+
+        tap("Monstera")
+        pass(60_000)
+        back()
+        text("Teraz światła jest w sam raz").assertExists()
+
+        tap("Monstera")
+        pass(11 * 60_000)
+        back()
+        absent("Teraz światła")
+    }
+
+    @Test
     fun aReadingAtTheSensorMaximumIsFlagged() {
         measured(50_000f)
 
