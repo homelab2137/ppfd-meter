@@ -1,18 +1,25 @@
 package dev.growbox.ppfd
 
-import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.model.LAMP_LIGHTS
 import dev.growbox.ppfd.model.LightMode
+import dev.growbox.ppfd.model.Measurement
 import dev.growbox.ppfd.model.WINDOW_LIGHT
+import dev.growbox.ppfd.ui.screens.MeterActions
 import dev.growbox.ppfd.ui.screens.MeterScreen
+import dev.growbox.ppfd.ui.screens.MeterState
 import dev.growbox.ppfd.ui.theme.PpfdMeterTheme
 import dev.growbox.ppfd.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
@@ -30,212 +37,236 @@ class MeterScreenTest {
 
     private val events = mutableListOf<String>()
 
-    private val monstera = findPlantById("monstera")!!
-    private val cannabis = PLANTS.first { it.hasStages }
-
-    @Composable
-    private fun Meter(
-        plant: Plant,
-        mode: LightMode,
-        lux: Float?,
-        hours: Int,
-        autoHours: Boolean,
-        hasSensor: Boolean,
-        saturated: Boolean,
-        calibrationInvalid: Boolean,
-        isFrozen: Boolean,
-        stageId: String?,
-    ) {
-        MeterScreen(
+    private fun state(
+        plantId: String = "monstera",
+        stageId: String = "vegetative",
+        hasSensor: Boolean = true,
+        measurement: Measurement = Measurement.Idle,
+        longWait: Boolean = false,
+        canShowNow: Boolean = true,
+        calibrationInvalid: Boolean = false,
+        mode: LightMode = LightMode.WINDOW,
+        hours: Int = 12,
+        autoHours: Boolean = true,
+        showInstructions: Boolean = false,
+        detailsOpen: Boolean = false,
+    ): MeterState {
+        val plant = findPlantById(plantId)!!
+        return MeterState(
             plant = plant,
             target = plant.resolveTarget(stageId),
             hasSensor = hasSensor,
-            lux = lux,
-            saturated = saturated,
+            measurement = measurement,
+            longWait = longWait,
+            canShowNow = canShowNow,
             calibrationInvalid = calibrationInvalid,
             mode = mode,
             lightSource = if (mode == LightMode.LAMP) LAMP_LIGHTS.first() else WINDOW_LIGHT,
             lamps = LAMP_LIGHTS,
             hours = hours,
             autoHours = autoHours,
-            isFrozen = isFrozen,
-            onToggleFreeze = { events += "freeze" },
-            onSelectStage = { events += "stage ${it.id}" },
-            onSelectHours = { events += "hours $it" },
-            onUseAutoHours = { events += "auto" },
-            onSelectMode = { events += "mode ${it.key}" },
-            onSelectLamp = { events += "lamp $it" },
-            onOpenPlantPicker = { events += "picker" },
-            onOpenPlantDetail = { events += "detail" },
-            onOpenSettings = { events += "settings" },
+            showInstructions = showInstructions,
+            detailsOpen = detailsOpen,
         )
     }
 
-    private fun show(
-        plant: Plant = monstera,
-        mode: LightMode = LightMode.WINDOW,
-        lux: Float? = 10_000f,
-        hours: Int = 12,
-        autoHours: Boolean = true,
-        hasSensor: Boolean = true,
-        saturated: Boolean = false,
-        calibrationInvalid: Boolean = false,
-        isFrozen: Boolean = false,
-        stageId: String? = null,
-    ) = compose.setContent {
-        PpfdMeterTheme(ThemeMode.LIGHT) {
-            Meter(plant, mode, lux, hours, autoHours, hasSensor, saturated, calibrationInvalid, isFrozen, stageId)
+    private fun show(state: MeterState, theme: ThemeMode = ThemeMode.LIGHT) = compose.setContent {
+        PpfdMeterTheme(theme) {
+            MeterScreen(
+                state = state,
+                actions = MeterActions(
+                    onMeasure = { events += "measure" },
+                    onCancel = { events += "cancel" },
+                    onShowNow = { events += "now" },
+                    onShowInstructions = { events += "help" },
+                    onToggleDetails = { events += "details" },
+                    onSelectStage = { events += "stage ${it.id}" },
+                    onSelectHours = { events += "hours $it" },
+                    onUseAutoHours = { events += "auto" },
+                    onSelectMode = { events += "mode ${it.key}" },
+                    onSelectLamp = { events += "lamp $it" },
+                    onChangePlant = { events += "change" },
+                    onNextPlant = { events += "next" },
+                    onOpenPlantDetail = { events += "detail" },
+                    onOpenPlants = { events += "plants" },
+                    onOpenCalibration = { events += "calibration" },
+                ),
+            )
         }
     }
+
+    private fun held(lux: Float, saturated: Boolean = false, early: Boolean = false) =
+        Measurement.Held(lux, saturated, early, 0)
 
     private fun text(value: String) = compose.onNodeWithText(value, substring = true)
 
     private fun absent(value: String) =
         compose.onAllNodesWithText(value, substring = true).assertCountEquals(0)
 
-    @Test
-    fun windowJudgesTheMomentAndShowsNoDailyTotal() {
-        show(mode = LightMode.WINDOW)
+    private fun tap(value: String) = compose.onNodeWithText(value).performClick()
 
-        compose.onNodeWithText("185").assertIsDisplayed()
-        text("W sam raz").assertIsDisplayed()
-        text("Zakres optymalny: 150–300").assertIsDisplayed()
-        text("Ocena dotyczy światła w tej chwili").assertIsDisplayed()
-        text("Pomiar na żywo").assertIsDisplayed()
-        text("Światło dzienne · 10000 lx").assertIsDisplayed()
-        text("czujnikiem do okna").assertIsDisplayed()
-        absent("DLI")
-        absent("Fotoperiod")
-        absent("Biała LED")
+    @Test
+    fun firstTimeInstructionsForAWindow() {
+        show(state(showInstructions = true))
+
+        text("Skąd pada światło?").assertIsDisplayed()
+        text("Połóż telefon przy liściu, ekranem w stronę okna.").assertIsDisplayed()
+        text("Nie zasłaniaj górnej części ekranu.").assertIsDisplayed()
+        text("Dotknij „Mierz” i nie ruszaj telefonu.").assertIsDisplayed()
+        text("Wybrana roślina").assertIsDisplayed()
+        absent("Jak mierzyć")
+        tap("Lampa")
+        tap("Mierz")
+        tap("Zmień")
+
+        assertEquals(listOf("mode lamp", "measure", "change"), events)
     }
 
     @Test
-    fun lampShowsDailyTotalItsTargetAndThePhotoperiod() {
-        show(mode = LightMode.LAMP)
+    fun instructionsForALampOfferLampTypeAndHours() {
+        show(state(showInstructions = true, mode = LightMode.LAMP))
 
-        compose.onNodeWithText("150").assertIsDisplayed()
-        text("DLI (12 h)").assertIsDisplayed()
-        compose.onNodeWithText("6.5").assertIsDisplayed()
-        text("cel 6–13 mol").assertIsDisplayed()
-        text("Fotoperiod").assertIsDisplayed()
-        compose.onNodeWithText("auto").assertIsDisplayed()
-        compose.onNodeWithText("Biała LED").assertIsSelected()
-        text("czujnikiem do lampy").assertIsDisplayed()
-        absent("Ocena dotyczy światła w tej chwili")
-        absent("Za mało godzin")
+        text("ekranem w stronę lampy.").assertIsDisplayed()
+        absent("Nie zasłaniaj")
+        tap("Świetlówka")
+        text("Lampa świeci 12 h na dobę").performClick()
+        tap("18 h")
+        tap("✓ Auto")
+        compose.onNodeWithContentDescription("Godzinę więcej").performClick()
+        compose.onNodeWithContentDescription("Godzinę mniej").performClick()
+
+        assertEquals(listOf("lamp fluorescent", "hours 18", "auto", "hours 13", "hours 11"), events)
     }
 
     @Test
-    fun tooFewLampHoursAreWarnedAbout() {
-        show(mode = LightMode.LAMP, hours = 4, autoHours = false)
+    fun readyShowsThePlantAndTheRememberedLight() {
+        show(state(mode = LightMode.LAMP, autoHours = false, hours = 14), ThemeMode.DARK)
 
-        text("Za mało godzin świecenia dla tej rośliny. Wydłuż czas.").assertIsDisplayed()
-        compose.onNodeWithText("ręcznie").assertIsDisplayed()
+        compose.onNodeWithText("Monstera").assertIsDisplayed()
+        text("Pod lampą: biała LED").assertIsDisplayed()
+        text("Ustawione ręcznie").assertIsDisplayed()
+        compose.onNodeWithText("Mierz").assertHeightIsAtLeast(48.dp)
+        tap("Jak mierzyć")
+
+        assertEquals(listOf("help"), events)
     }
 
     @Test
-    fun windowNeverWarnsAboutHours() {
-        show(mode = LightMode.WINDOW, hours = 4, autoHours = false)
+    fun waitingCanBeCancelled() {
+        show(state(measurement = Measurement.Waiting(0)))
 
-        absent("Za mało godzin")
+        text("Czekam na stabilny odczyt").assertIsDisplayed()
+        text("Trzymaj telefon nieruchomo przy liściu, ekranem w stronę okna.").assertIsDisplayed()
+        absent("Pokaż odczyt teraz")
+        tap("Anuluj")
+
+        assertEquals(listOf("cancel"), events)
     }
 
     @Test
-    fun hoursPickerSelectsAPresetAndCloses() {
-        show(mode = LightMode.LAMP)
+    fun aLongWaitOffersTheCurrentReading() {
+        show(state(measurement = Measurement.Waiting(0), longWait = true))
 
-        compose.onNodeWithText("Fotoperiod").performClick()
-        text("Godziny świecenia lampy").assertIsDisplayed()
-        compose.onNodeWithText("16 h").performClick()
+        text("Światło się zmienia.").assertIsDisplayed()
+        tap("Pokaż odczyt teraz")
 
-        assertEquals(listOf("hours 16"), events)
-        absent("Godziny świecenia lampy")
+        assertEquals(listOf("now"), events)
     }
 
     @Test
-    fun hoursPickerReturnsToAutomatic() {
-        show(mode = LightMode.LAMP, autoHours = false)
+    fun aLongWaitWithoutAnyReadingOffersNothing() {
+        show(state(measurement = Measurement.Waiting(0), longWait = true, canShowNow = false))
 
-        compose.onNodeWithText("Fotoperiod").performClick()
-        compose.onNodeWithText("Auto").performClick()
-
-        assertEquals(listOf("auto"), events)
-        absent("Godziny świecenia lampy")
+        absent("Pokaż odczyt teraz")
     }
 
     @Test
-    fun saturatedSensorGivesNoVerdict() {
-        show(mode = LightMode.LAMP, saturated = true)
+    fun theResultIsASentenceFirstAndIsAnnounced() {
+        show(state(measurement = held(2_000f)))
 
-        text("Czujnik na maksimum").assertIsDisplayed()
-        text("Czujnik jest na maksimum. Prawdziwa wartość może być dużo wyższa.").assertIsDisplayed()
-        absent("W sam raz")
+        compose.onNodeWithText("Teraz za ciemno dla tej rośliny").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
+        )
+        text("Przysuń ją bliżej okna").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Teraz za ciemno dla tej rośliny").assertIsDisplayed()
+        text("ciemno").assertExists()
+        absent("µmol")
+        absent("zanim się ustalił")
+        tap("Następna roślina")
+        tap("Zmierz jeszcze raz")
+        tap("Szczegóły: liczby")
+
+        assertEquals(listOf("next", "measure", "details"), events)
     }
 
     @Test
-    fun phoneWithoutSensorSaysSoAndOffersNoFreeze() {
-        show(mode = LightMode.LAMP, hasSensor = false, lux = null)
+    fun detailsForAWindowGiveNoDailyTotal() {
+        show(state(measurement = held(10_000f), detailsOpen = true))
 
-        compose.onAllNodesWithText("Brak czujnika światła").assertCountEquals(2)
-        text("brak czujnika").assertIsDisplayed()
-        compose.onAllNodesWithText("--").assertCountEquals(2)
-        absent("Zatrzymaj")
+        text("185 µmol/m²/s").assertIsDisplayed()
+        text("150–300").assertIsDisplayed()
+        text("10000 lx").assertIsDisplayed()
+        text("nie liczymy").assertIsDisplayed()
+        text("Orientacyjny zakres PPFD").assertIsDisplayed()
+        text("Jak dbać o tę roślinę").performClick()
+
+        assertEquals(listOf("detail"), events)
     }
 
     @Test
-    fun beforeTheFirstReadingItWaits() {
-        show(lux = null)
+    fun detailsForALampGiveTheDailyTotalAndTheRecalculatedRange() {
+        show(state(measurement = held(10_000f), mode = LightMode.LAMP, hours = 10, detailsOpen = true))
 
-        compose.onAllNodesWithText("Czekam na odczyt").assertCountEquals(2)
-        compose.onNodeWithText("--").assertIsDisplayed()
-        text("-- lx").assertIsDisplayed()
-        absent("Zatrzymaj")
+        text("150 µmol/m²/s").assertIsDisplayed()
+        text("5.4 mol, cel ").assertIsDisplayed()
+        text("Zakres przeliczony na 10 h świecenia.").assertIsDisplayed()
     }
 
     @Test
-    fun freezeButtonFollowsTheState() {
-        show(isFrozen = true)
+    fun anEarlyReadingSaysSo() {
+        show(state(measurement = held(10_000f, early = true)))
 
-        text("Odczyt wstrzymany").assertIsDisplayed()
-        compose.onNodeWithText("Wznów").performClick()
-
-        assertEquals(listOf("freeze"), events)
+        text("Odczyt zatrzymany, zanim się ustalił.").assertIsDisplayed()
     }
 
     @Test
-    fun invalidCalibrationWarningLeadsToSettings() {
-        show(calibrationInvalid = true)
+    fun atTheSensorMaximumTheNumbersAreOnlyALowerBound() {
+        show(state(measurement = held(10_000f, saturated = true), detailsOpen = true))
 
-        text("Zapisana kalibracja jest błędna").performClick()
-
-        assertEquals(listOf("settings"), events)
+        text("Nie da się ocenić: czujnik jest na maksimum").assertIsDisplayed()
+        text("co najmniej 185 µmol/m²/s").assertIsDisplayed()
+        text("co najmniej 10000 lx").assertIsDisplayed()
+        absent("w sam raz")
     }
 
     @Test
-    fun controlsReportWhatWasTapped() {
-        show(mode = LightMode.LAMP)
+    fun cannabisShowsItsStageAboveTheResult() {
+        show(state(plantId = "cannabis", stageId = "seedling", measurement = held(1_000f), mode = LightMode.LAMP, hours = 18))
 
-        compose.onNodeWithText("Zatrzymaj").performClick()
-        compose.onNodeWithText("Okno").performClick()
-        compose.onNodeWithText("Sodowa (HPS)").performClick()
-        compose.onNodeWithText("Zmień").performClick()
-        compose.onNodeWithContentDescription("Ustawienia").performClick()
-        compose.onNodeWithText("Pełny poradnik pielęgnacji").performClick()
-
-        assertEquals(listOf("freeze", "mode window", "lamp hps", "picker", "settings", "detail"), events)
-    }
-
-    @Test
-    fun cannabisShowsItsStageAndLetsItBeChanged() {
-        show(plant = cannabis, stageId = "seedling", mode = LightMode.LAMP, hours = 18)
-
-        text("Konopie · Siewka / kiełkowanie").assertIsDisplayed()
-        text("Faza wzrostu (bez suplementacji CO₂)").assertIsDisplayed()
-        text("Wskazówki · Siewka").assertIsDisplayed()
-        text("Autoflower (odmiany automatyczne)").assertIsDisplayed()
-        text("Pełny poradnik faz i pielęgnacji").assertIsDisplayed()
-        compose.onNodeWithText("Klon").performClick()
+        text("Konopie · Siewka").assertIsDisplayed()
+        text("Za ciemno dla tej rośliny").assertIsDisplayed()
+        tap("Klon")
 
         assertEquals(listOf("stage clone"), events)
+    }
+
+    @Test
+    fun aPhoneWithoutASensorCanOnlyReadTheGuide() {
+        show(state(hasSensor = false, showInstructions = true))
+
+        text("Ten telefon nie ma czujnika światła").assertIsDisplayed()
+        absent("Mierz")
+        tap("Otwórz opisy roślin")
+
+        assertEquals(listOf("plants"), events)
+    }
+
+    @Test
+    fun aBrokenCalibrationLeadsToSettings() {
+        show(state(calibrationInvalid = true))
+
+        text("Zapisana kalibracja jest błędna i nie jest używana.").performClick()
+
+        assertEquals(listOf("calibration"), events)
     }
 }

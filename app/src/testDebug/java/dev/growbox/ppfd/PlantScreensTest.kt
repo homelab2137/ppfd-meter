@@ -106,7 +106,7 @@ class PlantScreensTest {
 
         compose.onNodeWithText("Mało światła").performClick()
         absent("Monstera")
-        compose.onNodeWithText("Mało światła").performClick()
+        compose.onNodeWithText("✓ Mało światła").performClick()
         compose.onNodeWithText("Monstera").assertIsDisplayed()
 
         compose.onNodeWithText("Doniczkowe").performClick()

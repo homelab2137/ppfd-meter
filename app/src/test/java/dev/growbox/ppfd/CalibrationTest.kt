@@ -18,8 +18,7 @@ class CalibrationTest {
         reference: Double?,
         reading: LiveReading,
         now: Long = 3_000,
-        frozen: Boolean = false,
-    ) = checkCalibration(reference, reading, now, maximumRange = 40_000f, isFrozen = frozen)
+    ) = checkCalibration(reference, reading, now, maximumRange = 40_000f)
 
     private fun assertRejected(result: CalibrationCheck) =
         assertTrue(result.toString(), result is CalibrationCheck.Rejected)
@@ -43,7 +42,6 @@ class CalibrationTest {
     fun rejectsMissingStaleOrUnsteadyReading() {
         assertRejected(check(450.0, LiveReading()))
         assertRejected(check(450.0, steady(30_000f), now = 500))
-        assertRejected(check(450.0, steady(30_000f), frozen = true))
         val changing = steady(10_000f).apply { onEvent(30_000f, 2_500) }
         assertRejected(check(450.0, changing))
     }
@@ -93,7 +91,7 @@ class CalibrationTest {
         assertFalse(isSaturated(25_000f, range.maximum))
         range.observe(9_900f)
         assertFalse(isSaturated(9_900f, range.maximum))
-        val result = checkCalibration(450.0, steady(25_000f), 3_000, range.maximum, isFrozen = false)
+        val result = checkCalibration(450.0, steady(25_000f), 3_000, range.maximum)
         assertTrue(result.toString(), result is CalibrationCheck.Ready)
     }
 }

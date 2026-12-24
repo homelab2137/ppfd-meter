@@ -98,7 +98,6 @@ data class BotanicalSemanticColors(
     val dangerBg: Color,
     val gaugeTrack: Color,
     val gaugeOptimalArc: Color,
-    val gaugeWarningArc: Color,
     val cardBorder: Color,
     val isDark: Boolean,
 ) {
@@ -124,7 +123,6 @@ private val LightSemanticColors = BotanicalSemanticColors(
     dangerBg = Color(0xFFFEE4E2),
     gaugeTrack = Color(0xFFDDE5DA),
     gaugeOptimalArc = Color(0xFF2B8A4E),
-    gaugeWarningArc = Color(0xFFE09F3E),
     cardBorder = Color(0xFFD5DFD2),
     isDark = false,
 )
@@ -138,7 +136,6 @@ private val DarkSemanticColors = BotanicalSemanticColors(
     dangerBg = Color(0xFF471614),
     gaugeTrack = Color(0xFF26352B),
     gaugeOptimalArc = Color(0xFF56C97F),
-    gaugeWarningArc = Color(0xFFDFA343),
     cardBorder = Color(0xFF28382D),
     isDark = true,
 )
