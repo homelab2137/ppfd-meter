@@ -3,6 +3,8 @@ package dev.growbox.ppfd
 import dev.growbox.ppfd.model.LightNeeds
 import dev.growbox.ppfd.model.SourceType
 import dev.growbox.ppfd.model.ToxicityLevel
+import dev.growbox.ppfd.model.speciesCount
+import dev.growbox.ppfd.ui.screens.findPlants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -98,7 +100,7 @@ class PlantsDataTest {
         val targets = PLANTS.flatMap { plant ->
             if (plant.hasStages) plant.stages.map { plant.resolveTarget(it.id) } else listOf(plant.resolveTarget(null))
         }
-        assertEquals(17, targets.size)
+        assertEquals(34, targets.size)
         targets.forEach { target ->
             assertEquals(Math.round(target.minPpfd * target.hours * 0.0036).toInt(), target.minDli)
             assertEquals(Math.round(target.maxPpfd * target.hours * 0.0036).toInt(), target.maxDli)
@@ -146,6 +148,12 @@ class PlantsDataTest {
             "aloes" to (150 to 370), "zamiokulkas" to (50 to 150), "seedling" to (100 to 250),
             "clone" to (150 to 250), "vegetative" to (300 to 600), "mother" to (250 to 400),
             "early_flowering" to (600 to 850), "late_flowering" to (700 to 950), "cannabis" to (100 to 950),
+            "aglaonema" to (40 to 150), "difenbachia" to (70 to 150), "dracena_obrzezona" to (40 to 150),
+            "dracena_wonna" to (40 to 150), "fikus_benjamina" to (70 to 150), "zroslicha" to (40 to 150),
+            "peperomia" to (70 to 150), "chamedora" to (40 to 150), "nefrolepis" to (70 to 150),
+            "bluszcz" to (70 to 150), "szeflera" to (70 to 150), "grubosz" to (150 to 370),
+            "anturium" to (30 to 150), "storczyk" to (30 to 150), "fiolek_afrykanski" to (70 to 150),
+            "hoja" to (70 to 150), "aspidistra" to (40 to 150),
         )
         assertEquals(expected, allNeeds.mapValues { it.value.min.value to it.value.max.value })
     }
@@ -155,12 +163,19 @@ class PlantsDataTest {
         fun of(category: PlantCategory) = PLANTS.filter { it.category == category }.map { it.id }.toSet()
 
         assertEquals(setOf("cannabis"), of(PlantCategory.CANNABIS))
-        assertEquals(setOf("monstera", "fikus_sprezysty", "fikus_lirolistny"), of(PlantCategory.MEDIUM_LIGHT))
-        assertEquals(setOf("aloes"), of(PlantCategory.HIGH_LIGHT))
         assertEquals(
             setOf(
-                "epipremnum", "filodendron", "zielistka", "sansewieria",
-                "zamiokulkas", "skrzydlokwiat", "kalatea",
+                "monstera", "fikus_sprezysty", "fikus_lirolistny", "difenbachia", "fikus_benjamina", "peperomia",
+                "nefrolepis", "bluszcz", "szeflera", "fiolek_afrykanski", "hoja",
+            ),
+            of(PlantCategory.MEDIUM_LIGHT),
+        )
+        assertEquals(setOf("aloes", "grubosz"), of(PlantCategory.HIGH_LIGHT))
+        assertEquals(
+            setOf(
+                "epipremnum", "filodendron", "zielistka", "sansewieria", "zamiokulkas", "skrzydlokwiat", "kalatea",
+                "aglaonema", "dracena_obrzezona", "dracena_wonna", "zroslicha", "chamedora", "anturium",
+                "storczyk", "aspidistra",
             ),
             of(PlantCategory.LOW_LIGHT),
         )
@@ -178,6 +193,13 @@ class PlantsDataTest {
         val expected = PLANTS.associate { it.id to ToxicityLevel.TOXIC } + mapOf(
             "kalatea" to ToxicityLevel.NOT_TOXIC,
             "zielistka" to ToxicityLevel.NOT_TOXIC,
+            "peperomia" to ToxicityLevel.NOT_TOXIC,
+            "chamedora" to ToxicityLevel.NOT_TOXIC,
+            "nefrolepis" to ToxicityLevel.NOT_TOXIC,
+            "storczyk" to ToxicityLevel.NOT_TOXIC,
+            "fiolek_afrykanski" to ToxicityLevel.NOT_TOXIC,
+            "hoja" to ToxicityLevel.NOT_TOXIC,
+            "aspidistra" to ToxicityLevel.NOT_TOXIC,
             "zamiokulkas" to ToxicityLevel.UNKNOWN,
         )
         PLANTS.forEach { plant ->
@@ -186,5 +208,60 @@ class PlantsDataTest {
             assertEquals(plant.id, plant.toxicity.cats == ToxicityLevel.UNKNOWN, plant.toxicity.sourceUrl == null)
         }
         assertTrue("haworsja nie" in findPlantById("aloes")!!.toxicity.note!!)
+    }
+
+    @Test
+    fun newPlantsHaveLightToxicityCareAndSynonyms() {
+        val added = PLANTS.takeLast(17)
+        assertEquals("aglaonema", added.first().id)
+        assertEquals("aspidistra", added.last().id)
+        added.forEach { plant ->
+            assertEquals(plant.id, if (plant.id == "fiolek_afrykanski") 16 else 12, plant.hours)
+            listOf(plant.light.min, plant.light.max).forEach { assertEquals(plant.id, SourceType.CONVERTED, it.type) }
+            assertTrue(plant.id, plant.synonyms.isNotEmpty())
+        }
+    }
+
+    @Test
+    fun everyHousePlantCareTextNamesItsSources() {
+        PLANTS.filterNot { it.hasStages }.forEach { plant ->
+            assertTrue(plant.id, plant.summary.isNotBlank() && plant.summarySources.isNotEmpty())
+            plant.care.forEach { note ->
+                assertTrue("${plant.id} ${note.title}", note.sources.isNotEmpty())
+                assertTrue(note.sources.all { it.startsWith("https://") })
+            }
+            // Only the aspidistra pages say nothing about indoor air.
+            assertEquals(plant.id, plant.id != "aspidistra", plant.care.any { it.kind == CareKind.AIR })
+        }
+    }
+
+    @Test
+    fun plantsAreFoundByPolishSynonyms() {
+        fun ids(query: String) = findPlants(query, null).map { it.id }
+
+        PLANTS.forEach { plant ->
+            plant.synonyms.forEach { assertTrue("${plant.id}: $it", plant.id in ids(it.uppercase())) }
+        }
+        assertEquals(listOf("fiolek_afrykanski"), ids("sępolia"))
+        assertEquals(listOf("chamedora"), ids("palma koralowa"))
+        assertEquals(listOf("aloes"), ids("haworsja"))
+        listOf("chińska zieleń", "flamingowy kwiat", "pieprzówka").forEach { assertTrue(it, ids(it).isEmpty()) }
+    }
+
+    @Test
+    fun theSpeciesCountUsesThePolishPlural() {
+        assertEquals(29, PLANTS.size)
+        assertEquals(
+            listOf("1 gatunek", "2 gatunki", "5 gatunków", "12 gatunków", "22 gatunki", "29 gatunków", "112 gatunków"),
+            listOf(1, 2, 5, 12, 22, 29, 112).map(::speciesCount),
+        )
+    }
+
+    @Test
+    fun theReworkedNotesReadAsAsked() {
+        val orchid = findPlantById("storczyk")!!.care.single { it.kind == CareKind.WATER }
+        assertTrue(orchid.body.startsWith("Podlewaj zwykle raz w tygodniu"))
+        assertTrue(findPlantById("fikus_sprezysty")!!.toxicity.note!!.startsWith("Źródło ocenia fikusa benjamina"))
+        assertTrue("cieniu" in findPlantById("kalatea")!!.light.note!!)
     }
 }

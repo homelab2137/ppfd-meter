@@ -49,7 +49,7 @@ import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
 import dev.growbox.ppfd.ui.components.BotanicalCard
-import dev.growbox.ppfd.ui.components.LightSourcesBlock
+import dev.growbox.ppfd.ui.components.SourcesCard
 import dev.growbox.ppfd.ui.components.ToxicityCard
 import dev.growbox.ppfd.ui.components.CareNoteRow
 import dev.growbox.ppfd.ui.components.MiniRangeBar
@@ -243,8 +243,10 @@ fun PlantDetailScreen(
                     AutoflowerCallout(note = target.autoflowerNote)
                 }
 
-                Spacer(Modifier.height(14.dp))
-                LightSourcesBlock(target.light, general = !plant.hasStages)
+                target.light.note?.let {
+                    Spacer(Modifier.height(10.dp))
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                }
             }
 
             ToxicityCard(plant.toxicity)
@@ -256,6 +258,10 @@ fun PlantDetailScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = cs.onSurface,
                 )
+                if (!plant.hasStages) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(plant.summary, style = MaterialTheme.typography.bodyMedium, color = cs.onSurface)
+                }
                 Spacer(Modifier.height(14.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     target.care.forEach { note ->
@@ -326,6 +332,8 @@ fun PlantDetailScreen(
                     }
                 }
             }
+
+            SourcesCard(plant, target.light, target.care)
 
             Spacer(Modifier.height(8.dp))
         }
