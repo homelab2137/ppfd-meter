@@ -626,7 +626,8 @@ private fun TabBar(current: AppTab, onSelect: (AppTab) -> Unit) {
                 NavigationBarItem(
                     selected = tab == current,
                     onClick = { onSelect(tab) },
-                    icon = { Icon(imageVector = tab.icon, contentDescription = tab.label) },
+                    // The label under the icon already names the tab.
+                    icon = { Icon(imageVector = tab.icon, contentDescription = null) },
                     label = { Text(text = tab.label, style = MaterialTheme.typography.labelMedium) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = cs.onPrimaryContainer,

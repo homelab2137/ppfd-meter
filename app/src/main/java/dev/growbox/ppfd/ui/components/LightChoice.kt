@@ -3,10 +3,8 @@ package dev.growbox.ppfd.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,16 +19,13 @@ fun LightModeSelector(selected: LightMode, onSelect: (LightMode) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LampChips(lamps: List<LightSource>, selectedId: String, onSelect: (String) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.selectableGroup()) {
         lamps.forEach { lamp ->
-            FilterChip(
+            ChoiceChip(
                 selected = lamp.id == selectedId,
                 onClick = { onSelect(lamp.id) },
-                label = {
-                    val mark = if (lamp.id == selectedId) "✓ " else ""
-                    Text(mark + lamp.label, style = MaterialTheme.typography.labelMedium)
-                },
-                modifier = Modifier.heightIn(min = 48.dp),
+                text = lamp.label,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
     }

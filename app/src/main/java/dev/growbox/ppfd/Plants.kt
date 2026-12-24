@@ -632,7 +632,7 @@ val PLANTS: List<Plant> = listOf(
         light = missouriLight(40, 150),
         toxicity = safeForPets(ASPCA_PARLOR_PALM),
         text = CHAMEDORA_TEXT,
-        synonyms = listOf("palma koralowa", "chamedora", "palma salonowa"),
+        synonyms = listOf("palma koralowa", "chamedora"),
     ),
     housePlant(
         id = "nefrolepis",
@@ -641,7 +641,7 @@ val PLANTS: List<Plant> = listOf(
         light = missouriLight(70, 150),
         toxicity = safeForPets(ASPCA_BOSTON_FERN),
         text = NEFROLEPIS_TEXT,
-        synonyms = listOf("paproć bostońska", "nefrolepis wyniosły", "paproć domowa"),
+        synonyms = listOf("paproć bostońska", "nefrolepis wyniosły"),
     ),
     housePlant(
         id = "bluszcz",

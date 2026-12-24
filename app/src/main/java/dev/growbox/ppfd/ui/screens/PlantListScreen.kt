@@ -34,6 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,17 +76,16 @@ fun PlantListScreen(
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
+                // The count goes under the title when the two do not fit on one line.
+                FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         text = "Poradnik roślin",
                         style = MaterialTheme.typography.headlineMedium,
                         color = cs.onBackground,
+                        modifier = Modifier.semantics { heading() },
                     )
                     Text(
+                        modifier = Modifier.align(Alignment.Bottom),
                         text = speciesCount(PLANTS.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = cs.onSurfaceVariant,
@@ -175,7 +178,8 @@ private fun MultiStagePlantCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                Surface(
+                // At large fonts the text needs the room that the picture would take.
+                if (!isLargeFont()) Surface(
                     color = cs.primaryContainer,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.size(40.dp),
@@ -231,6 +235,8 @@ private fun MultiStagePlantCard(
             plant.stages.forEach { stage ->
                 val stageSelected = isActive && stage.id == activeStageId
                 Surface(
+                    selected = stageSelected,
+                    modifier = Modifier.semantics { role = Role.RadioButton },
                     onClick = { onSelectStage(stage) },
                     shape = RoundedCornerShape(10.dp),
                     color = if (stageSelected) cs.primary else cs.surfaceContainerLow,
@@ -339,22 +345,15 @@ private fun SinglePlantCard(
                 )
             }
 
-            Spacer(Modifier.width(8.dp))
-
-            Surface(
-                color = cs.surfaceContainerLow,
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Text(
-                    text = "${plant.minPpfd}–${plant.maxPpfd} PPFD",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontFeatureSettings = "tnum",
-                    ),
-                    color = cs.primary,
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                )
+            if (!isLargeFont()) {
+                Spacer(Modifier.width(8.dp))
+                RangeBadge(plant)
             }
+        }
+        // Beside the name it would squeeze it into a column of broken words.
+        if (isLargeFont()) {
+            Spacer(Modifier.height(6.dp))
+            RangeBadge(plant)
         }
 
         Spacer(Modifier.height(10.dp))
@@ -386,5 +385,24 @@ private fun SinglePlantCard(
                 modifier = Modifier.size(18.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun RangeBadge(plant: Plant) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        color = cs.surfaceContainerLow,
+        shape = RoundedCornerShape(10.dp),
+    ) {
+        Text(
+            text = "${plant.minPpfd}–${plant.maxPpfd} PPFD",
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = FontWeight.Bold,
+                fontFeatureSettings = "tnum",
+            ),
+            color = cs.primary,
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+        )
     }
 }

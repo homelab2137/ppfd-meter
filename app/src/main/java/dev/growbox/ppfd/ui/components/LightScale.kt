@@ -20,12 +20,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 
+/** Says where the mark is, not the verdict: the answer above has already been read. */
+private fun scaleDescription(marker: Float): String {
+    val part = when {
+        marker < 1f / 3 -> "ciemno"
+        marker > 2f / 3 -> "jasno"
+        else -> "w sam raz"
+    }
+    return "Skala: ciemno, w sam raz, jasno. Znacznik: $part."
+}
+
 /**
  * Dark, right, bright: three parts of equal width with a mark at [marker] (0 to 1). The plant's
  * part is also taller, so it does not depend on colour.
  */
 @Composable
-fun LightScale(marker: Float, description: String, modifier: Modifier = Modifier) {
+fun LightScale(marker: Float, modifier: Modifier = Modifier) {
+    val description = scaleDescription(marker)
     val semantic = LocalBotanicalColors.current
     val cs = MaterialTheme.colorScheme
     Column(modifier = modifier.fillMaxWidth()) {
