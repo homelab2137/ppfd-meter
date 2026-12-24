@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,16 +27,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.CareKind
 import dev.growbox.ppfd.CareNote
 import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
+import kotlin.math.roundToInt
 
 /**
  * Elevated high-contrast instrument/guide card with crisp hairline border for outdoor readability.
@@ -51,7 +62,7 @@ fun BotanicalCard(
     if (onClick != null) {
         Surface(
             onClick = onClick,
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().semantics { role = Role.Button },
             shape = RoundedCornerShape(22.dp),
             color = containerColor,
             border = border,
@@ -83,10 +94,25 @@ fun StagePickerRow(
     modifier: Modifier = Modifier,
     horizontalPadding: PaddingValues = PaddingValues(horizontal = 0.dp),
 ) {
+    val scroll = rememberScrollState()
+    // Left edge and width of every chip, to bring the chosen stage into view.
+    val places = remember { mutableStateMapOf<String, IntRange>() }
+    val place = places[selectedStageId]
+    val viewport = scroll.viewportSize
+    LaunchedEffect(selectedStageId, place, viewport) {
+        if (place == null || viewport == 0) return@LaunchedEffect
+        // Only sideways: scrolling the page would move the user away from what they tapped.
+        if (place.first < scroll.value) {
+            scroll.scrollTo(place.first)
+        } else if (place.last > scroll.value + viewport) {
+            scroll.scrollTo(minOf(place.first, place.last - viewport))
+        }
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
+            .horizontalScroll(scroll)
+            .selectableGroup()
             .padding(horizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -95,6 +121,13 @@ fun StagePickerRow(
             FilterChip(
                 selected = selected,
                 onClick = { onSelectStage(stage) },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .onPlaced {
+                        val left = it.positionInParent().x.roundToInt()
+                        places[stage.id] = left..left + it.size.width
+                    }
+                    .semantics { role = Role.RadioButton },
                 label = {
                     Column(modifier = Modifier.padding(vertical = 4.dp)) {
                         Text(

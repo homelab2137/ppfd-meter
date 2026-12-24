@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.model.LAMP_LIGHTS
@@ -184,11 +183,13 @@ class MeterScreenTest {
     fun theResultIsASentenceFirstAndIsAnnounced() {
         show(state(measurement = held(1_000f)))
 
-        compose.onNodeWithText("Teraz za ciemno dla tej rośliny").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
-        )
+        // Announced once, by the pane title: no live region and no second copy on the scale.
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Teraz za ciemno dla tej rośliny"))
+            .assertExists()
+        compose.onNodeWithText("Teraz za ciemno dla tej rośliny")
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
         text("Przysuń ją bliżej okna").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Teraz za ciemno dla tej rośliny").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Skala: ciemno, w sam raz, jasno. Znacznik: ciemno.").assertIsDisplayed()
         text("ciemno").assertExists()
         absent("µmol")
         absent("zanim się ustalił")

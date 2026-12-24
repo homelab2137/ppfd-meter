@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
+import dev.growbox.ppfd.ui.components.ChoiceChip
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 import java.text.Normalizer
 import java.util.Locale
@@ -88,21 +89,15 @@ fun PlantSearch(
             ),
         )
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = category == null,
-                onClick = { onCategory(null) },
-                label = { Text(if (category == null) "✓ Wszystkie" else "Wszystkie") },
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
+            val shape = RoundedCornerShape(12.dp)
+            ChoiceChip(category == null, { onCategory(null) }, "Wszystkie", shape = shape)
             PlantCategory.entries.forEach { entry ->
-                FilterChip(
+                ChoiceChip(
                     selected = category == entry,
                     onClick = { onCategory(if (category == entry) null else entry) },
-                    label = { Text(if (category == entry) "✓ ${entry.label}" else entry.label) },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    text = entry.label,
+                    shape = shape,
                 )
             }
         }

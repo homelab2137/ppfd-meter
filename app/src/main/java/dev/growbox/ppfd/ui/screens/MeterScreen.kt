@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
@@ -52,10 +53,10 @@ import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.LightMode
 import dev.growbox.ppfd.model.LightSource
 import dev.growbox.ppfd.model.MeasureResult
-import dev.growbox.ppfd.model.formatPl
 import dev.growbox.ppfd.model.Measurement
 import dev.growbox.ppfd.model.ResultIcon
 import dev.growbox.ppfd.model.ResultTone
+import dev.growbox.ppfd.model.formatPl
 import dev.growbox.ppfd.model.measureResult
 import dev.growbox.ppfd.model.ppfdRangeText
 import dev.growbox.ppfd.ui.components.ActionRow
@@ -362,13 +363,11 @@ private fun AnswerCard(
                 text = headline,
                 style = MaterialTheme.typography.headlineMedium,
                 color = cs.onSurface,
-                modifier = Modifier.semantics {
-                    heading()
-                    liveRegion = LiveRegionMode.Polite
-                },
+                // Not a live region: the pane title above already says it once.
+                modifier = Modifier.semantics { heading() },
             )
             Text(advice, style = MaterialTheme.typography.bodyLarge, color = cs.onSurface)
-            if (marker != null) LightScale(marker, headline, Modifier.padding(top = 8.dp))
+            if (marker != null) LightScale(marker, Modifier.padding(top = 8.dp))
             notes.forEach {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
@@ -461,7 +460,7 @@ private fun Banner(icon: androidx.compose.ui.graphics.vector.ImageVector, text: 
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(semantic.warningBg)
-            .let { m -> if (onClick != null) m.clickable(onClick = onClick).heightIn(min = 48.dp) else m }
+            .let { m -> if (onClick != null) m.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp) else m }
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

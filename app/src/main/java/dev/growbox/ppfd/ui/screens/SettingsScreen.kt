@@ -3,6 +3,7 @@ package dev.growbox.ppfd.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,8 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -37,14 +40,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import dev.growbox.ppfd.model.CUSTOM_LAMP
 import dev.growbox.ppfd.model.Calibration
 import dev.growbox.ppfd.model.CalibrationCheck
-import dev.growbox.ppfd.model.CUSTOM_LAMP
 import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.LightMode
 import dev.growbox.ppfd.model.LightSettings
@@ -60,8 +65,9 @@ import dev.growbox.ppfd.ui.components.BotanicalCard
 import dev.growbox.ppfd.ui.components.ButtonKind
 import dev.growbox.ppfd.ui.components.ChoiceBar
 import dev.growbox.ppfd.ui.components.HoursEditor
-import dev.growbox.ppfd.ui.components.WideButton
 import dev.growbox.ppfd.ui.components.LightModeSelector
+import dev.growbox.ppfd.ui.components.WideButton
+import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 import dev.growbox.ppfd.ui.theme.ThemeMode
 import java.text.SimpleDateFormat
@@ -113,7 +119,8 @@ fun SettingsScreen(
             text = {
                 val replaced = replacedCalibrationNote(calibration)
                 Text(
-                    formatPl(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    text = formatPl(
                         "Miernik: %.0f PPFD\nCzujnik telefonu: %.0f lx\nWspółczynnik: %.4f PPFD/lx\n" +
                             "Będzie działać tylko dla: %s.",
                         ready.referencePpfd,
@@ -176,6 +183,7 @@ fun SettingsScreen(
         // Theme selector
         BotanicalCard {
             Text(
+                modifier = Modifier.semantics { heading() },
                 text = "Wygląd aplikacji",
                 style = MaterialTheme.typography.titleMedium,
                 color = cs.onSurface,
@@ -191,6 +199,7 @@ fun SettingsScreen(
 
         BotanicalCard {
             Text(
+                modifier = Modifier.semantics { heading() },
                 text = "Godziny świecenia lampy",
                 style = MaterialTheme.typography.titleMedium,
                 color = cs.onSurface,
@@ -218,6 +227,7 @@ fun SettingsScreen(
 
         BotanicalCard(containerColor = cs.surfaceContainerLow) {
             Text(
+                modifier = Modifier.semantics { heading() },
                 text = "O dokładności pomiaru",
                 style = MaterialTheme.typography.titleSmall,
                 color = cs.onSurface,
@@ -243,6 +253,7 @@ fun SettingsScreen(
             // Calibration card
             BotanicalCard {
                 Text(
+                    modifier = Modifier.semantics { heading() },
                     text = "Kalibracja miernikiem wzorcowym",
                     style = MaterialTheme.typography.titleMedium,
                     color = cs.onSurface,
@@ -263,7 +274,7 @@ fun SettingsScreen(
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column {
+                    Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
                         Text("Czujnik telefonu", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                         Text(
                             text = when {
@@ -275,7 +286,10 @@ fun SettingsScreen(
                             color = cs.onSurface,
                         )
                     }
-                    Column(horizontalAlignment = Alignment.End) {
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        modifier = Modifier.semantics(mergeDescendants = true) {},
+                    ) {
                         Text("Aktualnie przeliczone", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                         Text(
                             text = if (lux != null) {
@@ -374,6 +388,7 @@ fun SettingsScreen(
             // Window or lamp, with the factor behind each choice
             BotanicalCard {
                 Text(
+                    modifier = Modifier.semantics { heading() },
                     text = "Przeliczniki lx → PPFD",
                     style = MaterialTheme.typography.titleMedium,
                     color = cs.onSurface,
@@ -387,7 +402,10 @@ fun SettingsScreen(
                 LightModeSelector(selected = light.mode, onSelect = onSelectMode)
                 Spacer(Modifier.height(10.dp))
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.selectableGroup(),
+                ) {
                     if (isLamp) {
                         availableLamps(calibration).forEach { lamp ->
                             LightRow(
@@ -426,20 +444,33 @@ fun SettingsScreen(
 private fun LightRow(source: LightSource, factor: Double?, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
+    val large = isLargeFont()
+    val number: @Composable () -> Unit = {
+        Text(
+            text = factor?.let { formatPl("%.4f", it) } ?: "—",
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = FontWeight.Bold,
+                fontFeatureSettings = "tnum",
+            ),
+            color = cs.primary,
+        )
+    }
     Surface(
+        selected = selected,
         onClick = onClick,
+        modifier = Modifier.semantics { role = Role.RadioButton },
         shape = RoundedCornerShape(14.dp),
         color = if (selected) cs.primaryContainer.copy(alpha = 0.5f) else cs.surfaceContainerLow,
         border = BorderStroke(1.dp, if (selected) cs.primary.copy(alpha = 0.55f) else semantic.cardBorder),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RadioButton(selected = selected, onClick = onClick)
-            Column(modifier = Modifier.weight(1f)) {
+        // The whole row is the button; this only shows the state.
+        val radio: @Composable () -> Unit = {
+            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                RadioButton(selected = selected, onClick = null)
+            }
+        }
+        val words: @Composable (Modifier) -> Unit = { modifier ->
+            Column(modifier = modifier) {
                 Text(
                     text = source.label,
                     style = MaterialTheme.typography.bodyMedium,
@@ -451,16 +482,23 @@ private fun LightRow(source: LightSource, factor: Double?, selected: Boolean, on
                     style = MaterialTheme.typography.bodySmall,
                     color = cs.onSurfaceVariant,
                 )
+                if (large) number()
             }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = factor?.let { formatPl("%.4f", it) } ?: "—",
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontFeatureSettings = "tnum",
-                ),
-                color = cs.primary,
-            )
+        }
+        val padding = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp)
+        // At a large font the text gets the whole width, so a long lamp name stays in one piece.
+        if (large) {
+            Column(modifier = padding) {
+                radio()
+                words(Modifier)
+            }
+        } else {
+            Row(modifier = padding, verticalAlignment = Alignment.CenterVertically) {
+                radio()
+                words(Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                number()
+            }
         }
     }
 }

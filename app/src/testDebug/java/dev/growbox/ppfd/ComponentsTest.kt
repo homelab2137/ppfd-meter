@@ -47,10 +47,10 @@ class ComponentsTest {
     @Test
     fun theScaleDrawsItsThreePartsAndSaysWhatItShows() {
         compose.setContent {
-            PpfdMeterTheme(ThemeMode.LIGHT) { LightScale(0f, "Za ciemno", Modifier.width(300.dp).testTag("scale")) }
+            PpfdMeterTheme(ThemeMode.LIGHT) { LightScale(0f, Modifier.width(300.dp).testTag("scale")) }
         }
 
-        compose.onNodeWithContentDescription("Za ciemno").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Skala: ciemno, w sam raz, jasno. Znacznik: ciemno.").assertIsDisplayed()
         assertTrue(pixels("scale", optimalArc) > 0)
     }
 
@@ -58,10 +58,10 @@ class ComponentsTest {
     @Config(qualifiers = TALL_SCREEN, fontScale = 2f)
     fun theScaleKeepsEveryWordAtALargeFont() {
         compose.setContent {
-            PpfdMeterTheme(ThemeMode.DARK) { LightScale(1f, "Za jasno", Modifier.width(300.dp)) }
+            PpfdMeterTheme(ThemeMode.DARK) { LightScale(1f, Modifier.width(300.dp)) }
         }
 
-        compose.onNodeWithContentDescription("Za jasno").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Skala: ciemno, w sam raz, jasno. Znacznik: jasno.").assertIsDisplayed()
     }
 
     @Test

@@ -9,6 +9,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
@@ -24,12 +26,15 @@ fun MiniRangeBar(
     referenceScaleMax: Float = 1000f,
     barHeight: Dp = 8.dp,
     highlightColor: Color = LocalBotanicalColors.current.gaugeOptimalArc,
+    /** Read by a screen reader; null where the same numbers are written next to the bar. */
+    description: String? = null,
 ) {
     val trackColor = LocalBotanicalColors.current.gaugeTrack
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(barHeight),
+            .height(barHeight)
+            .then(if (description == null) Modifier else Modifier.semantics { contentDescription = description }),
     ) {
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
         drawRoundRect(

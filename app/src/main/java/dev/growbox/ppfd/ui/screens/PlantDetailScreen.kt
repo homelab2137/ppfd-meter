@@ -1,7 +1,8 @@
 package dev.growbox.ppfd.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,8 +40,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.GrowthStage
@@ -78,26 +88,33 @@ fun PlantDetailScreen(
     }
     val target = remember(plant, selectedStageId) { plant.resolveTarget(selectedStageId) }
 
+    // The bar has a fixed height, so at a large font the names move into the page, where they have room.
+    val large = isLargeFont()
+    val latinStyle = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic)
+
     Scaffold(
         modifier = modifier,
         containerColor = cs.background,
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            text = plant.name,
-                            style = MaterialTheme.typography.titleLarge,
-                            maxLines = if (isLargeFont()) 2 else 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = plant.latin,
-                            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                            color = cs.onSurfaceVariant,
-                            maxLines = if (isLargeFont()) 2 else 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    if (!large) {
+                        Column {
+                            Text(
+                                text = plant.name,
+                                style = MaterialTheme.typography.titleLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.semantics { heading() },
+                            )
+                            Text(
+                                text = plant.latin,
+                                style = latinStyle,
+                                color = cs.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 },
                 navigationIcon = {
@@ -157,6 +174,18 @@ fun PlantDetailScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (large) {
+                Column {
+                    Text(
+                        text = plant.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = cs.onBackground,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(plant.latin, style = latinStyle, color = cs.onSurfaceVariant)
+                }
+            }
+
             // Stage picker for multi-stage plants (Cannabis)
             if (plant.hasStages && target.stage != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -178,6 +207,7 @@ fun PlantDetailScreen(
             BotanicalCard {
                 if (target.stage != null) {
                     Text(
+                        modifier = Modifier.semantics { heading() },
                         text = target.stage.name,
                         style = MaterialTheme.typography.titleLarge,
                         color = cs.onSurface,
@@ -193,7 +223,7 @@ fun PlantDetailScreen(
                         text = "Wymagania świetlne",
                         style = MaterialTheme.typography.titleMedium,
                         color = cs.onSurface,
-                        modifier = Modifier.padding(bottom = 12.dp),
+                        modifier = Modifier.padding(bottom = 12.dp).semantics { heading() },
                     )
                 }
 
@@ -202,8 +232,8 @@ fun PlantDetailScreen(
                     Triple("DLI", "${target.minDli}–${target.maxDli}", "mol/m²/d"),
                     Triple("Fotoperiod", target.photoperiod, "${target.hours} h światła"),
                 )
-                // Side by side the numbers get cut off at a large font.
-                if (isLargeFont()) {
+                // Side by side the numbers get cut off already at a slightly larger font.
+                if (LocalDensity.current.fontScale > 1.15f) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         tiles.forEach { (label, value, unit) -> SpecTile(label, value, unit, Modifier.fillMaxWidth()) }
                     }
@@ -219,24 +249,11 @@ fun PlantDetailScreen(
                     maxPpfd = target.maxPpfd,
                     referenceScaleMax = if (plant.hasStages) 1050f else 650f,
                     barHeight = 10.dp,
+                    description = "Zakres dla rośliny: od ${target.minPpfd} do ${target.maxPpfd} " +
+                        "na skali od 0 do ${if (plant.hasStages) 1050 else 650} µmol/m²/s",
                 )
                 Spacer(Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text("0", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
-                    Text(
-                        text = if (plant.hasStages) "Skala 0–1050 µmol/m²/s (bez CO₂)" else "Skala 0–650 µmol/m²/s",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = cs.onSurfaceVariant,
-                    )
-                    Text(
-                        text = if (plant.hasStages) "1050" else "650",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = cs.onSurfaceVariant,
-                    )
-                }
+                ScaleEnds(if (plant.hasStages) 1050 else 650, withCo2Note = plant.hasStages)
 
                 if (target.autoflowerNote != null) {
                     Spacer(Modifier.height(14.dp))
@@ -254,6 +271,7 @@ fun PlantDetailScreen(
             // Care & diagnostic notes card
             BotanicalCard {
                 Text(
+                    modifier = Modifier.semantics { heading() },
                     text = if (target.stage != null) "Pielęgnacja i sygnały światła" else "Poradnik pielęgnacji",
                     style = MaterialTheme.typography.titleMedium,
                     color = cs.onSurface,
@@ -274,68 +292,103 @@ fun PlantDetailScreen(
             if (plant.hasStages) {
                 BotanicalCard(contentPadding = PaddingValues(16.dp)) {
                     Text(
+                        modifier = Modifier.semantics { heading() },
                         text = "Porównanie wszystkich faz (bez CO₂)",
                         style = MaterialTheme.typography.titleMedium,
                         color = cs.onSurface,
                     )
                     Spacer(Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Text("Faza", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, modifier = Modifier.weight(1.4f))
-                        Text("PPFD", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
-                        Text("DLI", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, modifier = Modifier.weight(0.8f))
-                        Text("Cykl", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, modifier = Modifier.weight(0.7f))
-                    }
-                    HorizontalDivider(color = semantic.cardBorder)
-                    plant.stages.forEach { stage ->
-                        val active = stage.id == selectedStageId
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    if (active) cs.primaryContainer.copy(alpha = 0.55f) else cs.surface,
-                                )
-                                .clickable { selectedStageId = stage.id }
-                                .padding(horizontal = 8.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stage.shortLabel,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                color = if (active) cs.onPrimaryContainer else cs.onSurface,
-                                modifier = Modifier.weight(1.4f),
-                            )
-                            Text(
-                                text = "${stage.minPpfd}–${stage.maxPpfd}",
-                                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                                color = if (active) cs.onPrimaryContainer else cs.onSurface,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                text = "${stage.minDli}–${stage.maxDli}",
-                                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                                color = if (active) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                                modifier = Modifier.weight(0.8f),
-                            )
-                            Text(
-                                text = stage.photoperiod,
-                                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                                color = if (active) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                                modifier = Modifier.weight(0.7f),
-                            )
-                        }
-                    }
+                    StageTable(plant.stages, selectedStageId) { selectedStageId = it }
                 }
             }
 
             SourcesCard(plant, target.light, target.care)
 
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** The ends of the range bar's scale. The bar itself already says them to a screen reader. */
+@Composable
+private fun ScaleEnds(max: Int, withCo2Note: Boolean) {
+    val style = MaterialTheme.typography.labelSmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val name = "Skala 0–$max µmol/m²/s" + if (withCo2Note) " (bez CO₂)" else ""
+    Column {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("0", style = style, color = color)
+            if (!isLargeFont()) Text(name, style = style, color = color)
+            Text("$max", style = style, color = color)
+        }
+        if (isLargeFont()) Text(name, style = style, color = color)
+    }
+}
+
+/** All stages side by side; at a large font each stage is a block, so no column breaks a word. */
+@Composable
+private fun StageTable(stages: List<GrowthStage>, selectedId: String?, onSelect: (String) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val large = isLargeFont()
+    val heading = MaterialTheme.typography.labelSmall
+    val number = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
+    if (!large) {
+        Row(
+            // Each row says its own column names.
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .clearAndSetSemantics {},
+        ) {
+            Text("Faza", style = heading, color = cs.onSurfaceVariant, modifier = Modifier.weight(1.4f))
+            Text("PPFD", style = heading, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text("DLI", style = heading, color = cs.onSurfaceVariant, modifier = Modifier.weight(0.8f))
+            Text("Cykl", style = heading, color = cs.onSurfaceVariant, modifier = Modifier.weight(0.7f))
+        }
+    }
+    HorizontalDivider(color = LocalBotanicalColors.current.cardBorder)
+    Column(modifier = Modifier.selectableGroup()) {
+        stages.forEach { stage ->
+            val active = stage.id == selectedId
+            val color = if (active) cs.onPrimaryContainer else cs.onSurface
+            val quiet = if (active) cs.onPrimaryContainer else cs.onSurfaceVariant
+            val ppfd = "${stage.minPpfd}–${stage.maxPpfd}"
+            val dli = "${stage.minDli}–${stage.maxDli}"
+            val spoken = "${stage.shortLabel}, PPFD $ppfd, DLI $dli, cykl ${stage.photoperiod}"
+            val row = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(if (active) cs.primaryContainer.copy(alpha = 0.55f) else cs.surface)
+                .selectable(selected = active, role = Role.RadioButton) { onSelect(stage.id) }
+                .semantics { contentDescription = spoken }
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 8.dp, vertical = 10.dp)
+            val name: @Composable (Modifier) -> Unit = {
+                Text(
+                    text = stage.shortLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    color = color,
+                    modifier = it.clearAndSetSemantics {},
+                )
+            }
+            val cell: @Composable (String, TextStyle, Color, Modifier) -> Unit = { text, style, tint, modifier ->
+                Text(text, style = style, color = tint, modifier = modifier.clearAndSetSemantics {})
+            }
+            if (large) {
+                Column(modifier = row) {
+                    name(Modifier)
+                    cell("PPFD $ppfd", number, color, Modifier)
+                    cell("DLI $dli · cykl ${stage.photoperiod}", number, quiet, Modifier)
+                }
+            } else {
+                Row(modifier = row, verticalAlignment = Alignment.CenterVertically) {
+                    name(Modifier.weight(1.4f))
+                    cell(ppfd, number, color, Modifier.weight(1f))
+                    cell(dli, number, quiet, Modifier.weight(0.8f))
+                    cell(stage.photoperiod, number, quiet, Modifier.weight(0.7f))
+                }
+            }
         }
     }
 }
@@ -352,6 +405,7 @@ private fun SpecTile(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .background(cs.surfaceContainerLow)
+            .semantics(mergeDescendants = true) {}
             .padding(horizontal = 10.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -368,13 +422,13 @@ private fun SpecTile(
                 fontFeatureSettings = "tnum",
             ),
             color = cs.primary,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
         )
         Text(
             text = unit,
             style = MaterialTheme.typography.labelSmall,
             color = cs.onSurfaceVariant,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
         )
     }
 }

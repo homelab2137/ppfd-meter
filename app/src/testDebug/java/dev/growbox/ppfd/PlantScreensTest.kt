@@ -196,11 +196,11 @@ class PlantScreensTest {
 
         compose.onNodeWithText("Mierz dla fazy: Wegetacja").assertIsDisplayed()
         compose.onNodeWithText("Porównanie wszystkich faz (bez CO₂)").assertIsDisplayed()
-        // The picker chip comes first, the comparison table row second.
+        // The picker chip has the name as text, the comparison table row describes itself.
         compose.onAllNodesWithText("Klon").onFirst().performClick()
         compose.onNodeWithText("Mierz dla fazy: Klon").assertIsDisplayed()
 
-        compose.onAllNodesWithText("Mateczna")[1].performClick()
+        compose.onNodeWithContentDescription("Mateczna, PPFD", substring = true).performClick()
         compose.onNodeWithText("Mierz dla fazy: Mateczna").performClick()
 
         assertEquals(listOf("apply ${cannabis.id} mother"), events)

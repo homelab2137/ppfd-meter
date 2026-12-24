@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -78,8 +77,8 @@ class SettingsScreenTest {
     private fun absent(value: String) =
         compose.onAllNodesWithText(value, substring = true).assertCountEquals(0)
 
-    /** The radio button inside the row of a light source. */
-    private fun radio(label: String) = compose.onNode(isSelectable() and hasParent(hasText(label)))
+    /** The selectable row of a light source. */
+    private fun radio(label: String) = compose.onNode(isSelectable() and hasText(label))
 
     private fun calibrate(reference: String) {
         compose.onNodeWithText("Wzorzec PPFD").performTextInput(reference)
