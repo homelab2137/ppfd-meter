@@ -113,7 +113,8 @@ fun SettingsScreen(
             text = {
                 val replaced = replacedCalibrationNote(calibration)
                 Text(
-                    formatPl("Miernik: %.0f PPFD\nCzujnik telefonu: %.0f lx\nWspółczynnik: %.4f PPFD/lx\n" +
+                    formatPl(
+                        "Miernik: %.0f PPFD\nCzujnik telefonu: %.0f lx\nWspółczynnik: %.4f PPFD/lx\n" +
                             "Będzie działać tylko dla: %s.",
                         ready.referencePpfd,
                         ready.lux,
@@ -327,7 +328,8 @@ fun SettingsScreen(
                         }
                         Calibration.Invalid ->
                             "Zapisana kalibracja jest błędna i nie jest używana. Skalibruj ponownie lub ją usuń."
-                        is Calibration.Valid -> formatPl("Zapisany współczynnik: %.4f PPFD/lx. Data: %s.\n%s",
+                        is Calibration.Valid -> formatPl(
+                            "Zapisany współczynnik: %.4f PPFD/lx. Data: %s.\n%s",
                             calibration.factor,
                             calibration.savedAtMs?.let {
                                 SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date(it))

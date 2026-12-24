@@ -98,7 +98,7 @@ class NavigationTest {
 
     private fun measure() {
         tap("Mierz")
-        val event = SensorEventBuilder.newBuilder().setSensor(sensor).setValues(floatArrayOf(10_000f)).build()
+        val event = SensorEventBuilder.newBuilder().setSensor(sensor).setValues(floatArrayOf(5_000f)).build()
         shadowOf(sensors).sendSensorEventToListeners(event)
         pass(2_500)
         shown("światła jest w sam raz")
@@ -195,6 +195,29 @@ class NavigationTest {
         compose.waitForIdle()
         shown("skrzydlokwiat")
         shown("✓ Mało światła")
+    }
+
+    @Test
+    fun everyCategorySurvivesAPlantPageATabSwitchAndRecreation() {
+        launch()
+        tap("Rośliny")
+        for (category in PlantCategory.entries) {
+            val chosen = "✓ ${category.label}"
+            tap(category.label)
+
+            compose.onNodeWithText(PLANTS.first { it.category == category }.name).performClick()
+            compose.waitForIdle()
+            back()
+            shown(chosen)
+
+            tap("Ustawienia")
+            tap("Rośliny")
+            shown(chosen)
+
+            scenario!!.recreate()
+            compose.waitForIdle()
+            shown(chosen)
+        }
     }
 
     @Test
