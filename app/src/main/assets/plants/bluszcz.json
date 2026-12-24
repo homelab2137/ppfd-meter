@@ -20,7 +20,7 @@
    {
     "text": "Pochodzi z Europy (w tym z Polski) i Turcji, sięga po Kaukaz i Rosję. W wielu innych krajach, np. w USA i Australii, został sprowadzony i bywa inwazyjny.",
     "sources": [
-     "https://api.gbif.org/v1/species/206571915/distributions?limit=200",
+     "https://www.gbif.org/species/206571915",
      "https://plants.ces.ncsu.edu/plants/hedera-helix/"
     ]
    },

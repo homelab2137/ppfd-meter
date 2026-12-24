@@ -19,7 +19,7 @@
    {
     "text": "Pochodzi z Tajwanu i chińskiej wyspy Hajnan.",
     "sources": [
-     "https://api.gbif.org/v1/species/206574445/distributions?limit=200"
+     "https://www.gbif.org/species/206574445"
     ]
    },
    {
@@ -33,8 +33,7 @@
    {
     "text": "Japoński botanik Hayata opisał ją w 1916 r. Nazwa Schefflera, pod którą wciąż się ją sprzedaje, pochodzi z 1929 r.; dziś obowiązuje Heptapleurum.",
     "sources": [
-     "https://api.gbif.org/v1/species/206574445",
-     "https://api.gbif.org/v1/species/206574445/synonyms?limit=60"
+     "https://www.gbif.org/species/206574445"
     ]
    }
   ],

@@ -26,7 +26,7 @@
     "text": "Pochodzi z Madagaskaru i pobliskich wysp Oceanu Indyjskiego (m.in. Komorów, Maskarenów i Seszeli).",
     "sources": [
      "https://plants.ces.ncsu.edu/plants/dracaena-marginata/",
-     "https://api.gbif.org/v1/species/5304437/distributions?limit=300"
+     "https://www.gbif.org/species/5304437"
     ]
    },
    {
@@ -121,5 +121,10 @@
    "height": 960,
    "variety": "Tricolor"
   }
- ]
+ ],
+ "cover": {
+  "file": "dracena-obrzezona-liscie.webp",
+  "x": 0.5,
+  "y": 0.4
+ }
 }

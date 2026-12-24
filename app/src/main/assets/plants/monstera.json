@@ -29,7 +29,7 @@
    {
     "text": "Ojczyzna to południowy Meksyk i Gwatemala. Niektóre źródła dodają kraje dalej na południe, aż po Panamę; baza Kew uważa ją w Hondurasie, Nikaragui i Kostaryce za sprowadzoną.",
     "sources": [
-     "https://api.gbif.org/v1/species/2868241/distributions?limit=80",
+     "https://www.gbif.org/species/2868241",
      "https://www3.ctahr.hawaii.edu/oc/freepubs/pdf/OF-5.pdf",
      "https://hort.purdue.edu/newcrop/morton/ceriman.html",
      "https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"
@@ -51,7 +51,7 @@
    {
     "text": "Dziś rośnie też poza ojczyzną, między innymi na Azorach, Balearach i Seszelach.",
     "sources": [
-     "https://api.gbif.org/v1/species/2868241/distributions?limit=80"
+     "https://www.gbif.org/species/2868241"
     ]
    }
   ],

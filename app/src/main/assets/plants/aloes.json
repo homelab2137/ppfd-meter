@@ -26,7 +26,7 @@
     "text": "Aloes zwyczajny (Aloe vera) wywodzi się z Półwyspu Arabskiego.",
     "sources": [
      "https://bmcecolevol.biomedcentral.com/articles/10.1186/s12862-015-0291-7",
-     "https://api.gbif.org/v1/species/2777724/distributions?limit=200"
+     "https://www.gbif.org/species/2777724"
     ]
    },
    {

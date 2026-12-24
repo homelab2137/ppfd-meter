@@ -21,7 +21,7 @@
     "text": "Pochodzi z zachodniej i środkowej Afryki, m.in. z Kamerunu, Nigerii, Ghany i Gabonu.",
     "sources": [
      "https://plants.ces.ncsu.edu/plants/ficus-lyrata/",
-     "https://api.gbif.org/v1/species/5361899/distributions?limit=300"
+     "https://www.gbif.org/species/5361899"
     ]
    },
    {
@@ -35,8 +35,8 @@
    {
     "text": "Gatunek opisał botanik Warburg w 1894 roku. W 1903 roku w prasie ogrodniczej pojawiła się też nazwa Ficus pandurata, dziś uznawana za ten sam gatunek.",
     "sources": [
-     "https://api.gbif.org/v1/species/105141558",
-     "https://api.gbif.org/v1/species/105142171"
+     "https://www.gbif.org/species/105141558",
+     "https://www.gbif.org/species/105142171"
     ]
    },
    {

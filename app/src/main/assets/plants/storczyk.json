@@ -148,5 +148,10 @@
    "width": 960,
    "height": 720
   }
- ]
+ ],
+ "cover": {
+  "file": "phalaenopsis-cala-roslina.webp",
+  "x": 0.5,
+  "y": 0.04
+ }
 }

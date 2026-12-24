@@ -19,7 +19,7 @@
    {
     "text": "Pochodzi z Meksyku, Gwatemali, Belize i Hondurasu.",
     "sources": [
-     "https://api.gbif.org/v1/species/206583983/distributions?limit=200"
+     "https://www.gbif.org/species/206583983"
     ]
    },
    {
@@ -33,7 +33,7 @@
    {
     "text": "Botanik Martius opublikował jej nazwę w 1830 r.",
     "sources": [
-     "https://api.gbif.org/v1/species/206583983"
+     "https://www.gbif.org/species/206583983"
     ]
    },
    {

@@ -213,7 +213,7 @@ fun PlantDetailScreen(
             }
 
             if (page != null && page.photos.isNotEmpty()) {
-                CoverPhoto(page.photos) { enlarged = 0 }
+                CoverPhoto(page) { enlarged = page.coverIndex }
             }
 
             // Stage picker for multi-stage plants (Cannabis)
@@ -260,7 +260,12 @@ fun PlantDetailScreen(
                 val tiles = listOf(
                     Triple("PPFD", "${target.minPpfd}–${target.maxPpfd}", "µmol/m²/s"),
                     Triple("DLI", "${target.minDli}–${target.maxDli}", "mol/m²/d"),
-                    Triple("Fotoperiod", target.photoperiod, "${target.hours} h światła"),
+                    // "12 h/dobę" does not fit a third of the card, so the day is said below the figure.
+                    if (plant.hasStages) {
+                        Triple("Fotoperiod", target.photoperiod, "${target.hours} h światła")
+                    } else {
+                        Triple("Fotoperiod", "${target.hours} h", "światła na dobę")
+                    },
                 )
                 // Side by side the numbers get cut off already at a slightly larger font.
                 if (LocalDensity.current.fontScale > 1.15f) {

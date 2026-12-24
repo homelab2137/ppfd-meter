@@ -27,7 +27,7 @@
     "text": "Według Kew pochodzi z Wysp Towarzystwa na Pacyfiku (Polinezja). Dziś rośnie też dziko w wielu innych ciepłych krajach, dokąd trafiło z człowiekiem.",
     "sources": [
      "https://plants.ces.ncsu.edu/plants/epipremnum-aureum/",
-     "https://api.gbif.org/v1/species/2868323/distributions?limit=300"
+     "https://www.gbif.org/species/2868323"
     ]
    }
   ],
@@ -35,7 +35,7 @@
    {
     "text": "Nazwę opublikowano w 1880 roku jako Pothos aureus, stąd potoczna nazwa „pothos”. Do rodzaju Epipremnum roślinę przeniesiono w latach 60. XX wieku.",
     "sources": [
-     "https://api.gbif.org/v1/species/103417218",
+     "https://www.gbif.org/species/103417218",
      "https://ask.ifas.ufl.edu/publication/EP151"
     ]
    },

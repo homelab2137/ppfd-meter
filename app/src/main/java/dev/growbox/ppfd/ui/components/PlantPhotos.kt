@@ -25,16 +25,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -47,15 +46,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.growbox.ppfd.Plant
+import dev.growbox.ppfd.model.PlantPage
 import dev.growbox.ppfd.model.PlantPhoto
+import dev.growbox.ppfd.ui.theme.BotanicalDarkColors
 
 /** The catalogue picture of a species, or the leaf where it has no photo. Decorative: the name is beside it. */
 @Composable
-fun PlantThumbnail(file: String?, modifier: Modifier = Modifier) {
+fun PlantThumbnail(page: PlantPage?, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(12.dp)
-    if (file != null) {
-        AssetPhoto(file, modifier.size(56.dp).clip(shape))
+    val photo = page?.photos?.getOrNull(page.coverIndex)
+    if (photo != null) {
+        AssetPhoto(photo.file, modifier.size(56.dp).clip(shape), alignment = page.coverAlignment)
     } else {
         Box(modifier.size(56.dp).background(cs.primaryContainer, shape), contentAlignment = Alignment.Center) {
             Icon(
@@ -68,25 +70,34 @@ fun PlantThumbnail(file: String?, modifier: Modifier = Modifier) {
     }
 }
 
+private val PlantPage.coverAlignment: Alignment
+    get() = coverChoice?.let { BiasAlignment(2 * it.x - 1, 2 * it.y - 1) } ?: Alignment.Center
+
 /** A photo that opens enlarged. */
 @Composable
-private fun TappablePhoto(photo: PlantPhoto, modifier: Modifier, onOpen: () -> Unit) {
+private fun TappablePhoto(
+    photo: PlantPhoto,
+    modifier: Modifier,
+    onOpen: () -> Unit,
+    alignment: Alignment = Alignment.Center,
+) {
     AssetPhoto(
         photo.file,
         modifier
             .clip(RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClickLabel = "powiększ", onClick = onOpen)
             .semantics { contentDescription = "Zdjęcie: ${photo.title}" },
+        alignment = alignment,
     )
 }
 
 /** The picture at the top of a plant page and the way into all the others. */
 @Composable
-fun CoverPhoto(photos: List<PlantPhoto>, onOpen: () -> Unit) {
-    val photo = photos.first()
+fun CoverPhoto(page: PlantPage, onOpen: () -> Unit) {
+    val photo = page.photos[page.coverIndex]
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        TappablePhoto(photo, Modifier.fillMaxWidth().height(200.dp), onOpen)
-        Caption("Fot. ${photo.author} · ${photo.licence} · dotknij, aby zobaczyć zdjęcia (${photos.size})")
+        TappablePhoto(photo, Modifier.fillMaxWidth().height(200.dp), onOpen, page.coverAlignment)
+        Caption("Fot. ${photo.author} · ${photo.licence} · dotknij, aby zobaczyć zdjęcia (${page.photos.size})")
     }
 }
 
@@ -115,9 +126,9 @@ fun PhotoViewer(plant: Plant, photos: List<PlantPhoto>, start: Int, onClose: () 
     // so the height is read out here.
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        // Light on black in either theme.
-        MaterialTheme(colorScheme = darkColorScheme()) {
-            Surface(color = Color.Black, contentColor = Color.White, modifier = Modifier.fillMaxSize()) {
+        // The app's dark colours in either theme, so the photo stands on a dark ground.
+        MaterialTheme(colorScheme = BotanicalDarkColors) {
+            Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
                 Column(
                     modifier = Modifier
                         .padding(bottom = navigationBar)

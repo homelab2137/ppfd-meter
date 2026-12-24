@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -53,7 +54,12 @@ internal fun decodePhoto(assets: AssetManager, file: String, widthPx: Int, heigh
  * the caller to say on [modifier].
  */
 @Composable
-fun AssetPhoto(file: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
+fun AssetPhoto(
+    file: String,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+    alignment: Alignment = Alignment.Center,
+) {
     val assets = LocalContext.current.assets
     BoxWithConstraints(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
         val width = constraints.maxWidth
@@ -68,7 +74,13 @@ fun AssetPhoto(file: String, modifier: Modifier = Modifier, contentScale: Conten
                 }
             }
             bitmap?.let {
-                Image(it.asImageBitmap(), contentDescription = null, Modifier.fillMaxSize(), contentScale = contentScale)
+                Image(
+                    it.asImageBitmap(),
+                    contentDescription = null,
+                    Modifier.fillMaxSize(),
+                    alignment = alignment,
+                    contentScale = contentScale,
+                )
             } ?: Box(Modifier.fillMaxSize())
         }
     }

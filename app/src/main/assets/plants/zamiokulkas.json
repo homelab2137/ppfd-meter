@@ -25,13 +25,13 @@
    {
     "text": "Pochodzi ze wschodu Afryki: od Kenii i Tanzanii przez Malawi, Mozambik i Zimbabwe po prowincję KwaZulu-Natal w RPA.",
     "sources": [
-     "https://api.gbif.org/v1/species/2869014/distributions?limit=200"
+     "https://www.gbif.org/species/2869014"
     ]
    },
    {
     "text": "Rośnie w lasach wilgotnych i suchych, w widnych zadrzewieniach, na zadrzewionych łąkach i w gęstwinach, często na skałach.",
     "sources": [
-     "https://api.gbif.org/v1/species/2869014/descriptions?limit=100"
+     "https://www.gbif.org/species/2869014"
     ]
    }
   ],
@@ -39,9 +39,9 @@
    {
     "text": "Opisano ją naukowo w 1829 r. jako Caladium zamiifolium; obecną nazwę z rodzajem Zamioculcas ustalono w publikacji z 1905 r.",
     "sources": [
-     "https://www.ipni.org/api/1/search?q=Caladium%20zamiifolium",
+     "https://www.ipni.org/n/86441-1",
      "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
-     "https://api.gbif.org/v1/species/2869014"
+     "https://www.gbif.org/species/2869014"
     ]
    }
   ],
@@ -55,7 +55,7 @@
    {
     "text": "W czasie suszy potrafi częściowo przejść na „nocny tryb” pobierania dwutlenku węgla, jak sukulenty, co oszczędza wodę.",
     "sources": [
-     "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21636363&format=json&resultType=core"
+     "https://europepmc.org/article/MED/21636363"
     ]
    },
    {

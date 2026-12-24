@@ -40,7 +40,8 @@ class PlantPagesDataTest {
         // The quotes and the evidence gathered while writing stay out of the app.
         raw.values.forEach { text ->
             val root = JSONObject(text)
-            assertEquals(setOf("id", "sections", "photos"), keys(root))
+            assertEquals(setOf("id", "sections", "photos"), keys(root) - "cover")
+            root.optJSONObject("cover")?.let { assertEquals(setOf("file", "x", "y"), keys(it)) }
             val sections = root.getJSONObject("sections")
             assertEquals(PageSection.entries.map { it.key }.toSet(), keys(sections))
             PageSection.entries.forEach { section ->
@@ -88,6 +89,35 @@ class PlantPagesDataTest {
             assertTrue(photo.file, maxOf(photo.width, photo.height) <= 960)
         }
         assertEquals(photoDir.list()!!.sorted(), photos.map { it.file }.sorted())
+    }
+
+    @Test
+    fun aChosenCoverIsOneOfThePlantsOwnPhotos() {
+        pages.values.forEach { page ->
+            val cover = page.coverChoice ?: return@forEach
+            assertNotNull(cover.file, page.photos.find { it.file == cover.file })
+            assertEquals(cover.file, page.photos[page.coverIndex].file)
+            assertTrue(cover.file, cover.x in 0f..1f && cover.y in 0f..1f)
+        }
+    }
+
+    @Test
+    fun noRawApiAddressShips() {
+        // Every link the app can show, from the code and from the bundled files, is a page for people.
+        val shipped = File("src/main").walk().filter { it.extension in setOf("kt", "json", "xml") }
+        val urls = shipped.flatMap { file ->
+            Regex("""https?://[^\s"'<>]+""").findAll(file.readText()).map { it.value }
+        }.filterNot { it.startsWith("http://schemas.android.com/") }.toList()
+        assertTrue("${urls.size}", urls.size > 100)
+        val raw = Regex("""//api\.|/api/|/webservices/|\.(json|xml)([?#]|$)|[?&]format=(json|xml)""")
+        assertEquals(emptyList<String>(), urls.filter { raw.containsMatchIn(it) })
+    }
+
+    @Test
+    fun noEntryListsASourceTwice() {
+        pages.values.flatMap { page -> page.sections.values.flatten() }.forEach { entry ->
+            assertEquals(entry.text, entry.sources.distinct(), entry.sources)
+        }
     }
 
     @Test

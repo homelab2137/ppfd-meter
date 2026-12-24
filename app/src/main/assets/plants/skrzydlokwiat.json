@@ -25,7 +25,7 @@
    {
     "text": "Skrzydłokwiat Wallisa (S. wallisii) baza Kew uznaje za rodzimy w Kolumbii i Wenezueli.",
     "sources": [
-     "https://api.gbif.org/v1/species/2869680/distributions?limit=200"
+     "https://www.gbif.org/species/2869680"
     ]
    },
    {
@@ -39,7 +39,8 @@
    {
     "text": "Nazwa Spathiphyllum wallisii pojawiła się w prasie ogrodniczej w 1875 r., a w 1877 r. opublikował ją botanik Regel w czasopiśmie „Gartenflora”.",
     "sources": [
-     "https://www.ipni.org/api/1/search?q=Spathiphyllum%20wallisii"
+     "https://www.ipni.org/n/89012-1",
+     "https://www.ipni.org/n/89011-1"
     ]
    }
   ],
@@ -59,7 +60,7 @@
    {
     "text": "W naturze kwiaty krewniaka (S. humboldtii) odwiedzają samce pszczół, które zbierają z nich zapachy.",
     "sources": [
-     "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1111/j.1438-8677.2009.00256.x&format=json&resultType=core"
+     "https://europepmc.org/article/MED/20636901"
     ]
    }
   ],
@@ -109,5 +110,10 @@
    "width": 640,
    "height": 960
   }
- ]
+ ],
+ "cover": {
+  "file": "skrzydlokwiat-pokroj.webp",
+  "x": 0.5,
+  "y": 0.08
+ }
 }

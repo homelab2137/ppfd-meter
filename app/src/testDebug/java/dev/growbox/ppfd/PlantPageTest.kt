@@ -107,6 +107,23 @@ class PlantPageTest {
     }
 
     @Test
+    fun aChosenCoverOpensThatPhotoAndNamesIt() {
+        val anthurium = PlantPages.get(context, "anturium")!!
+        val index = anthurium.coverIndex
+        assertTrue("$index", index > 0)
+        context.getSharedPreferences("ppfd", Context.MODE_PRIVATE).edit { putString("owned_plants", "anturium:1") }
+        openCatalogue()
+        compose.onNodeWithContentDescription("Moje rośliny, 1 gatunek").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(PLANTS.single { it.id == "anturium" }.latin).performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription("Zdjęcie: ${anthurium.photos[index].title}").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("${index + 1} z ${anthurium.photos.size}").assertIsDisplayed()
+    }
+
+    @Test
     fun aVarietyWithAPhotoShowsIt() {
         openMonstera()
         val thai = monstera.photos.single { it.variety != null }

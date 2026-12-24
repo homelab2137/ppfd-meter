@@ -20,14 +20,14 @@
     "text": "Pochodzi z tropikalnej Ameryki: od Meksyku przez Amerykę Środkową i Karaiby po Peru, Boliwię i Brazylię.",
     "sources": [
      "https://colplanta.org/taxon/urn:lsid:ipni.org:names:87797-1/general-information",
-     "https://api.gbif.org/v1/species/2871003/distributions?limit=300"
+     "https://www.gbif.org/species/2871003"
     ]
    },
    {
     "text": "W naturze żyje w wilgotnych lasach tropikalnych, często rosnąc po pniach wysoko w drzewa.",
     "sources": [
      "https://colplanta.org/taxon/urn:lsid:ipni.org:names:87797-1/general-information",
-     "https://api.gbif.org/v1/species/2871003/descriptions"
+     "https://www.gbif.org/species/2871003"
     ]
    }
   ],
@@ -35,7 +35,7 @@
    {
     "text": "Obecna nazwa naukowa pochodzi z 1829 roku (botanik Schott).",
     "sources": [
-     "https://api.gbif.org/v1/species/2871003"
+     "https://www.gbif.org/species/2871003"
     ]
    }
   ],

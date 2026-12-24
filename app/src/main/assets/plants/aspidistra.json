@@ -21,7 +21,7 @@
     "text": "Pochodzi z wysp południowej Japonii. W Chinach, Korei i na Tajwanie rośnie jako roślina sprowadzona.",
     "sources": [
      "https://www.kobe-u.ac.jp/en/news/article/2017_11_15_01/",
-     "https://api.gbif.org/v1/species/2769937/distributions?limit=100"
+     "https://www.gbif.org/species/2769937"
     ]
    },
    {

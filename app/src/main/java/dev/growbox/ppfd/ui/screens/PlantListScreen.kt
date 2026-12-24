@@ -48,6 +48,7 @@ import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
+import dev.growbox.ppfd.model.PlantPage
 import dev.growbox.ppfd.model.PlantPages
 import dev.growbox.ppfd.model.canOwn
 import dev.growbox.ppfd.ui.components.PlantThumbnail
@@ -223,7 +224,7 @@ private fun MultiStagePlantCard(
                 modifier = Modifier.weight(1f),
             ) {
                 // At large fonts the text needs the room that the picture would take.
-                if (!isLargeFont()) PlantThumbnail(thumbnailOf(plant))
+                if (!isLargeFont()) PlantThumbnail(pageOf(plant))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = plant.name,
@@ -349,7 +350,7 @@ private fun SinglePlantCard(
             verticalAlignment = Alignment.Top,
         ) {
             // At large fonts the text needs the room that the picture would take.
-            if (!isLargeFont()) PlantThumbnail(thumbnailOf(plant), Modifier.padding(end = 10.dp))
+            if (!isLargeFont()) PlantThumbnail(pageOf(plant), Modifier.padding(end = 10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -428,9 +429,9 @@ private fun SinglePlantCard(
 }
 
 @Composable
-private fun thumbnailOf(plant: Plant): String? {
+private fun pageOf(plant: Plant): PlantPage? {
     val context = LocalContext.current
-    return remember(plant.id) { PlantPages.get(context, plant.id)?.photos?.firstOrNull()?.file }
+    return remember(plant.id) { PlantPages.get(context, plant.id) }
 }
 
 @Composable

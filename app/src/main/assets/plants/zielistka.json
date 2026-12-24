@@ -37,7 +37,7 @@
    {
     "text": "Dziś rośnie też poza Afryką, między innymi na Maderze, Wyspach Kanaryjskich i w Australii Zachodniej, dokąd został sprowadzony.",
     "sources": [
-     "https://api.gbif.org/v1/species/2774846/distributions?limit=200"
+     "https://www.gbif.org/species/2774846"
     ]
    }
   ],
@@ -51,7 +51,7 @@
    {
     "text": "Obecną nazwę Chlorophytum comosum opublikował Jacques w 1862 r.",
     "sources": [
-     "https://www.ipni.org/api/1/search?q=Chlorophytum%20comosum&perPage=4"
+     "https://www.ipni.org/n/532810-1"
     ]
    }
   ],
@@ -65,7 +65,7 @@
    {
     "text": "Czy oczyszcza powietrze? Bywa tak przedstawiana, ale przegląd badań z 2020 r. wyliczył, że w zwykłym budynku rośliny doniczkowe musiałyby stać po 10–1000 na metr kwadratowy, żeby dorównać zwykłej wymianie powietrza.",
     "sources": [
-     "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41370-019-0175-9&format=json&resultType=core",
+     "https://europepmc.org/article/MED/31695112",
      "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/"
     ]
    }

@@ -20,7 +20,7 @@
    {
     "text": "Rodzimy zasięg to wschodnia Azja: m.in. południowe Chiny, Japonia, Tajwan, Laos, Mjanma i wschodnie Himalaje.",
     "sources": [
-     "https://api.gbif.org/v1/species/8658195/distributions?limit=100"
+     "https://www.gbif.org/species/8658195"
     ]
    },
    {
@@ -43,13 +43,13 @@
    {
     "text": "Kwiaty pachną tylko nocą. Rytm wyznacza wewnętrzny zegar rośliny: utrzymuje się nawet przy stałym świetle.",
     "sources": [
-     "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4829607/fullTextXML"
+     "https://europepmc.org/article/PMC/PMC4829607"
     ]
    },
    {
     "text": "Ścięte kwiaty prawie przestają pachnieć.",
     "sources": [
-     "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4829607/fullTextXML"
+     "https://europepmc.org/article/PMC/PMC4829607"
     ]
    },
    {
@@ -123,5 +123,10 @@
    "width": 960,
    "height": 720
   }
- ]
+ ],
+ "cover": {
+  "file": "hoya-kwiaty.webp",
+  "x": 0.5,
+  "y": 0.55
+ }
 }

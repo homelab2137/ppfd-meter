@@ -25,7 +25,7 @@
    {
     "text": "Pochodzi z tropikalnej Ameryki: od Meksyku przez Amerykę Środkową i Karaiby po Peru, Boliwię i Brazylię. Rośnie też na Florydzie.",
     "sources": [
-     "https://api.gbif.org/v1/species/207496020/distributions?limit=200"
+     "https://www.gbif.org/species/207496020"
     ]
    },
    {
@@ -40,8 +40,7 @@
    {
     "text": "Karol Linneusz opisał ją w 1753 r. jako gatunek pieprzu (Piper obtusifolium). Do rodzaju Peperomia przeniósł ją później A. Dietrich (publikacja datowana na 1831 r.).",
     "sources": [
-     "https://api.gbif.org/v1/species/207496020/synonyms?limit=60",
-     "https://api.gbif.org/v1/species/207496020"
+     "https://www.gbif.org/species/207496020"
     ]
    }
   ],

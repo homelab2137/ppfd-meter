@@ -9,7 +9,11 @@ data class PlantPage(
     val id: String,
     val sections: Map<PageSection, List<PageEntry>>,
     val photos: List<PlantPhoto>,
+    val coverChoice: PhotoCover? = null,
 ) {
+    /** Which photo stands for the species: the chosen one, else the first. */
+    val coverIndex: Int get() = photos.indexOfFirst { it.file == coverChoice?.file }.coerceAtLeast(0)
+
     /** Every page the texts rest on, each listed once. */
     val sources: List<String> get() = sections.values.flatten().flatMap { it.sources }.distinct()
 }
@@ -25,6 +29,12 @@ enum class PageSection(val key: String, val title: String) {
 
 /** [photo] is the file name of the picture showing this variety, where there is one. */
 data class PageEntry(val text: String, val sources: List<String>, val photo: String? = null)
+
+/**
+ * The photo shown at the top of a page and in the catalogue, and what to keep when it is cropped:
+ * [x] and [y] say which share of the cut-off width and height goes from the left and the top.
+ */
+data class PhotoCover(val file: String, val x: Float = 0.5f, val y: Float = 0.5f)
 
 data class PlantPhoto(
     val file: String,
@@ -71,6 +81,9 @@ fun parsePlantPage(json: String): PlantPage {
                 height = it.getInt("height"),
                 variety = it.optionalString("variety"),
             )
+        },
+        coverChoice = root.optJSONObject("cover")?.let {
+            PhotoCover(it.getString("file"), it.getDouble("x").toFloat(), it.getDouble("y").toFloat())
         },
     )
 }

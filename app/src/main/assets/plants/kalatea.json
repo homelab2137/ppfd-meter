@@ -31,7 +31,7 @@
    {
     "text": "Maranta leuconeura pochodzi z Brazylii.",
     "sources": [
-     "https://api.gbif.org/v1/species/2761337/distributions?limit=200"
+     "https://www.gbif.org/species/2761337"
     ]
    },
    {
@@ -52,7 +52,7 @@
    {
     "text": "Marantę leuconeura opisał Édouard Morren w 1874 r. w belgijskim czasopiśmie ogrodniczym.",
     "sources": [
-     "https://www.ipni.org/api/1/search?q=Maranta%20leuconeura&perPage=4"
+     "https://www.ipni.org/n/797361-1"
     ]
    },
    {
@@ -64,7 +64,7 @@
    {
     "text": "Badania DNA z 2012 r. pokazały, że dawna „Calathea” to dwie grupy roślin. Wiele popularnych „kalatei” nazywa się dziś Goeppertia.",
     "sources": [
-     "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1600/036364412x648571&format=json&resultType=core"
+     "https://europepmc.org/article/AGR/IND601301951"
     ]
    }
   ],
@@ -78,7 +78,7 @@
    {
     "text": "Ruch liści umożliwia zgrubienie u nasady blaszki. U krewniaczki, Calathea lutea, unoszenie liści w południe zmniejsza ilość padającego na nie ostrego słońca.",
     "sources": [
-     "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007/bf00384292&format=json&resultType=core"
+     "https://europepmc.org/article/MED/28311317"
     ]
    }
   ],

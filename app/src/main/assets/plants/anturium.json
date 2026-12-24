@@ -26,7 +26,7 @@
    {
     "text": "Ojczyzna to Kolumbia i Ekwador.",
     "sources": [
-     "https://api.gbif.org/v1/species/2872695/distributions?limit=100",
+     "https://www.gbif.org/species/2872695",
      "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
     ]
    },
@@ -136,5 +136,10 @@
    "width": 960,
    "height": 640
   }
- ]
+ ],
+ "cover": {
+  "file": "anturium-kwiat.webp",
+  "x": 0.5,
+  "y": 0.5
+ }
 }

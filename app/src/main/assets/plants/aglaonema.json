@@ -32,13 +32,13 @@
    {
     "text": "Aglaonema commutatum pochodzi z Filipin i Celebesu.",
     "sources": [
-     "https://api.gbif.org/v1/species/2866467/distributions?limit=300"
+     "https://www.gbif.org/species/2866467"
     ]
    },
    {
     "text": "Aglaonema modestum pochodzi z Bangladeszu, Mjanmy, Tajlandii, Laosu, Kambodży, Wietnamu i południowych Chin.",
     "sources": [
-     "https://api.gbif.org/v1/species/2866488/distributions?limit=300"
+     "https://www.gbif.org/species/2866488"
     ]
    }
   ],
@@ -72,8 +72,8 @@
    {
     "text": "Aglaonema commutatum i modestum opisano naukowo w XIX wieku: w 1856 i 1879 roku.",
     "sources": [
-     "https://api.gbif.org/v1/species/2866467",
-     "https://api.gbif.org/v1/species/2866488"
+     "https://www.gbif.org/species/2866467",
+     "https://www.gbif.org/species/2866488"
     ]
    }
   ],

@@ -20,7 +20,7 @@
     "text": "Pochodzi z tropikalnej Afryki, głównie środkowej. W wielu ciepłych krajach zdziczała.",
     "sources": [
      "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/",
-     "https://api.gbif.org/v1/species/11041822/distributions?limit=300",
+     "https://www.gbif.org/species/11041822",
      "https://plantuse.plantnet.org/en/Sansevieria_Thunb._(PROSEA)"
     ]
    }
@@ -30,7 +30,7 @@
     "text": "Nazwę Sansevieria trifasciata nadano w 1903 roku. W 2017 roku roślinę przeniesiono do rodzaju Dracaena, dlatego spotyka się obie nazwy.",
     "sources": [
      "https://plantuse.plantnet.org/en/Sansevieria_Thunb._(PROSEA)",
-     "https://api.gbif.org/v1/species/11041822"
+     "https://www.gbif.org/species/11041822"
     ]
    },
    {

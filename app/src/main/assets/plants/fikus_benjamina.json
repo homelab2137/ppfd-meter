@@ -40,7 +40,7 @@
    {
     "text": "Linneusz opisał ten gatunek w 1767 roku.",
     "sources": [
-     "https://api.gbif.org/v1/species/5361932"
+     "https://www.gbif.org/species/5361932"
     ]
    },
    {
@@ -140,5 +140,10 @@
    "height": 960,
    "variety": "Variegata"
   }
- ]
+ ],
+ "cover": {
+  "file": "fikus-benjamina-natura.webp",
+  "x": 0.5,
+  "y": 0.45
+ }
 }

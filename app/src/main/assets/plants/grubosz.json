@@ -27,7 +27,7 @@
    {
     "text": "Pochodzi z RPA (prowincje Przylądkowe i KwaZulu-Natal) oraz z Mozambiku.",
     "sources": [
-     "https://api.gbif.org/v1/species/206932767/distributions?limit=200"
+     "https://www.gbif.org/species/206932767"
     ]
    },
    {
@@ -41,8 +41,7 @@
    {
     "text": "Philip Miller opisał go w 1768 r. jako Cotyledon ovata, a C.P. Thunberg w 1778 r. jako Crassula argentea. Dzisiejszą nazwę nadał Druce w 1917 r.",
     "sources": [
-     "https://api.gbif.org/v1/species/206932767/synonyms?limit=60",
-     "https://api.gbif.org/v1/species/206932767"
+     "https://www.gbif.org/species/206932767"
     ]
    }
   ],

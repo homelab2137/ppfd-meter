@@ -20,7 +20,7 @@
     "text": "Rośnie dziko w tropikalnej i podzwrotnikowej Ameryce: od południa USA (m.in. Floryda) i Karaibów po Brazylię i Boliwię.",
     "sources": [
      "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/",
-     "https://api.gbif.org/v1/species/207577567/distributions?limit=200"
+     "https://www.gbif.org/species/207577567"
     ]
    },
    {
@@ -35,7 +35,7 @@
    {
     "text": "Linneusz nazwał ją w 1759 r. (jako Polypodium exaltatum).",
     "sources": [
-     "https://api.gbif.org/v1/species/207577567/synonyms?limit=60"
+     "https://www.gbif.org/species/207577567"
     ]
    },
    {
