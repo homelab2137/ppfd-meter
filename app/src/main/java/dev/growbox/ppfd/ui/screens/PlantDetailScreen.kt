@@ -28,18 +28,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -55,6 +60,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.Plant
+import dev.growbox.ppfd.model.PlantPage
+import dev.growbox.ppfd.model.PlantPages
+import dev.growbox.ppfd.model.canOwn
+import dev.growbox.ppfd.ui.components.CaptionedPhoto
+import dev.growbox.ppfd.ui.components.CoverPhoto
+import dev.growbox.ppfd.ui.components.FoldedSection
+import dev.growbox.ppfd.ui.components.PhotoViewer
 import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
@@ -63,6 +75,7 @@ import dev.growbox.ppfd.ui.components.SourcesCard
 import dev.growbox.ppfd.ui.components.ToxicityCard
 import dev.growbox.ppfd.ui.components.CareNoteRow
 import dev.growbox.ppfd.ui.components.MiniRangeBar
+import dev.growbox.ppfd.ui.components.OwnershipControl
 import dev.growbox.ppfd.ui.components.StagePickerRow
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 
@@ -74,6 +87,9 @@ fun PlantDetailScreen(
     onBack: () -> Unit,
     onApplyForMeter: (Plant, GrowthStage?) -> Unit,
     modifier: Modifier = Modifier,
+    count: Int = 0,
+    onSetCount: (Int) -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
@@ -88,6 +104,15 @@ fun PlantDetailScreen(
     }
     val target = remember(plant, selectedStageId) { plant.resolveTarget(selectedStageId) }
 
+    val context = LocalContext.current
+    val page = remember(plant.id) { PlantPages.get(context, plant.id) }
+    // The photo shown enlarged; none while this is null.
+    var enlarged by rememberSaveable(plant.id) { mutableStateOf<Int?>(null) }
+    val open = enlarged
+    if (page != null && open != null) {
+        PhotoViewer(plant, page.photos, open, onClose = { enlarged = null })
+    }
+
     // The bar has a fixed height, so at a large font the names move into the page, where they have room.
     val large = isLargeFont()
     val latinStyle = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic)
@@ -95,6 +120,7 @@ fun PlantDetailScreen(
     Scaffold(
         modifier = modifier,
         containerColor = cs.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -186,6 +212,10 @@ fun PlantDetailScreen(
                 }
             }
 
+            if (page != null && page.photos.isNotEmpty()) {
+                CoverPhoto(page) { enlarged = page.coverIndex }
+            }
+
             // Stage picker for multi-stage plants (Cannabis)
             if (plant.hasStages && target.stage != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -230,7 +260,12 @@ fun PlantDetailScreen(
                 val tiles = listOf(
                     Triple("PPFD", "${target.minPpfd}–${target.maxPpfd}", "µmol/m²/s"),
                     Triple("DLI", "${target.minDli}–${target.maxDli}", "mol/m²/d"),
-                    Triple("Fotoperiod", target.photoperiod, "${target.hours} h światła"),
+                    // "12 h/dobę" does not fit a third of the card, so the day is said below the figure.
+                    if (plant.hasStages) {
+                        Triple("Fotoperiod", target.photoperiod, "${target.hours} h światła")
+                    } else {
+                        Triple("Fotoperiod", "${target.hours} h", "światła na dobę")
+                    },
                 )
                 // Side by side the numbers get cut off already at a slightly larger font.
                 if (LocalDensity.current.fontScale > 1.15f) {
@@ -263,6 +298,12 @@ fun PlantDetailScreen(
                 target.light.note?.let {
                     Spacer(Modifier.height(10.dp))
                     Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                }
+            }
+
+            if (canOwn(plant)) {
+                BotanicalCard(contentPadding = PaddingValues(16.dp)) {
+                    OwnershipControl(plant, count, "Mam w domu", onSetCount)
                 }
             }
 
@@ -302,9 +343,41 @@ fun PlantDetailScreen(
                 }
             }
 
-            SourcesCard(plant, target.light, target.care)
+            if (page != null) PageSections(plant, page) { enlarged = it }
+
+            SourcesCard(plant, target.light, target.care, page)
 
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** The longer read: each part folded into its own card until asked for. */
+@Composable
+private fun PageSections(plant: Plant, page: PlantPage, onOpenPhoto: (Int) -> Unit) {
+    if (page.photos.isNotEmpty()) {
+        BotanicalCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+            FoldedSection("Zdjęcia (${page.photos.size})", key = plant.id) {
+                page.photos.forEachIndexed { index, photo -> CaptionedPhoto(photo) { onOpenPhoto(index) } }
+            }
+        }
+    }
+    page.sections.forEach { (section, entries) ->
+        if (entries.isEmpty()) return@forEach
+        key(section) {
+            BotanicalCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+                FoldedSection(section.title, key = plant.id) {
+                    entries.forEach { entry ->
+                        val index = page.photos.indexOfFirst { it.file == entry.photo }
+                        if (index >= 0) CaptionedPhoto(page.photos[index]) { onOpenPhoto(index) }
+                        Text(
+                            entry.text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
         }
     }
 }

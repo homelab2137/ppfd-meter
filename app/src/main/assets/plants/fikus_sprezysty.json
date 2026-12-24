@@ -1,0 +1,121 @@
+{
+ "id": "fikus_sprezysty",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Duże, grube, błyszczące, ciemnozielone liście, długie na około 30 cm.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-elastica/"
+    ]
+   },
+   {
+    "text": "W naturze wyrasta na drzewo do około 30 m. W domu zwykle utrzymuje się je na 0,6–3 m i rzadko kwitnie.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-elastica/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z Azji: od Nepalu po zachodni Junnan w Chinach i zachodnią część Archipelagu Malajskiego. Rośnie w wilgotnych tropikach.",
+    "sources": [
+     "https://colplanta.org/taxon/urn:lsid:ipni.org:names:60458499-2/general-information"
+    ]
+   },
+   {
+    "text": "Często zaczyna życie na innym drzewie, a potem wypuszcza korzenie powietrzne.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-elastica/"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Nazwę naukową opublikowano w 1819 roku.",
+    "sources": [
+     "https://www.gbif.org/species/7835333"
+    ]
+   },
+   {
+    "text": "Z jego mlecznego soku robiono kiedyś gumę (kauczuk).",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-elastica/"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "W Meghalaya w Indiach ludy Khasi i Jaintia od wieków „hodują” z jego korzeni żywe mosty. Zbadane mosty mają od 2 do ponad 50 m długości.",
+    "sources": [
+     "https://www.nature.com/articles/s41598-019-48652-w"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "Tricolor: liście w plamy zielone, kremowe i różowe.",
+    "sources": [
+     "https://hgic.clemson.edu/factsheet/rubber-plant/"
+    ],
+    "photo": "fikus_sprezysty-tricolor.webp"
+   },
+   {
+    "text": "Burgundy: ciemnozielone liście z bordowym odcieniem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-elastica/"
+    ],
+    "photo": "fikus_sprezysty-burgundy.webp"
+   },
+   {
+    "text": "Robusta to najczęściej spotykana odmiana: intensywnie zielone, woskowe liście.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-elastica/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "fikus_sprezysty-pokroj.webp",
+   "caption": "Młoda roślina",
+   "author": "David J. Stang",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Ficus_elastica_10zz.jpg",
+   "width": 640,
+   "height": 960
+  },
+  {
+   "file": "fikus_sprezysty-most-korzeniowy.webp",
+   "caption": "Żywy most z korzeni, Nongriat, Indie",
+   "author": "Subhadra Devi",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/33803671",
+   "width": 960,
+   "height": 576
+  },
+  {
+   "file": "fikus_sprezysty-tricolor.webp",
+   "caption": "Odmiana Tricolor",
+   "author": "Agnieszka Kwiecień, Nova",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Ficus_elastica_%27Tricolor%27_Figowiec_spr%C4%99%C5%BCysty_2023-10-31_03.jpg",
+   "width": 720,
+   "height": 960,
+   "variety": "Tricolor"
+  },
+  {
+   "file": "fikus_sprezysty-burgundy.webp",
+   "caption": "Odmiana Burgundy",
+   "author": "David J. Stang",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Ficus_elastica_Burgundy_0zz.jpg",
+   "width": 960,
+   "height": 638,
+   "variety": "Burgundy"
+  }
+ ]
+}

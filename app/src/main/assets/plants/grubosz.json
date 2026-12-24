@@ -1,0 +1,135 @@
+{
+ "id": "grubosz",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Sukulentowy krzew, który z wiekiem wygląda jak małe drzewko z grubym, sękatym pniem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/crassula-ovata/",
+     "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/"
+    ]
+   },
+   {
+    "text": "Liście są grube, gładkie, jajowate, długości około 2,5–9 cm. Rosną parami naprzeciw siebie. Przy mocnym świetle ich brzegi czerwienieją.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/"
+    ]
+   },
+   {
+    "text": "Może zakwitnąć drobnymi białymi lub różowymi gwiazdkami, ale w mieszkaniu zdarza się to rzadko.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/",
+     "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z RPA (prowincje Przylądkowe i KwaZulu-Natal) oraz z Mozambiku.",
+    "sources": [
+     "https://www.gbif.org/species/206932767"
+    ]
+   },
+   {
+    "text": "Rośnie na suchych, skalistych zboczach, w gęstych zaroślach, jako niski krzew do około 1,8 m.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Philip Miller opisał go w 1768 r. jako Cotyledon ovata, a C.P. Thunberg w 1778 r. jako Crassula argentea. Dzisiejszą nazwę nadał Druce w 1917 r.",
+    "sources": [
+     "https://www.gbif.org/species/206932767"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Nazwa po łacinie mówi o liściach: „crassus” to gruby, a „ovata” to jajowata.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+    ]
+   },
+   {
+    "text": "Magazynuje wodę w liściach, łodygach i korzeniach.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/jade-plant-crassula-ovata/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Gollum’: rurkowate liście zakończone jakby małą przyssawką.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+    ],
+    "photo": "grubosz-gollum.webp"
+   },
+   {
+    "text": "‘Hobbit’: łyżeczkowate liście zawinięte do środka.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+    ],
+    "photo": "grubosz-hobbit.webp"
+   },
+   {
+    "text": "‘Hummel's Sunset’: krzaczasta, z liśćmi od żółtopomarańczowych po czerwone.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+    ]
+   },
+   {
+    "text": "‘Variegata’: pstre liście: jasnozielone, białe, żółte, czasem różowe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/crassula-ovata/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "grubosz-natura-pokroj.webp",
+   "caption": "W naturze: cały krzew (Przylądek Wschodni, RPA)",
+   "author": "Christiaan Viljoen",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/96999983",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "grubosz-natura-kwiaty.webp",
+   "caption": "W naturze: kwiaty (RPA)",
+   "author": "Tony Rebelo",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/11048928",
+   "width": 897,
+   "height": 960
+  },
+  {
+   "file": "grubosz-gollum.webp",
+   "caption": "Odmiana ‘Gollum’ w palmiarni w Wałbrzychu",
+   "author": "Antekbojar",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Crassula_ovata_%27Gollum%27_WA%C5%81BRZYCH-PALMIARNIA,_AB-059.jpg",
+   "width": 960,
+   "height": 720,
+   "variety": "Gollum"
+  },
+  {
+   "file": "grubosz-hobbit.webp",
+   "caption": "Odmiana ‘Hobbit’",
+   "author": "Gogerr",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Crassula_ovata_%22Hobbit%22_or_%22Gollum%27s_finger%22_at_the_Niagara_Parks_Floral_Showhouse.jpg",
+   "width": 960,
+   "height": 720,
+   "variety": "Hobbit"
+  }
+ ]
+}

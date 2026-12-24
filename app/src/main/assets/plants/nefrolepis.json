@@ -1,0 +1,134 @@
+{
+ "id": "nefrolepis",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Paproć z długimi liśćmi złożonymi z wielu drobnych listków. W doniczce ma zwykle około 60–90 cm wysokości i szerokości.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/"
+    ]
+   },
+   {
+    "text": "Wypuszcza długie, cienkie rozłogi, które po dotknięciu ziemi ukorzeniają się i dają nową roślinę.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Rośnie dziko w tropikalnej i podzwrotnikowej Ameryce: od południa USA (m.in. Floryda) i Karaibów po Brazylię i Boliwię.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/",
+     "https://www.gbif.org/species/207577567"
+    ]
+   },
+   {
+    "text": "Jej naturalne miejsce to wilgotne lasy. Może rosnąć na ziemi albo na innych roślinach.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/",
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Linneusz nazwał ją w 1759 r. (jako Polypodium exaltatum).",
+    "sources": [
+     "https://www.gbif.org/species/207577567"
+    ]
+   },
+   {
+    "text": "Słynną „paproć bostońską” (‘Bostoniensis’) zauważono w 1894 r. w dużej dostawie paproci wysłanej z Filadelfii do Bostonu.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Brązowe kropki pod liśćmi to nie choroba ani szkodniki, tylko skupiska zarodników. Paprocie nie mają nasion.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/",
+     "https://hort.extension.wisc.edu/articles/boston-fern-nephrolepis-exaltata-bostoniensis/"
+    ]
+   },
+   {
+    "text": "Łacińskie „exaltata” znaczy „bardzo wysoka”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Bostoniensis’ (paproć bostońska): szerokie, łukowato zwisające liście.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/"
+    ],
+    "photo": "nefrolepis-bostoniensis.webp"
+   },
+   {
+    "text": "‘Compacta’: niższa, zwarta i wyprostowana.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/"
+    ]
+   },
+   {
+    "text": "‘Fluffy Ruffles’: mała, z wyprostowanymi liśćmi o falistych brzegach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/"
+    ]
+   },
+   {
+    "text": "‘Tiger Stripe’: liście ze złotym wzorem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/nephrolepis-exaltata/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "nefrolepis-pokroj.webp",
+   "caption": "Cała roślina w wiszącej donicy (Kostaryka)",
+   "author": "Green Mostaza",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Nephrolepis_exaltata,_AA_La_Tigra_(Costa_Rica)_2010.jpg",
+   "width": 960,
+   "height": 639
+  },
+  {
+   "file": "nefrolepis-bostoniensis.webp",
+   "caption": "Odmiana ‘Bostoniensis’ w centrum ogrodniczym",
+   "author": "Photo by David J. Stang",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Nephrolepis_exaltata_bostoniensis_1zz.jpg",
+   "width": 960,
+   "height": 640,
+   "variety": "Bostoniensis"
+  },
+  {
+   "file": "nefrolepis-natura-floryda.webp",
+   "caption": "W naturze: Floryda (USA)",
+   "author": "Daniel Estabrooks",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/15046127",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "nefrolepis-zarodniki.webp",
+   "caption": "Spód liścia: kropki to skupiska zarodników",
+   "author": "Jade Fortnash",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/140202726",
+   "width": 720,
+   "height": 960
+  }
+ ]
+}

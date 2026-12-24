@@ -1,0 +1,132 @@
+{
+ "id": "hoja",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Wiecznie zielone pnącze o grubych, woskowatych liściach, czasem nakrapianych srebrzyście lub kremowo.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hoya-carnosa/"
+    ]
+   },
+   {
+    "text": "Kuliste, zwisające baldachy nawet 30 błyszczących, białych lub różowych kwiatów; każdy przypomina pięcioramienną gwiazdkę. Pachną.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hoya-carnosa/",
+     "https://ntbg.org/database/plants/detail/hoya-carnosa"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Rodzimy zasięg to wschodnia Azja: m.in. południowe Chiny, Japonia, Tajwan, Laos, Mjanma i wschodnie Himalaje.",
+    "sources": [
+     "https://www.gbif.org/species/8658195"
+    ]
+   },
+   {
+    "text": "Zwykle rośnie na wilgotnych, ocienionych skrajach lasów, jako pnącze na innych roślinach.",
+    "sources": [
+     "https://www.nature.com/articles/s41597-025-05587-4",
+     "https://plants.ces.ncsu.edu/plants/hoya-carnosa/"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Rodzaj Hoya nazwano na cześć Thomasa Hoya, ogrodnika księcia Northumberland pod koniec XVIII w.",
+    "sources": [
+     "https://ntbg.org/database/plants/detail/hoya-carnosa"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Kwiaty pachną tylko nocą. Rytm wyznacza wewnętrzny zegar rośliny: utrzymuje się nawet przy stałym świetle.",
+    "sources": [
+     "https://europepmc.org/article/PMC/PMC4829607"
+    ]
+   },
+   {
+    "text": "Ścięte kwiaty prawie przestają pachnieć.",
+    "sources": [
+     "https://europepmc.org/article/PMC/PMC4829607"
+    ]
+   },
+   {
+    "text": "Nie obrywaj szypułek po przekwitnięciu: zakwitną na nich kolejne kwiaty.",
+    "sources": [
+     "https://ntbg.org/database/plants/detail/hoya-carnosa"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Compacta’ (‘Krinkle Kurl’): liście pozwijane, pędy wyglądają jak sznur.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hoya-carnosa/"
+    ],
+    "photo": "hoya-compacta.webp"
+   },
+   {
+    "text": "‘Krimson Queen’ (‘Tricolor’): zielony środek liścia, brzegi kremowe lub różowe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hoya-carnosa/"
+    ]
+   },
+   {
+    "text": "‘Variegata’: liście z kremowym brzegiem, czasem różowawe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/hoya-carnosa/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "hoya-compacta.webp",
+   "caption": "‘Compacta’ w doniczce",
+   "author": "Kor!An (Андрей Корзун)",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Hoya_compacta_12.jpg",
+   "width": 720,
+   "height": 960,
+   "variety": "Compacta"
+  },
+  {
+   "file": "hoya-w-naturze.webp",
+   "caption": "W naturze, na skałach, Okinawa",
+   "author": "Takaaki Hattori",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/140030177",
+   "width": 960,
+   "height": 960
+  },
+  {
+   "file": "hoya-kwiaty.webp",
+   "caption": "Baldach kwiatów",
+   "author": "Acroterion",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Hoya_carnosa_1.jpg",
+   "width": 960,
+   "height": 788
+  },
+  {
+   "file": "hoya-pnacze.webp",
+   "caption": "Zwisające pędy",
+   "author": "Muldoonsamuel",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Hoya_carnosa_(wax_vines).jpg",
+   "width": 960,
+   "height": 720
+  }
+ ],
+ "cover": {
+  "file": "hoya-kwiaty.webp",
+  "x": 0.5,
+  "y": 0.55
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "id": "fikus_lirolistny",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Duże, skórzaste liście w kształcie skrzypiec, do około 45 cm długości i 30 cm szerokości, z pofałdowaną powierzchnią.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-lyrata/"
+    ]
+   },
+   {
+    "text": "W domu dorasta do 0,6–3 m. W naturze to drzewo wielokrotnie wyższe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-lyrata/",
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2911"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z zachodniej i środkowej Afryki, m.in. z Kamerunu, Nigerii, Ghany i Gabonu.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-lyrata/",
+     "https://www.gbif.org/species/5361899"
+    ]
+   },
+   {
+    "text": "Rośnie w nizinnych lasach deszczowych.",
+    "sources": [
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2911"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Gatunek opisał botanik Warburg w 1894 roku. W 1903 roku w prasie ogrodniczej pojawiła się też nazwa Ficus pandurata, dziś uznawana za ten sam gatunek.",
+    "sources": [
+     "https://www.gbif.org/species/105141558",
+     "https://www.gbif.org/species/105142171"
+    ]
+   },
+   {
+    "text": "W tropikach sadzi się go jako drzewo dające cień.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-lyrata/"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "„Lyrata” znaczy „w kształcie liry”, od kształtu liścia.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-lyrata/"
+    ]
+   },
+   {
+    "text": "Ma małe, twarde figi (3–5 cm). W domu pojawiają się rzadko.",
+    "sources": [
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2911",
+     "https://plants.ces.ncsu.edu/plants/ficus-lyrata/"
+    ]
+   },
+   {
+    "text": "W Singapurze brakuje afrykańskiej osy, która go zapyla, więc nasiona są tam prawdopodobnie jałowe.",
+    "sources": [
+     "https://www.nparks.gov.sg/florafaunaweb/flora/2/9/2911"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "Są mniejsze odmiany, np. Bambino (karłowa, kilka stóp, czyli około 1 m) i Compacta (do około 1,5 m), oraz rzadka, zielono-kremowa Variegata.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/ficus-lyrata/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "fikus_lirolistny-pokroj.webp",
+   "caption": "W doniczce",
+   "author": "Alex.volma",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Ficus_lyrata.jpg",
+   "width": 480,
+   "height": 640
+  },
+  {
+   "file": "fikus_lirolistny-drzewo.webp",
+   "caption": "Duży okaz posadzony w ogrodzie, Floryda",
+   "author": "Forest & Kim Starr",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Starr_031108-0130_Ficus_lyrata.jpg",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "fikus_lirolistny-owoce.webp",
+   "caption": "Liście i figi (Hawaje, poza naturalnym zasięgiem)",
+   "author": "Djibo Zanzot (matango)",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/221937662",
+   "width": 720,
+   "height": 960
+  }
+ ]
+}

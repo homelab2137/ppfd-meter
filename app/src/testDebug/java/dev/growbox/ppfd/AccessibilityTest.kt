@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -130,7 +131,7 @@ class AccessibilityTest {
             val inWord = end in 1 until text.length &&
                 text[end - 1].isLetterOrDigit() && text[end].isLetterOrDigit()
             // A web address is longer than the screen is wide and has to wrap somewhere.
-            val address = text.startsWith("Źródło: ") && '.' in text
+            val address = (text.startsWith("Źródło: ") && '.' in text) || (' ' !in text && '/' in text)
             if (inWord && !address) found += "word broken at $end: $text"
         }
         if (layout.multiParagraph.didExceedMaxLines && !teaser) found += "cut off: $text"
@@ -183,7 +184,11 @@ class AccessibilityTest {
         tap("Monstera")
         tap("Skąd te liczby")
         tap("Skąd te porady")
+        listOf("Zdjęcia (6)", "Jak wygląda", "Odmiany", "Źródła opisu", "Autorzy zdjęć i licencje").forEach { tap(it) }
         checkScreen("house plant page")
+        compose.onAllNodesWithContentDescription("Zdjęcie: ", substring = true)[0].performScrollTo().performClick()
+        compose.waitForIdle()
+        checkScreen("enlarged photo")
     }
 
     @Test

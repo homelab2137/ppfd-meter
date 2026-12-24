@@ -170,7 +170,7 @@ class NavigationTest {
 
         absent("Brak wyników")
         absent("zzzz")
-        shown("✓ Wszystkie")
+        shown("✓ Każde światło")
     }
 
     @Test

@@ -1,0 +1,140 @@
+{
+ "id": "zielistka",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Kępa wąskich, łukowato zwisających liści, całych zielonych albo z białymi lub żółtymi pasami. Liście są wzdłuż środka lekko złożone.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/"
+    ]
+   },
+   {
+    "text": "Wypuszcza długie pędy z małymi białymi gwiazdkowatymi kwiatami, a potem z miniaturowymi roślinkami.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/"
+    ]
+   },
+   {
+    "text": "Ma grube, mięsiste korzenie, w których magazynuje wodę.",
+    "sources": [
+     "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Rodzimy zasięg to Afryka: od zachodniej i środkowej części po Etiopię i RPA.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+    ]
+   },
+   {
+    "text": "Rośnie w cieniu na dnie wiecznie zielonego lasu, często całymi koloniami.",
+    "sources": [
+     "https://www.zambiaflora.com/speciesdata/species.php?species_id=113340"
+    ]
+   },
+   {
+    "text": "Dziś rośnie też poza Afryką, między innymi na Maderze, Wyspach Kanaryjskich i w Australii Zachodniej, dokąd został sprowadzony.",
+    "sources": [
+     "https://www.gbif.org/species/2774846"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Do Europy trafił prawdopodobnie przed końcem XVIII w.; najpewniej dzięki Thunbergowi, uczniowi Linneusza, który w 1772 r. podróżował po południu Afryki.",
+    "sources": [
+     "https://www.uaex.uada.edu/yard-garden/resource-library/plant-week/spider-airplane-plant.aspx"
+    ]
+   },
+   {
+    "text": "Obecną nazwę Chlorophytum comosum opublikował Jacques w 1862 r.",
+    "sources": [
+     "https://www.ipni.org/n/532810-1"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Pędy z młodymi roślinkami powstają, gdy przez co najmniej trzy tygodnie dni są krótkie, a noce długie i nieprzerwane.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+    ]
+   },
+   {
+    "text": "Czy oczyszcza powietrze? Bywa tak przedstawiana, ale przegląd badań z 2020 r. wyliczył, że w zwykłym budynku rośliny doniczkowe musiałyby stać po 10–1000 na metr kwadratowy, żeby dorównać zwykłej wymianie powietrza.",
+    "sources": [
+     "https://europepmc.org/article/MED/31695112",
+     "https://hort.extension.wisc.edu/articles/spider-plant-chlorophytum-comosum/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Vittatum’: średniozielone liście z szerokim kremowym pasem przez środek.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+    ],
+    "photo": "zielistka-vittatum.webp"
+   },
+   {
+    "text": "‘Variegatum’: zielone liście z białym lub kremowym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+    ],
+    "photo": "zielistka-variegatum.webp"
+   },
+   {
+    "text": "‘Bonnie’: liście kręcone i poskręcane.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "zielistka-variegatum.webp",
+   "caption": "Odmiana ‘Variegatum’: jasne brzegi liści, z kwiatem",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Chlorophytum_comosum_%27Variegatum%27_kz01.jpg",
+   "width": 640,
+   "height": 960,
+   "variety": "Variegatum"
+  },
+  {
+   "file": "zielistka-vittatum.webp",
+   "caption": "Odmiana ‘Vittatum’: jasny pas przez środek liścia",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Chlorophytum_comosum_%27Vittatum%27_kz01.jpg",
+   "width": 686,
+   "height": 960,
+   "variety": "Vittatum"
+  },
+  {
+   "file": "zielistka-natura.webp",
+   "caption": "W naturze: Przylądek Wschodni (RPA)",
+   "author": "Tony Rebelo",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Chlorophytum_comosum_eastern_cape.jpg",
+   "width": 960,
+   "height": 703
+  },
+  {
+   "file": "zielistka-kwiat.webp",
+   "caption": "Kwiaty z bliska",
+   "author": "Reaperman",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Chlorophytum_comosum_flower.JPG",
+   "width": 960,
+   "height": 720
+  }
+ ]
+}

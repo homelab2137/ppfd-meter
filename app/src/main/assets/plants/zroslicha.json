@@ -1,0 +1,133 @@
+{
+ "id": "zroslicha",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Młoda roślina jest krzaczasta, z wiekiem zaczyna się piąć; wspina się na około 1,8 m.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/syngonium-podophyllum/"
+    ]
+   },
+   {
+    "text": "Liście zmieniają kształt: młode są sercowate lub strzałkowate, czasem ze srebrnym albo różowym wzorem; dorosłe są dłuższe i węższe, a u roślin pnących po drzewie dzielą się na 5–11 listków.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/syngonium-podophyllum/"
+    ]
+   },
+   {
+    "text": "W mieszkaniu kwitnie rzadko.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/syngonium-podophyllum/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z Ameryki Środkowej i części Ameryki Południowej. Najczęściej rośnie w lasach tropikalnych, także w wilgotnych lasach podgórskich, do około 1000 m n.p.m.",
+    "sources": [
+     "https://www.iucngisd.org/gisd/pdf.php?sc=1562"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Botanik Schott w 1829 roku utworzył dla tych roślin rodzaj Syngonium; Linneusz zaliczał wcześniej przedstawiciela tego rodzaju do rodzaju Arum.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP244/pdf"
+    ]
+   },
+   {
+    "text": "Nazwę Syngonium podophyllum ogłoszono w 1851 roku.",
+    "sources": [
+     "https://www.gbif.org/species/2867866"
+    ]
+   },
+   {
+    "text": "Większość odmian wywodzi się od S. podophyllum, a wiele powstało dzięki rozmnażaniu z kultur tkankowych.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP244/pdf"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Angielska nazwa „arrowhead plant” (roślina-grot) pochodzi od kształtu liści.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP244/pdf"
+    ]
+   },
+   {
+    "text": "Na Florydzie zdziczała zroślicha jest uznana za roślinę inwazyjną: wspina się po drzewach i zagraża miejscowym paprociom. Nie należy wyrzucać jej do natury.",
+    "sources": [
+     "https://journals.flvc.org/edis/article/download/113319/108495"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘White Butterfly’: głównie biało-żółte nerwy z ciemnozielonym obrzeżeniem; uważana za wzorcową zroślichę.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP244/pdf"
+    ],
+    "photo": "zroslicha-white-butterfly.webp"
+   },
+   {
+    "text": "‘Pink Allusion’: jasne, oliwkowozielone liście z ciemnoróżowymi nerwami.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP244/pdf"
+    ],
+    "photo": "zroslicha-pink-allusion.webp"
+   },
+   {
+    "text": "‘Neon’: jednolicie jaskraworóżowe liście.",
+    "sources": [
+     "https://ask.ifas.ufl.edu/publication/EP244/pdf"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "zroslicha-pink-allusion.webp",
+   "caption": "Odmiana ‘Pink Allusion’ w doniczce",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Syngonium_%27Pink_Allusion%27_kz01.jpg",
+   "width": 960,
+   "height": 686,
+   "variety": "Pink Allusion"
+  },
+  {
+   "file": "zroslicha-natura.webp",
+   "caption": "Młoda roślina w naturze (Brazylia)",
+   "author": "agujaceratops",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/193534089",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "zroslicha-pnacze.webp",
+   "caption": "Zroślicha pnąca się po ścianie",
+   "author": "Forest & Kim Starr",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Starr_070124-3838_Syngonium_podophyllum.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "zroslicha-white-butterfly.webp",
+   "caption": "Odmiana ‘White Butterfly’",
+   "author": "Photo by David J. Stang",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Syngonium_White_Butterfly_1zz.jpg",
+   "width": 960,
+   "height": 640,
+   "variety": "White Butterfly"
+  }
+ ]
+}

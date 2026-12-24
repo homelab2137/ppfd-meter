@@ -1,0 +1,107 @@
+{
+ "id": "chamedora",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Mała palma z jedną cienką, zieloną łodygą i pierzastymi liśćmi o wąskich listkach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chamaedorea-elegans/"
+    ]
+   },
+   {
+    "text": "W mieszkaniu łodygi mogą mieć do około 1,5 m, zwykle są niższe. W sklepowych doniczkach często rośnie kilka palm razem, żeby wyglądały gęściej.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chamaedorea-elegans/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z Meksyku, Gwatemali, Belize i Hondurasu.",
+    "sources": [
+     "https://www.gbif.org/species/206583983"
+    ]
+   },
+   {
+    "text": "W naturze to niska palma dolnego piętra lasu deszczowego, spotykana do wysokości około 1400 m n.p.m.",
+    "sources": [
+     "http://www.oikos.unam.mx/LECT/images/tesis/mtro_peter_van_der_sleen_utrecht_2009.pdf"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Botanik Martius opublikował jej nazwę w 1830 r.",
+    "sources": [
+     "https://www.gbif.org/species/206583983"
+    ]
+   },
+   {
+    "text": "Jako roślina pokojowa jest popularna od czasów wiktoriańskich (XIX w.), kiedy trafiła do Wielkiej Brytanii.",
+    "sources": [
+     "https://www.rhs.org.uk/plants/chamaedorea"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Nazwa rodzaju pochodzi z greki: „chamai” to „przy ziemi”, a „dorea” to „dar”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chamaedorea-elegans/"
+    ]
+   },
+   {
+    "text": "Są palmy męskie i żeńskie: kwiaty obu płci rosną na osobnych roślinach, dlatego w domu owoce pojawiają się rzadko.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chamaedorea-elegans/"
+    ]
+   },
+   {
+    "text": "Jej liście zbiera się w naturze i wywozi do Europy i USA jako zieleń do bukietów.",
+    "sources": [
+     "http://www.oikos.unam.mx/LECT/images/tesis/mtro_peter_van_der_sleen_utrecht_2009.pdf"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Variegata’: zielone liście z białym wzorem, bardzo rzadko spotykana.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/chamaedorea-elegans/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "chamedora-doniczka.webp",
+   "caption": "Cała roślina w doniczce, z owocostanami",
+   "author": "Tangopaso",
+   "licence": "Public domain",
+   "licenceUrl": "https://commons.wikimedia.org/wiki/File:Neanthe_D1402_with_fruits.jpg",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Neanthe_D1402_with_fruits.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "chamedora-natura-tikal.webp",
+   "caption": "W naturze: las w Tikal (Gwatemala)",
+   "author": "josebarrientos",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/354808913",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "chamedora-natura-owoce.webp",
+   "caption": "W naturze: czarne owoce na pomarańczowych szypułkach (Gwatemala)",
+   "author": "Fabian Orozco",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/258158923",
+   "width": 960,
+   "height": 720
+  }
+ ]
+}

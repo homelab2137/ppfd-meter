@@ -2,7 +2,6 @@ package dev.growbox.ppfd.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,9 +11,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,21 +34,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
+import dev.growbox.ppfd.model.PlantPage
+import dev.growbox.ppfd.model.PlantPages
+import dev.growbox.ppfd.model.canOwn
+import dev.growbox.ppfd.ui.components.PlantThumbnail
+import dev.growbox.ppfd.model.piecesCount
 import dev.growbox.ppfd.model.speciesCount
-import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.BotanicalCard
+import dev.growbox.ppfd.ui.components.ChoiceBar
+import dev.growbox.ppfd.ui.components.OwnershipControl
 import dev.growbox.ppfd.ui.components.MiniRangeBar
 import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
@@ -61,13 +69,21 @@ fun PlantListScreen(
     onOpenDetail: (Plant) -> Unit,
     onSelectStageForMeter: (Plant, GrowthStage) -> Unit,
     modifier: Modifier = Modifier,
+    owned: Map<String, Int> = emptyMap(),
+    onSetCount: (Plant, Int) -> Unit = { _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
     var query by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf<PlantCategory?>(null) }
 
-    val filtered = remember(query, selectedCategory) { findPlants(query, selectedCategory) }
+    var mineOnly by rememberSaveable { mutableStateOf(false) }
+
+    // Cannabis cannot be owned, so among the user's own plants its filter would only ever find nothing.
+    val category = selectedCategory.takeUnless { mineOnly && it == PlantCategory.CANNABIS }
+    val found = remember(query, category) { findPlants(query, category) }
+    val filtered = if (mineOnly) found.filter { it.id in owned } else found
+    val nothingOwned = mineOnly && owned.isEmpty()
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -86,38 +102,65 @@ fun PlantListScreen(
                     )
                     Text(
                         modifier = Modifier.align(Alignment.Bottom),
-                        text = speciesCount(PLANTS.size),
+                        text = if (mineOnly) piecesCount(owned.values.sum()) else speciesCount(PLANTS.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = cs.onSurfaceVariant,
                     )
                 }
 
-                PlantSearch(query, { query = it }, selectedCategory, { selectedCategory = it })
+                ChoiceBar(
+                    options = listOf(false, true),
+                    selected = mineOnly,
+                    label = { mine -> if (mine) "Moje rośliny (${owned.size})" else "Wszystkie" },
+                    spoken = { mine -> if (mine) "Moje rośliny, ${speciesCount(owned.size)}" else "Wszystkie" },
+                    onSelect = {
+                        mineOnly = it
+                        if (it && selectedCategory == PlantCategory.CANNABIS) selectedCategory = null
+                    },
+                    // Half of a narrow phone does not hold these words at a large font.
+                    stackAtLargeFont = true,
+                )
+
+                if (!nothingOwned) {
+                    PlantSearch(
+                        query,
+                        { query = it },
+                        category,
+                        { selectedCategory = it },
+                        categories = if (mineOnly) {
+                            PlantCategory.entries - PlantCategory.CANNABIS
+                        } else {
+                            PlantCategory.entries
+                        },
+                    )
+                }
             }
         }
 
-        if (filtered.isEmpty()) {
+        if (nothingOwned) {
             item {
-                BotanicalCard(contentPadding = PaddingValues(24.dp)) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            text = "Brak wyników",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = cs.onSurface,
-                        )
-                        Text(
-                            text = "Spróbuj innej nazwy rośliny albo wyczyść filtry.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = cs.onSurfaceVariant,
-                        )
-                        ClearSearchButton {
-                            query = ""
-                            selectedCategory = null
-                        }
+                EmptyCard(
+                    title = "Nie masz tu jeszcze roślin",
+                    body = "Otwórz roślinę i dotknij „Mam tę roślinę”. Zapiszemy to tylko w tym telefonie.",
+                ) {
+                    TextButton(onClick = { mineOnly = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("Pokaż wszystkie")
+                    }
+                }
+            }
+        } else if (filtered.isEmpty()) {
+            item {
+                EmptyCard(
+                    title = "Brak wyników",
+                    body = if (mineOnly) {
+                        "Żadna z Twoich roślin nie pasuje. Wyczyść filtry albo poszukaj we wszystkich."
+                    } else {
+                        "Spróbuj innej nazwy rośliny albo wyczyść filtry."
+                    },
+                ) {
+                    ClearSearchButton {
+                        query = ""
+                        selectedCategory = null
                     }
                 }
             }
@@ -137,6 +180,8 @@ fun PlantListScreen(
                 SinglePlantCard(
                     plant = plant,
                     isActive = isActive,
+                    count = owned[plant.id] ?: 0,
+                    onSetCount = { onSetCount(plant, it) },
                     onClick = { onOpenDetail(plant) },
                 )
             }
@@ -179,20 +224,7 @@ private fun MultiStagePlantCard(
                 modifier = Modifier.weight(1f),
             ) {
                 // At large fonts the text needs the room that the picture would take.
-                if (!isLargeFont()) Surface(
-                    color = cs.primaryContainer,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.size(40.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = AppIcons.Leaf,
-                            contentDescription = null,
-                            tint = cs.onPrimaryContainer,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
+                if (!isLargeFont()) PlantThumbnail(pageOf(plant))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = plant.name,
@@ -296,6 +328,8 @@ private fun MultiStagePlantCard(
 private fun SinglePlantCard(
     plant: Plant,
     isActive: Boolean,
+    count: Int,
+    onSetCount: (Int) -> Unit,
     onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -314,8 +348,9 @@ private fun SinglePlantCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            // At large fonts the text needs the room that the picture would take.
+            if (!isLargeFont()) PlantThumbnail(pageOf(plant), Modifier.padding(end = 10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -343,14 +378,14 @@ private fun SinglePlantCard(
                     style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                     color = cs.onSurfaceVariant,
                 )
-            }
-
-            if (!isLargeFont()) {
-                Spacer(Modifier.width(8.dp))
-                RangeBadge(plant)
+                // Under the names: beside them and the picture it would squeeze them into broken words.
+                if (!isLargeFont()) {
+                    Spacer(Modifier.height(4.dp))
+                    RangeBadge(plant)
+                }
             }
         }
-        // Beside the name it would squeeze it into a column of broken words.
+        // The badge takes the card's whole width where the text is large.
         if (isLargeFont()) {
             Spacer(Modifier.height(6.dp))
             RangeBadge(plant)
@@ -384,6 +419,33 @@ private fun SinglePlantCard(
                 tint = cs.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
+        }
+
+        if (canOwn(plant)) {
+            Spacer(Modifier.height(10.dp))
+            OwnershipControl(plant, count, "Ile masz?", onSetCount)
+        }
+    }
+}
+
+@Composable
+private fun pageOf(plant: Plant): PlantPage? {
+    val context = LocalContext.current
+    return remember(plant.id) { PlantPages.get(context, plant.id) }
+}
+
+@Composable
+private fun EmptyCard(title: String, body: String, action: @Composable () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    BotanicalCard(contentPadding = PaddingValues(24.dp)) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = cs.onSurface, textAlign = TextAlign.Center)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
+            action()
         }
     }
 }

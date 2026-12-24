@@ -1,0 +1,154 @@
+{
+ "id": "dracena_wonna",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Wolno rosnący, zimozielony krzew. Wysoki, nierozgałęziony pień z szerokimi, taśmowatymi liśćmi przypomina łodygę kukurydzy.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+    ]
+   },
+   {
+    "text": "Kwiaty, zebrane na długich szypułach, pojawiają się rzadko i bardzo mocno pachną nocą.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+    ]
+   },
+   {
+    "text": "Owoce są kuliste, jaskrawopomarańczowe, o średnicy około 1–2 cm.",
+    "sources": [
+     "https://journals.rbge.org.uk/ejb/article/download/509/400/3644"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Rośnie w lasach tropikalnej Afryki: od Gambii po Etiopię i na południe po Angolę i Mozambik.",
+    "sources": [
+     "https://journals.rbge.org.uk/ejb/article/download/509/400/3644",
+     "https://www.gbif.org/species/5304583"
+    ]
+   },
+   {
+    "text": "Często spotyka się ją też posadzoną przez ludzi: w żywopłotach, na cmentarzach i jako roślinę o znaczeniu obrzędowym.",
+    "sources": [
+     "https://journals.rbge.org.uk/ejb/article/download/509/400/3644"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Pod obecną nazwą opisano ją w 1808 roku w „Botanical Magazine”.",
+    "sources": [
+     "https://www.gbif.org/species/5304583"
+    ]
+   },
+   {
+    "text": "Odmianę ‘Massangeana’ opisano w związku z wystawą kwiatów w Gandawie w 1881 roku.",
+    "sources": [
+     "https://journals.rbge.org.uk/ejb/article/download/509/400/3644"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Człon „fragrans” w nazwie naukowej znaczy „pachnąca” i odnosi się do kwiatów.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+    ]
+   },
+   {
+    "text": "Jedna z pstrych form (‘Wacheana’) pojawiła się jako samoistna zmiana na starym pniu zielonej draceny wyrzuconym na śmietnik w szkółce ogrodnika z Wiednia.",
+    "sources": [
+     "https://journals.rbge.org.uk/ejb/article/download/509/400/3644"
+    ]
+   },
+   {
+    "text": "Dawne „Dracaena deremensis” botanicy włączyli do Dracaena fragrans, dlatego na etykietach bywają obie nazwy.",
+    "sources": [
+     "https://journals.rbge.org.uk/ejb/article/download/509/400/3644"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Massangeana’: szeroki żółtozielony pas przez środek liścia.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+    ],
+    "photo": "dracena-wonna-massangeana.webp"
+   },
+   {
+    "text": "‘Lemon Lime’: pasy kremowe, zielonożółte i limonkowe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+    ],
+    "photo": "dracena-wonna-lemon-lime.webp"
+   },
+   {
+    "text": "‘Limelight’: błyszczące, żółtozielone liście, które z wiekiem jaśnieją.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+    ],
+    "photo": "dracena-wonna-limelight.webp"
+   },
+   {
+    "text": "‘Janet Craig’: krótsze liście i bardziej zwarty pokrój.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+    ]
+   },
+   {
+    "text": "‘Warneckii’: szarozielone liście z białymi lub zielonymi pasami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-fragrans/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "dracena-wonna-massangeana.webp",
+   "caption": "Odmiana ‘Massangeana’ w doniczce",
+   "author": "Mokkie",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Corn_Plant_(Dracaena_fragrans_%27Massangeana%27).jpg",
+   "width": 480,
+   "height": 960,
+   "variety": "Massangeana"
+  },
+  {
+   "file": "dracena-wonna-natura.webp",
+   "caption": "W naturze: las Chirinda w Zimbabwe",
+   "author": "Tony Rebelo (tonyrebelo)",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/278181659",
+   "width": 960,
+   "height": 641
+  },
+  {
+   "file": "dracena-wonna-lemon-lime.webp",
+   "caption": "Liście odmiany ‘Lemon Lime’",
+   "author": "Mokkie",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dracaena_%27Lemon_Lime%27.jpg",
+   "width": 540,
+   "height": 960,
+   "variety": "Lemon Lime"
+  },
+  {
+   "file": "dracena-wonna-limelight.webp",
+   "caption": "Odmiana ‘Limelight’",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dracaena_deremensis_Limelight_kz1.jpg",
+   "width": 626,
+   "height": 960,
+   "variety": "Limelight"
+  }
+ ]
+}

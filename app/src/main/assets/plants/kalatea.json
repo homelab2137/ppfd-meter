@@ -1,0 +1,162 @@
+{
+ "id": "kalatea",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Maranta: niska, rozrastająca się na boki, z owalnymi liśćmi w jasne i ciemne wzory, często z czerwonymi żyłkami ułożonymi jak rybi szkielet.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+    ]
+   },
+   {
+    "text": "Kalatea pawia (G. makoyana): kępa do 30–60 cm, jasne liście z ciemnozielonym rysunkiem jak pawie pióra, spód czerwonofioletowy.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/goeppertia-makoyana/"
+    ]
+   },
+   {
+    "text": "G. orbifolia: duże, okrągłe liście (nawet do 30 cm szerokości) w srebrzystozielone pasy.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/"
+    ]
+   },
+   {
+    "text": "G. ornata: ciemnozielone liście z cienkimi bladoróżowymi kreskami, od spodu purpurowe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/goeppertia-ornata/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Maranta leuconeura pochodzi z Brazylii.",
+    "sources": [
+     "https://www.gbif.org/species/2761337"
+    ]
+   },
+   {
+    "text": "Kalatea pawia rośnie w lasach deszczowych południowo-wschodniej Brazylii, a G. orbifolia w lasach wschodniej Brazylii.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/goeppertia-makoyana/",
+     "https://plants.ces.ncsu.edu/plants/goeppertia-orbifolia/"
+    ]
+   },
+   {
+    "text": "G. ornata to roślina dolnego piętra lasów deszczowych Kolumbii i Wenezueli.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/goeppertia-ornata/"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Marantę leuconeura opisał Édouard Morren w 1874 r. w belgijskim czasopiśmie ogrodniczym.",
+    "sources": [
+     "https://www.ipni.org/n/797361-1"
+    ]
+   },
+   {
+    "text": "Kalateę pawią wprowadziła do uprawy szkółka Jacob-Makoy z Liège; od niej pochodzi nazwa „makoyana”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/goeppertia-makoyana/"
+    ]
+   },
+   {
+    "text": "Badania DNA z 2012 r. pokazały, że dawna „Calathea” to dwie grupy roślin. Wiele popularnych „kalatei” nazywa się dziś Goeppertia.",
+    "sources": [
+     "https://europepmc.org/article/AGR/IND601301951"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Maranta w dzień trzyma liście poziomo, a na noc unosi je jak złożone do modlitwy dłonie.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+    ]
+   },
+   {
+    "text": "Ruch liści umożliwia zgrubienie u nasady blaszki. U krewniaczki, Calathea lutea, unoszenie liści w południe zmniejsza ilość padającego na nie ostrego słońca.",
+    "sources": [
+     "https://europepmc.org/article/MED/28311317"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "Maranta var. erythroneura: odmiana botaniczna maranty z czerwonymi żyłkami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+    ],
+    "photo": "kalatea-maranta.webp"
+   },
+   {
+    "text": "Maranta ‘Silver Band’: ciemnozielony liść z szerokim srebrzystym polem pośrodku.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/maranta-leuconeura/"
+    ]
+   },
+   {
+    "text": "G. ornata ‘Sanderiana’: jedna z wymienianych odmian kalatei w paski.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/goeppertia-ornata/"
+    ],
+    "photo": "kalatea-sanderiana.webp"
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "kalatea-maranta.webp",
+   "caption": "Maranta (var. erythroneura), cała roślina",
+   "author": "Ural-66",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Maranta_leuconeura_var._erythroneura_f09.jpg",
+   "width": 960,
+   "height": 720,
+   "variety": "var. erythroneura"
+  },
+  {
+   "file": "kalatea-natura.webp",
+   "caption": "Maranta w naturze: Terra Ronca (Brazylia)",
+   "author": "Arne Holgersson (arneholgersson)",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/194348503",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "file": "kalatea-makoyana.webp",
+   "caption": "Kalatea pawia (G. makoyana)",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Calathea_makoyana_kz1.jpg",
+   "width": 663,
+   "height": 960
+  },
+  {
+   "file": "kalatea-orbifolia.webp",
+   "caption": "G. orbifolia: okrągłe liście w pasy",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Calathea_orbifolia_kz1.jpg",
+   "width": 960,
+   "height": 656
+  },
+  {
+   "file": "kalatea-sanderiana.webp",
+   "caption": "G. ornata ‘Sanderiana’",
+   "author": "Agnieszka Kwiecień, Nova",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Calathea_ornata_%27Sanderiana%27_Kalatea_2010-08-01_04.jpg",
+   "width": 720,
+   "height": 960,
+   "variety": "Sanderiana"
+  }
+ ]
+}

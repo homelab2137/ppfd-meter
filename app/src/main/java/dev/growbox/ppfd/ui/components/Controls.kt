@@ -88,7 +88,14 @@ fun ChoiceChip(
 
 /** One choice out of a few. The check mark says which, so colour is not the only signal. */
 @Composable
-fun <T> ChoiceBar(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+fun <T> ChoiceBar(
+    options: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+    spoken: (T) -> String = label,
+    stackAtLargeFont: Boolean = options.size > 2,
+) {
     val cs = MaterialTheme.colorScheme
     val option: @Composable (T, Modifier) -> Unit = { option, sizing ->
         val isSelected = option == selected
@@ -101,17 +108,18 @@ fun <T> ChoiceBar(options: List<T>, selected: T, label: (T) -> String, onSelect:
             contentAlignment = Alignment.Center,
         ) {
             val name = label(option)
+            val said = spoken(option)
             Text(
                 text = (if (isSelected) "✓ " else "") + name,
                 style = MaterialTheme.typography.labelLarge,
                 color = if (isSelected) cs.onSecondaryContainer else cs.onSurface,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { contentDescription = name },
+                modifier = Modifier.semantics { contentDescription = said },
             )
         }
     }
     // Three words side by side do not fit a narrow phone at a large font.
-    val stacked = isLargeFont() && options.size > 2
+    val stacked = isLargeFont() && stackAtLargeFont
     Surface(shape = RoundedCornerShape(24.dp), color = cs.surface, border = BorderStroke(1.dp, cs.outline)) {
         if (stacked) {
             Column(modifier = Modifier.fillMaxWidth().selectableGroup()) {

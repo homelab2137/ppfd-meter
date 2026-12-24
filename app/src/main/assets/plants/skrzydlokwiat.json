@@ -1,0 +1,119 @@
+{
+ "id": "skrzydlokwiat",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Ciemnozielone, błyszczące liście i białe „skrzydło”. To skrzydło nie jest płatkiem, tylko przekształconym liściem, który osłania kolbę z drobnymi kwiatami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+    ]
+   },
+   {
+    "text": "W mieszkaniu zwykle osiąga około 90 cm, choć bywa znacznie wyższy; są też odmiany karłowe.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+    ]
+   },
+   {
+    "text": "Biała pochwa po około 10 dniach zielenieje i utrzymuje się jeszcze co najmniej miesiąc.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Skrzydłokwiat Wallisa (S. wallisii) baza Kew uznaje za rodzimy w Kolumbii i Wenezueli.",
+    "sources": [
+     "https://www.gbif.org/species/2869680"
+    ]
+   },
+   {
+    "text": "Rośnie w mokrych, bagnistych miejscach w lasach i wzdłuż strumieni.",
+    "sources": [
+     "http://www.hear.org/pier/wra/pacific/spathiphyllum_wallisii_htmlwra.htm"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Nazwa Spathiphyllum wallisii pojawiła się w prasie ogrodniczej w 1875 r., a w 1877 r. opublikował ją botanik Regel w czasopiśmie „Gartenflora”.",
+    "sources": [
+     "https://www.ipni.org/n/89012-1",
+     "https://www.ipni.org/n/89011-1"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Mimo angielskiej nazwy „peace lily” to nie lilia, lecz roślina z rodziny obrazkowatych, jak monstera.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+    ]
+   },
+   {
+    "text": "Nazwa rodzaju pochodzi z greki i znaczy tyle co „liść-pochwa”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+    ]
+   },
+   {
+    "text": "W naturze kwiaty krewniaka (S. humboldtii) odwiedzają samce pszczół, które zbierają z nich zapachy.",
+    "sources": [
+     "https://europepmc.org/article/MED/20636901"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Mauna Loa’: duża, z liśćmi do prawie 90 cm i dużym białym „skrzydłem”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+    ]
+   },
+   {
+    "text": "‘Petite’: mała odmiana wyhodowana do mieszkań.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/spathiphyllum/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "skrzydlokwiat-pokroj.webp",
+   "caption": "Cała roślina w donicy (Pretoria)",
+   "author": "Adrienne.Warricker",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Peace_Lily,_Pretoria,_South_Africa.jpg",
+   "width": 540,
+   "height": 960
+  },
+  {
+   "file": "skrzydlokwiat-kwiat.webp",
+   "caption": "Biała pochwa i kolba z bliska",
+   "author": "W.carter",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Peace_lily_-_1_-_cropped.jpg",
+   "width": 598,
+   "height": 960
+  },
+  {
+   "file": "skrzydlokwiat-natura.webp",
+   "caption": "W naturze: Buenaventura (Kolumbia)",
+   "author": "Ben Costamagna (bencostamagna)",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/257355298",
+   "width": 640,
+   "height": 960
+  }
+ ],
+ "cover": {
+  "file": "skrzydlokwiat-pokroj.webp",
+  "x": 0.5,
+  "y": 0.08
+ }
+}

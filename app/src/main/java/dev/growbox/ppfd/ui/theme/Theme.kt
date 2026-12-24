@@ -57,7 +57,7 @@ private val BotanicalLightColors = lightColorScheme(
     onErrorContainer = Color(0xFF55110B),
 )
 
-private val BotanicalDarkColors = darkColorScheme(
+internal val BotanicalDarkColors = darkColorScheme(
     primary = Color(0xFF76D996),
     onPrimary = Color(0xFF04391B),
     primaryContainer = Color(0xFF164F2C),

@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -32,13 +33,14 @@ import dev.growbox.ppfd.HOUSEPLANT_HOURS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.model.Figure
 import dev.growbox.ppfd.model.LightNeeds
+import dev.growbox.ppfd.model.PlantPage
 import dev.growbox.ppfd.model.SourceType
 import dev.growbox.ppfd.model.Toxicity
 import dev.growbox.ppfd.model.ToxicityLevel
 
 /** Where the figures and the care texts of a plant page come from, folded away until asked for. */
 @Composable
-fun SourcesCard(plant: Plant, light: LightNeeds, care: List<CareNote>) {
+fun SourcesCard(plant: Plant, light: LightNeeds, care: List<CareNote>, page: PlantPage? = null) {
     val topics = listOf("Opis" to plant.summarySources) + care.map { it.title to it.sources }
     val carePages = topics.flatMap { (topic, urls) -> urls.map { it to topic } }
         .groupBy({ it.first }, { it.second })
@@ -54,11 +56,38 @@ fun SourcesCard(plant: Plant, light: LightNeeds, care: List<CareNote>) {
                 }
             }
         }
+        if (page != null) PageCredits(page, plant.id)
+    }
+}
+
+/** The pages behind the longer read, and who took each photo. */
+@Composable
+private fun PageCredits(page: PlantPage, key: String) {
+    if (page.sources.isNotEmpty()) {
+        FoldedSection("Źródła opisu", key = key) {
+            // Several pages can come from one site, so each is named by its address.
+            page.sources.forEach { WebLink(it.substringAfter("://").removePrefix("www."), it) }
+        }
+    }
+    if (page.photos.isNotEmpty()) {
+        FoldedSection("Autorzy zdjęć i licencje", key = key) {
+            Explanation("Wszystkie zdjęcia zmniejszone, bez retuszu.")
+            page.photos.forEach { photo ->
+                Column {
+                    Text(
+                        "${photo.title}. Fot. ${photo.author}, ${photo.licence}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    PhotoLinks(photo)
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun FoldedSection(title: String, key: String, content: @Composable () -> Unit) {
+internal fun FoldedSection(title: String, key: String, content: @Composable () -> Unit) {
     var open by rememberSaveable(key) { mutableStateOf(false) }
     Row(
         modifier = Modifier
@@ -155,11 +184,17 @@ private fun Explanation(text: String) {
 /** The site's name, opening the page. Archived pages show the original site. */
 @Composable
 private fun SourceLink(url: String) {
-    val uriHandler = LocalUriHandler.current
     val host = url.substringAfterLast("https://").substringAfterLast("http://")
         .substringBefore('/').removePrefix("www.")
+    WebLink("Źródło: $host", url)
+}
+
+/** Opens [url] in the browser. [spoken] replaces [text] where the same words repeat down a list. */
+@Composable
+fun WebLink(text: String, url: String, spoken: String? = null) {
+    val uriHandler = LocalUriHandler.current
     Text(
-        text = "Źródło: $host",
+        text = text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,
@@ -167,6 +202,7 @@ private fun SourceLink(url: String) {
             .fillMaxWidth()
             // Without a browser there is nothing to open; the name still says where to look.
             .clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } }
+            .semantics { if (spoken != null) contentDescription = spoken }
             .heightIn(min = 48.dp)
             .wrapContentHeight(),
     )

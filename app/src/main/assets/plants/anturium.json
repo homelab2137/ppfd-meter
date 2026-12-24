@@ -1,0 +1,145 @@
+{
+ "id": "anturium",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Duże, błyszczące, ciemnozielone liście w kształcie serca, długie do około 30 cm. W domu cała roślina ma zwykle 30–45 cm wysokości.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
+    ]
+   },
+   {
+    "text": "To, co wygląda jak kolorowy płatek, to zmieniony liść (pochwa). Prawdziwe kwiaty są maleńkie i siedzą na wystającej z niej kolbie.",
+    "sources": [
+     "https://hilo.hawaii.edu/nihopeku/2017/03/13/crop-of-the-month-anthurium/",
+     "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
+    ]
+   },
+   {
+    "text": "Pochwa bywa czerwona, różowa, zielona lub biała. W dobrych warunkach jeden kwiatostan trzyma się do 4 tygodni, a roślina kwitnie kilka razy w roku.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Ojczyzna to Kolumbia i Ekwador.",
+    "sources": [
+     "https://www.gbif.org/species/2872695",
+     "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
+    ]
+   },
+   {
+    "text": "Rośnie w ciepłych, wilgotnych i cienistych lasach, mniej więcej na 400–1200 m n.p.m. W naturze często żyje na innych roślinach (jako epifit).",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/",
+     "https://www.maxapress.com/data/article/opr/preview/pdf/opr-0025-0002.pdf"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Odkryto go w 1876 r. w południowo-zachodniej Kolumbii. Francuski botanik Édouard André przekazał go do szkółki Jeana Lindena w Belgii i tam zaczęła się uprawa i hodowla.",
+    "sources": [
+     "https://www.maxapress.com/data/article/opr/preview/pdf/opr-0025-0002.pdf"
+    ]
+   },
+   {
+    "text": "W 1889 r. S. M. Damon sprowadził anturium z Londynu na Hawaje. W latach 90. XX w. było tam jedną z głównych roślin ozdobnych na eksport.",
+    "sources": [
+     "https://www.ctahr.hawaii.edu/oc/freepubs/pdf/RES-152.pdf"
+    ]
+   },
+   {
+    "text": "W latach 50. XX w. Uniwersytet Hawajski rozpoczął program hodowli, zbierając dzikie rośliny w Ameryce Południowej.",
+    "sources": [
+     "https://www.maxapress.com/data/article/opr/preview/pdf/opr-0025-0002.pdf"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Anturia kwiaciarniane to w dużej mierze mieszańce: Anthurium andraeanum krzyżowano z innymi gatunkami.",
+    "sources": [
+     "https://www.maxapress.com/data/article/opr/preview/pdf/opr-0025-0002.pdf"
+    ]
+   },
+   {
+    "text": "Po angielsku nazywa się go „kwiatem flaminga” (flamingo flower).",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Album’: biała pochwa.",
+    "sources": [
+     "https://www.maxapress.com/data/article/opr/preview/pdf/opr-0025-0002.pdf"
+    ],
+    "photo": "anturium-album.webp"
+   },
+   {
+    "text": "‘Acropolis’: duża, błyszcząca biała pochwa.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
+    ]
+   },
+   {
+    "text": "‘Midori’: zielona pochwa.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/anthurium-andraeanum/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "anturium-cala-roslina.webp",
+   "caption": "Cała roślina w uprawie",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Anthurium_andraeanum_kz1.jpg",
+   "width": 653,
+   "height": 960
+  },
+  {
+   "file": "anturium-w-naturze.webp",
+   "caption": "W naturze, Ekwador",
+   "author": "Alan Rockefeller",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/260772363",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "anturium-album.webp",
+   "caption": "Odmiana z białą pochwą",
+   "author": "Yercaud-elango",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Anthurium_andraeanum_album-HRS-yercaud-salem-India.JPG",
+   "width": 960,
+   "height": 720,
+   "variety": "Album"
+  },
+  {
+   "file": "anturium-kwiat.webp",
+   "caption": "Kwiatostan z bliska",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Anthurium_andraeanum_kz01.jpg",
+   "width": 960,
+   "height": 640
+  }
+ ],
+ "cover": {
+  "file": "anturium-kwiat.webp",
+  "x": 0.5,
+  "y": 0.5
+ }
+}

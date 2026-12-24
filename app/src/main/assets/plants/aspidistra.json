@@ -1,0 +1,121 @@
+{
+ "id": "aspidistra",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Wiecznie zielona kępa do około 60 cm. Skórzaste, błyszczące liście wyrastają prosto z ziemi na długich ogonkach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aspidistra-elatior/"
+    ]
+   },
+   {
+    "text": "Kwitnie rzadko. Mięsiste, fioletowawe kwiaty otwierają się tuż przy ziemi, często schowane pod opadłymi liśćmi.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aspidistra-elatior/",
+     "https://www.kobe-u.ac.jp/en/news/article/2017_11_15_01/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z wysp południowej Japonii. W Chinach, Korei i na Tajwanie rośnie jako roślina sprowadzona.",
+    "sources": [
+     "https://www.kobe-u.ac.jp/en/news/article/2017_11_15_01/",
+     "https://www.gbif.org/species/2769937"
+    ]
+   },
+   {
+    "text": "Na japońskiej wyspie Kuroshima porasta dno lasu.",
+    "sources": [
+     "https://www.kobe-u.ac.jp/en/news/article/2017_11_15_01/"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Do Anglii trafiła w 1822 r. i stała się jedną z ulubionych roślin wiktoriańskich salonów i oranżerii.",
+    "sources": [
+     "https://www.bbg.org/article/aspidistra"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Po angielsku to „roślina z żeliwa” (cast iron plant), bo znosi zaniedbanie.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aspidistra-elatior/"
+    ]
+   },
+   {
+    "text": "Długo sądzono, że zapylają ją ślimaki. Japońscy badacze pokazali, że robią to głównie ziemiórki; kwiaty prawdopodobnie udają grzyby.",
+    "sources": [
+     "https://www.kobe-u.ac.jp/en/news/article/2017_11_15_01/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Variegata’: białe pasy na zielonych liściach.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aspidistra-elatior/"
+    ],
+    "photo": "aspidistra-variegata.webp"
+   },
+   {
+    "text": "‘Lennon's Song’: szerokie, wysokie liście z żółtą pstrokacizną.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aspidistra-elatior/"
+    ]
+   },
+   {
+    "text": "‘Milky Way’: drobne białe kropki.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aspidistra-elatior/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "aspidistra-cala-roslina.webp",
+   "caption": "Cała kępa w ogrodzie botanicznym",
+   "author": "Daderot",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Aspidistra_elatior_-_Los_Angeles_County_Arboretum_and_Botanic_Garden_-_Arcadia,_CA_-_DSC03115.jpg",
+   "width": 960,
+   "height": 640
+  },
+  {
+   "file": "aspidistra-w-naturze.webp",
+   "caption": "W naturze, wyspa Shimokoshiki (Japonia)",
+   "author": "Mason Brock",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/281195160",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "aspidistra-kwiaty.webp",
+   "caption": "Kwiaty tuż przy ziemi",
+   "author": "Boervos",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Aspidistra_elatior,_flowers_and_flower_buds_on_soil.jpg",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "aspidistra-variegata.webp",
+   "caption": "‘Variegata’",
+   "author": "frau-doktor",
+   "licence": "Public domain",
+   "licenceUrl": "https://commons.wikimedia.org/wiki/File:Aspidistra-elatior-variegata.jpg",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Aspidistra-elatior-variegata.jpg",
+   "width": 900,
+   "height": 960,
+   "variety": "Variegata"
+  }
+ ]
+}

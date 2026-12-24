@@ -1,0 +1,124 @@
+{
+ "id": "aloes",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Aloes: rozeta grubych, mięsistych liści wypełnionych żelem, do około 60–90 cm. Kilkuletnia roślina może wypuścić pęd z rurkowatymi żółtymi lub pomarańczowymi kwiatami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aloe-vera/"
+    ]
+   },
+   {
+    "text": "Haworsje to miniatury: ciemnozielone, sztywne, spiczaste liście w białe „zebrze” prążki. H. fasciata ma 10–15 cm.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/haworthiopsis-fasciata/"
+    ]
+   },
+   {
+    "text": "Dwie podobne haworsje różni dotyk: H. attenuata ma chropowate brodawki po obu stronach liścia, a H. fasciata od góry jest gładka.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/haworthiopsis-attenuata/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Aloes zwyczajny (Aloe vera) wywodzi się z Półwyspu Arabskiego.",
+    "sources": [
+     "https://bmcecolevol.biomedcentral.com/articles/10.1186/s12862-015-0291-7",
+     "https://www.gbif.org/species/2777724"
+    ]
+   },
+   {
+    "text": "Rozprzestrzenił się w wielu ciepłych krajach; miejscami uchodzi za roślinę inwazyjną.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aloe-vera/"
+    ]
+   },
+   {
+    "text": "Haworsje pochodzą z południa Afryki (Prowincje Przylądkowe w RPA). Żyją w surowych warunkach i często są zagrzebane w piasku.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/haworthiopsis-attenuata/"
+    ]
+   }
+  ],
+  "history": [
+   {
+    "text": "Aloe vera jest przedmiotem handlu od tysięcy lat. Naukowcy tłumaczą jej popularność także tym, że rosła blisko dawnych szlaków handlowych i wcześnie trafiła do uprawy.",
+    "sources": [
+     "https://bmcecolevol.biomedcentral.com/articles/10.1186/s12862-015-0291-7"
+    ]
+   },
+   {
+    "text": "Haworsje zaliczano dawniej do aloesów, potem do rodzaju Haworthia, a dziś część z nich to Haworthiopsis.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/haworthiopsis-attenuata/"
+    ]
+   }
+  ],
+  "curiosities": [
+   {
+    "text": "Nazwa „aloes” ma pochodzić od arabskiego słowa oznaczającego gorzką, błyszczącą substancję, a „vera” to po łacinie „prawdziwy”.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/aloe-vera/"
+    ]
+   },
+   {
+    "text": "Haworsja rośnie powoli i może żyć nawet 50 lat.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/haworthiopsis-attenuata/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "H. attenuata ‘Super Clone’: odmiana wymieniana przez NC State.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/haworthiopsis-attenuata/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "aloes-aloe-vera.webp",
+   "caption": "Aloes zwyczajny w doniczce",
+   "author": "Lionsleeps23",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:A_potted_aloe_vera_plant.jpg",
+   "width": 540,
+   "height": 960
+  },
+  {
+   "file": "aloes-aloe-kwiat.webp",
+   "caption": "Kwitnący aloes (Alicante, Hiszpania)",
+   "author": "Philmarin",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:A.vera-suzana-1.jpg",
+   "width": 722,
+   "height": 960
+  },
+  {
+   "file": "aloes-haworsja.webp",
+   "caption": "Haworsja H. attenuata w uprawie",
+   "author": "Dinkum",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Haworthia_attenuata_01.JPG",
+   "width": 960,
+   "height": 720
+  },
+  {
+   "file": "aloes-haworsja-natura.webp",
+   "caption": "H. fasciata w naturze: Port Elizabeth (RPA)",
+   "author": "Luc Strydom (lucstrydom)",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/8818515",
+   "width": 960,
+   "height": 720
+  }
+ ]
+}

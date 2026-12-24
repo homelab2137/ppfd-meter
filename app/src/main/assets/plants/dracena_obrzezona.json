@@ -1,0 +1,130 @@
+{
+ "id": "dracena_obrzezona",
+ "sections": {
+  "appearance": [
+   {
+    "text": "Wolno rosnący krzew o wąskich liściach. W tropikach dorasta do około 6 m, w doniczce do około 1,8 m.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/"
+    ]
+   },
+   {
+    "text": "Przycięte pędy zwykle wypuszczają po dwa lub więcej nowych. Pnie można zaplatać lub skręcać.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/"
+    ]
+   },
+   {
+    "text": "W mieszkaniu kwitnie rzadko.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/"
+    ]
+   }
+  ],
+  "origin": [
+   {
+    "text": "Pochodzi z Madagaskaru i pobliskich wysp Oceanu Indyjskiego (m.in. Komorów, Maskarenów i Seszeli).",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/",
+     "https://www.gbif.org/species/5304437"
+    ]
+   },
+   {
+    "text": "Draceny z Madagaskaru rosną w różnych lasach: od wilgotnych wiecznie zielonych po okresowo suche, zrzucające liście.",
+    "sources": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3118427/"
+    ]
+   }
+  ],
+  "history": [],
+  "curiosities": [
+   {
+    "text": "W nazwie naukowej „reflexa” oznacza odgięte ku dołowi starsze liście, a „angustifolia” – wąskie liście.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/"
+    ]
+   },
+   {
+    "text": "Botanicy od dawna mają kłopot z podziałem tych dracen: w 1938 roku wyróżniono 14 odmian botanicznych Dracaena reflexa, opartych na cechach zmieniających się płynnie, a autor sam uznał ten podział za sztuczny.",
+    "sources": [
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC3118427/"
+    ]
+   }
+  ],
+  "varieties": [
+   {
+    "text": "‘Tricolor’: zielone liście z białymi i różowymi brzegami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/"
+    ],
+    "photo": "dracena-obrzezona-tricolor.webp"
+   },
+   {
+    "text": "‘Colorama’: różowe, pstre liście z białymi i zielonymi pasami.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/"
+    ]
+   },
+   {
+    "text": "‘Bicolor’: szarozielone liście z różowym lub czerwonym brzegiem.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/"
+    ]
+   },
+   {
+    "text": "‘Tarzan’: zielone, twarde, szerokie i grube liście.",
+    "sources": [
+     "https://plants.ces.ncsu.edu/plants/dracaena-marginata/"
+    ]
+   }
+  ]
+ },
+ "photos": [
+  {
+   "file": "dracena-obrzezona-pokroj.webp",
+   "caption": "Duży okaz draceny obrzeżonej w oranżerii",
+   "author": "Fritzmann2002",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dracaena_marginata_-_Gaylord_Opryland.jpg",
+   "width": 442,
+   "height": 960
+  },
+  {
+   "file": "dracena-obrzezona-liscie.webp",
+   "caption": "Młode draceny obrzeżone w szkółce",
+   "author": "Forest & Kim Starr",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Starr_080117-2117_Dracaena_marginata.jpg",
+   "width": 720,
+   "height": 960
+  },
+  {
+   "file": "dracena-obrzezona-natura.webp",
+   "caption": "W naturze na Madagaskarze",
+   "author": "bewambay",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourcePage": "https://www.inaturalist.org/observations/245955600",
+   "width": 540,
+   "height": 960
+  },
+  {
+   "file": "dracena-obrzezona-tricolor.webp",
+   "caption": "Odmiana ‘Tricolor’",
+   "author": "Krzysztof Ziarnek, Kenraiz",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourcePage": "https://commons.wikimedia.org/wiki/File:Dracaena_marginata_%27Tricolor%27_kz01.jpg",
+   "width": 640,
+   "height": 960,
+   "variety": "Tricolor"
+  }
+ ],
+ "cover": {
+  "file": "dracena-obrzezona-liscie.webp",
+  "x": 0.5,
+  "y": 0.4
+ }
+}
