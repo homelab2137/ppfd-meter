@@ -45,6 +45,7 @@ fun findPlants(query: String, category: PlantCategory?): List<Plant> {
             plant.name.matches() ||
             plant.latin.matches() ||
             plant.summary.matches() ||
+            plant.synonyms.any { it.matches() } ||
             plant.stages.any { it.name.matches() || it.shortLabel.matches() }
         categoryMatch && queryMatch
     }

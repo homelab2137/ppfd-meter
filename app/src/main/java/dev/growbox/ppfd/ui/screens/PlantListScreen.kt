@@ -42,6 +42,7 @@ import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
+import dev.growbox.ppfd.model.speciesCount
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.BotanicalCard
 import dev.growbox.ppfd.ui.components.MiniRangeBar
@@ -82,7 +83,7 @@ fun PlantListScreen(
                         color = cs.onBackground,
                     )
                     Text(
-                        text = "${PLANTS.size} gatunków",
+                        text = speciesCount(PLANTS.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = cs.onSurfaceVariant,
                     )

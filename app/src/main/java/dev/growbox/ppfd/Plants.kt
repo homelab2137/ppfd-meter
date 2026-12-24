@@ -29,7 +29,35 @@ data class CareNote(
     val title: String,
     val body: String,
     val kind: CareKind,
+    val sources: List<String> = emptyList(),
 )
+
+/** A care text and the pages it rests on. */
+internal class Sourced(val text: String, val sources: List<String>)
+
+internal fun sourced(text: String, vararg sources: String) = Sourced(text, sources.toList())
+
+/** What the guide says about one house plant. [air] is missing where no source covers it. */
+internal class PlantText(
+    description: Sourced,
+    light: Sourced,
+    water: Sourced,
+    air: Sourced? = null,
+    soil: Sourced,
+    tip: Sourced,
+) {
+    val summary = description.text
+    val summarySources = description.sources
+    val care = listOfNotNull(
+        careNote("Światło", CareKind.LIGHT, light),
+        careNote("Woda", CareKind.WATER, water),
+        air?.let { careNote("Powietrze i temperatura", CareKind.AIR, it) },
+        careNote("Ziemia i nawóz", CareKind.SOIL, soil),
+        careNote("Wskazówki", CareKind.TIP, tip),
+    )
+}
+
+private fun careNote(title: String, kind: CareKind, note: Sourced) = CareNote(title, note.text, kind, note.sources)
 
 /**
  * Single growth phase for multi-stage crops (e.g. Cannabis).
@@ -84,6 +112,9 @@ data class Plant(
     val summary: String,
     val care: List<CareNote>,
     val stages: List<GrowthStage> = emptyList(),
+    val summarySources: List<String> = emptyList(),
+    /** Other Polish and trade names the search also finds. */
+    val synonyms: List<String> = emptyList(),
 ) {
     val hasStages: Boolean get() = stages.isNotEmpty()
     val minPpfd: Int get() = light.min.value
@@ -176,8 +207,44 @@ private const val ASPCA_SPIDER_PLANT =
     "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/spider-plant"
 private const val ASPCA_ALOE =
     "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/aloe"
+private const val ASPCA_CHINESE_EVERGREEN =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/chinese-evergreen"
+private const val ASPCA_DIEFFENBACHIA =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/dieffenbachia"
+private const val ASPCA_DRACAENA =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/dracaena"
+private const val ASPCA_CORN_PLANT =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/corn-plant"
+private const val ASPCA_FIG =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/fig"
+private const val ASPCA_ARROWHEAD_VINE =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/arrow-head-vine"
+private const val ASPCA_BABY_RUBBER_PLANT =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/baby-rubber-plant"
+private const val ASPCA_PARLOR_PALM =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/parlor-palm"
+private const val ASPCA_BOSTON_FERN =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/boston-fern"
+private const val ASPCA_ENGLISH_IVY =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/english-ivy"
+private const val ASPCA_SCHEFFLERA =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/schefflera"
+private const val ASPCA_JADE_PLANT =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/jade-plant"
+private const val ASPCA_FLAMINGO_FLOWER =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/flamingo-flower"
+private const val ASPCA_PHALAENOPSIS =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/phalaenopsis-orchid"
+private const val ASPCA_AFRICAN_VIOLET =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/african-violet"
+private const val ASPCA_WAX_PLANT =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/wax-plant"
+private const val ASPCA_CAST_IRON_PLANT =
+    "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/cast-iron-plant"
+private const val TENNESSEE_LIGHT =
+    "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W1128A.pdf"
 
-private val HOUSEPLANT_HOURS = Figure.direct(12, IOWA_SUPPLEMENTAL_LIGHT)
+internal val HOUSEPLANT_HOURS = Figure.direct(12, IOWA_SUPPLEMENTAL_LIGHT)
 
 /** A house plant range with the general advice on hours. */
 private fun houseplantLight(min: Figure, max: Figure) = LightNeeds(min, max, HOUSEPLANT_HOURS)
@@ -186,6 +253,37 @@ private fun houseplantLight(min: Figure, max: Figure) = LightNeeds(min, max, HOU
 private fun missouriLight(min: Int, max: Int) = houseplantLight(
     Figure.converted(min, MISSOURI_HOUSEPLANTS),
     Figure.converted(max, MISSOURI_HOUSEPLANTS),
+)
+
+private fun succulentLight() = houseplantLight(
+    min = Figure.converted(150, MISSOURI_HOUSEPLANTS),
+    max = Figure.converted(370, IOWA_SUPPLEMENTAL_LIGHT),
+)
+
+/** Flowering plants whose lower bound comes from the Tennessee foot-candle list. */
+private fun floweringShadeLight() = houseplantLight(
+    min = Figure.converted(30, TENNESSEE_LIGHT),
+    max = Figure.converted(150, MISSOURI_HOUSEPLANTS),
+)
+
+private fun housePlant(
+    id: String,
+    name: String,
+    latin: String,
+    light: LightNeeds,
+    toxicity: Toxicity,
+    text: PlantText,
+    synonyms: List<String> = emptyList(),
+) = Plant(
+    id = id,
+    name = name,
+    latin = latin,
+    light = light,
+    toxicity = toxicity,
+    summary = text.summary,
+    care = text.care,
+    summarySources = text.summarySources,
+    synonyms = synonyms,
 )
 
 private fun toxicToPets(sourceUrl: String, note: String? = null) =
@@ -201,14 +299,6 @@ private fun stageCare(distance: String, tooLow: String, tooHigh: String, last: C
     CareNote("Objawy za dużej ilości światła", tooHigh, CareKind.TOO_HIGH),
     last,
 )
-
-private fun lightNote(body: String) = CareNote("Światło", body, CareKind.LIGHT)
-
-private fun waterNote(body: String) = CareNote("Woda", body, CareKind.WATER)
-
-private fun airNote(body: String) = CareNote("Powietrze", body, CareKind.AIR)
-
-private fun tipNote(body: String) = CareNote("Wskazówki", body, CareKind.TIP)
 
 /** Day length taken from the cannabis flowering study. */
 private fun studyHours(hours: Int) = Figure.direct(hours, RODRIGUEZ_MORRISON_2021)
@@ -358,67 +448,42 @@ val PLANTS: List<Plant> = listOf(
         care = emptyList(),
         stages = CANNABIS_STAGES,
     ),
-    Plant(
+    housePlant(
         id = "monstera",
         name = "Monstera",
         latin = "Monstera deliciosa",
         light = missouriLight(70, 150),
         toxicity = toxicToPets(ASPCA_SWISS_CHEESE_PLANT),
-        summary = "Jasne, rozproszone światło sprzyja dużym liściom z nacięciami.",
-        care = listOf(
-            lightNote("Jasne, rozproszone."),
-            waterNote("Gdy wierzchnie 3–5 cm ziemi przeschnie (co 7–10 dni). Nigdy nie zostawiaj wody w osłonce."),
-            airNote("Wilgotność 50%+, ale zniesie zwykły pokój. Temperatura 18–29 °C."),
-            CareNote("Ziemia i nawóz", "Przepuszczalne podłoże (kora, perlit, kokos). Nawóz co 2–4 tygodnie w sezonie, w połowie dawki.", CareKind.SOIL),
-            tipNote("Daj palik z mchem. Korzenie powietrzne są normalne. Przecieraj liście z kurzu."),
-        ),
+        text = MONSTERA_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "epipremnum",
         name = "Epipremnum (pothos)",
         latin = "Epipremnum aureum",
         light = missouriLight(40, 150),
         toxicity = toxicToPets(ASPCA_GOLDEN_POTHOS),
-        summary = "Odporne pnącze; pstre odmiany wymagają więcej światła.",
-        care = listOf(
-            lightNote("Zniesie cień."),
-            waterNote("Gdy wierzchnie 2–3 cm przeschnie. Przelanie (żółte liście, miękkie pędy) to główny zabójca."),
-            airNote("Zwykła wilgotność. Temperatura 15–30 °C."),
-            tipNote("Rozmnażanie: odetnij pęd pod węzłem i ukorzeń w wodzie (2–3 tygodnie)."),
-        ),
+        text = EPIPREMNUM_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "filodendron",
         name = "Filodendron",
         latin = "Philodendron hederaceum",
         light = missouriLight(40, 150),
         toxicity = toxicToPets(ASPCA_HEARTLEAF_PHILODENDRON),
-        summary = "Lubi rozproszone światło i umiarkowaną wilgotność.",
-        care = listOf(
-            lightNote("Jasne, rozproszone. Odmiany pstre potrzebują więcej."),
-            waterNote("Gdy wierzchnie 3 cm przeschnie."),
-            airNote("Wilgotność 40–60%, temperatura 16–29 °C."),
-            tipNote("Nawóz raz w miesiącu wiosną i latem. Przycinaj końcówki, żeby był gęstszy."),
-        ),
+        text = FILODENDRON_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "fikus_sprezysty",
         name = "Fikus sprężysty",
         latin = "Ficus elastica",
         light = missouriLight(70, 150),
         toxicity = toxicToPets(
             ASPCA_INDIAN_RUBBER_PLANT,
-            note = "Źródło ocenia fikus benjamina (Ficus benjamina), nie ten gatunek.",
+            note = "Źródło ocenia fikusa benjamina (Ficus benjamina), nie ten gatunek.",
         ),
-        summary = "Stabilne, jasne stanowisko bez częstego przestawiania.",
-        care = listOf(
-            lightNote("Jasne. Przy braku światła zrzuca dolne liście. Nie lubi przestawiania."),
-            waterNote("Gdy wierzchnie 5 cm przeschnie, zimą rzadziej."),
-            airNote("Temperatura 16–28 °C."),
-            tipNote("Przecieraj duże liście. Sok drażni skórę."),
-        ),
+        text = FIKUS_SPREZYSTY_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "fikus_lirolistny",
         name = "Fikus lirolistny",
         latin = "Ficus lyrata",
@@ -427,27 +492,17 @@ val PLANTS: List<Plant> = listOf(
             ASPCA_WEEPING_FIG,
             note = "Ocena dla rodzaju Ficus, nie dla tego gatunku.",
         ),
-        summary = "Nie przestawiaj bez potrzeby.",
-        care = listOf(
-            waterNote("Równomiernie, gdy wierzchnie 5 cm przeschnie. Nigdy w błocie."),
-            airNote("Wilgotność 40%+, temperatura 18–27 °C. Unikaj przeciągów."),
-            tipNote("Obracaj co tydzień. Nie przestawiaj bez potrzeby."),
-        ),
+        text = FIKUS_LIROLISTNY_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "sansewieria",
         name = "Sansewieria",
         latin = "Dracaena trifasciata",
         light = missouriLight(40, 150),
         toxicity = toxicToPets(ASPCA_SNAKE_PLANT),
-        summary = "Bardzo tolerancyjna na słabsze światło i rzadkie podlewanie.",
-        care = listOf(
-            lightNote("Bardzo tolerancyjna."),
-            waterNote("Dopiero gdy ziemia całkiem wyschnie (co 2–4 tygodnie, zimą rzadko). Jedyne realne ryzyko to gnicie od przelania."),
-            CareNote("Ziemia", "Lekka, szybko przepuszczalna. Temperatura 12–32 °C.", CareKind.SOIL),
-        ),
+        text = SANSEWIERIA_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "zamiokulkas",
         name = "Zamiokulkas",
         latin = "Zamioculcas zamiifolia",
@@ -460,76 +515,212 @@ val PLANTS: List<Plant> = listOf(
             dogs = ToxicityLevel.UNKNOWN,
             note = "Nie znaleźliśmy pewnych danych. Na wszelki wypadek trzymaj ją z dala od zwierząt.",
         ),
-        summary = "Świetny do półcienia; kłącza magazynują wodę.",
-        care = listOf(
-            lightNote("Małe do średniego. Mocne słońce przypala."),
-            waterNote("Co 2–3 tygodnie, po całkowitym przeschnięciu (kłącza magazynują wodę)."),
-            tipNote("Prawie nie do zabicia. Żółknięcie oznacza za dużo wody."),
-        ),
+        text = ZAMIOKULKAS_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "skrzydlokwiat",
         name = "Skrzydłokwiat",
         latin = "Spathiphyllum",
         light = missouriLight(40, 150),
         toxicity = toxicToPets(ASPCA_PEACE_LILY),
-        summary = "Średnie światło sprzyja kwitnieniu; sygnalizuje brak wody.",
-        care = listOf(
-            lightNote("Średnie. Gdy mu brakuje wody, mocno oklapuje. To sygnał do podlania."),
-            waterNote("Gdy wierzchnie 2 cm przeschnie, najlepiej miękką wodą (brązowe końcówki to sole)."),
-            airNote("Wilgotność 50%+, temperatura 18–28 °C. Kwitnie tylko przy odpowiednim świetle."),
-        ),
+        text = SKRZYDLOKWIAT_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "kalatea",
         name = "Kalatea / maranta",
         latin = "Goeppertia / Maranta",
         light = houseplantLight(
             min = Figure.converted(30, FLORIDA_CALATHEA),
             max = Figure.converted(150, FLORIDA_CALATHEA),
-        ),
+        ).copy(note = "Górna granica pochodzi z upraw handlowych w cieniu, nie z zaleceń dla mieszkania."),
         toxicity = safeForPets(
             ASPCA_CALATHEA,
             note = "Marantę opisuje osobna strona ASPCA „Prayer Plant”: też nietrująca.",
         ),
-        summary = "Lubi rozproszone światło i wysoką wilgotność powietrza.",
-        care = listOf(
-            lightNote("Średnie, bez bezpośredniego słońca (liście blakną i się zwijają)."),
-            waterNote("Lekko wilgotne podłoże, miękka lub filtrowana woda."),
-            airNote("Wilgotność 60%+ (growbox jej to daje), temperatura 18–27 °C."),
-        ),
+        text = KALATEA_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "zielistka",
         name = "Zielistka",
         latin = "Chlorophytum comosum",
         light = missouriLight(40, 150),
         toxicity = safeForPets(ASPCA_SPIDER_PLANT),
-        summary = "Łatwa w uprawie, dobrze rośnie w jasnym rozproszonym świetle.",
-        care = listOf(
-            lightNote("Jasne, rozproszone. Brązowe końcówki to sole w wodzie lub suche powietrze."),
-            waterNote("Gdy wierzchnie 2–3 cm przeschnie. Temperatura 10–27 °C."),
-            tipNote("Robi rozsady na rozłogach. Posadź je w osobnych doniczkach."),
-        ),
+        text = ZIELISTKA_TEXT,
     ),
-    Plant(
+    housePlant(
         id = "aloes",
         name = "Aloes / sukulenty",
         latin = "Aloe vera, Haworthia",
-        light = houseplantLight(
-            min = Figure.converted(150, MISSOURI_HOUSEPLANTS),
-            max = Figure.converted(370, IOWA_SUPPLEMENTAL_LIGHT),
-        ),
+        light = succulentLight(),
         toxicity = toxicToPets(
             ASPCA_ALOE,
             note = "Aloes jest trujący dla kotów i psów, haworsja nie (ocena z osobnej strony ASPCA „Haworthia”).",
         ),
-        summary = "Wymaga dużo światła i przepuszczalnego podłoża mineralnego.",
-        care = listOf(
-            lightNote("Dużo. Wyciąganie się roślin oznacza za mało światła."),
-            waterNote("Zalej porządnie, potem pozwól całkiem przeschnąć (co 2–3 tygodnie)."),
-            CareNote("Ziemia", "Mineralna, przepuszczalna. Temperatura 10–30 °C.", CareKind.SOIL),
+        text = ALOES_TEXT,
+        synonyms = listOf("haworsja"),
+    ),
+    housePlant(
+        id = "aglaonema",
+        name = "Aglaonema",
+        latin = "Aglaonema commutatum / modestum",
+        light = missouriLight(40, 150),
+        toxicity = toxicToPets(ASPCA_CHINESE_EVERGREEN),
+        text = AGLAONEMA_TEXT,
+        synonyms = listOf("aglaonema zmienna", "aglaonema skromna"),
+    ),
+    housePlant(
+        id = "difenbachia",
+        name = "Difenbachia",
+        latin = "Dieffenbachia",
+        light = missouriLight(70, 150),
+        toxicity = toxicToPets(ASPCA_DIEFFENBACHIA),
+        text = DIFENBACHIA_TEXT,
+        synonyms = listOf("diffenbachia", "dieffenbachia"),
+    ),
+    housePlant(
+        id = "dracena_obrzezona",
+        name = "Dracena obrzeżona",
+        latin = "Dracaena marginata",
+        light = missouriLight(40, 150),
+        toxicity = toxicToPets(
+            ASPCA_DRACAENA,
+            note = "Ocena dla rodzaju Dracaena, nie dla tego gatunku.",
         ),
+        text = DRACENA_OBRZEZONA_TEXT,
+        synonyms = listOf("dracena marginata", "dracena obrzeżona marginata", "smokowiec obrzeżony"),
+    ),
+    housePlant(
+        id = "dracena_wonna",
+        name = "Dracena wonna",
+        latin = "Dracaena fragrans",
+        light = missouriLight(40, 150),
+        toxicity = toxicToPets(ASPCA_CORN_PLANT),
+        text = DRACENA_WONNA_TEXT,
+        synonyms = listOf("dracena fragrans", "dracena deremeńska", "smokowiec wonny"),
+    ),
+    housePlant(
+        id = "fikus_benjamina",
+        name = "Fikus benjamina",
+        latin = "Ficus benjamina",
+        light = missouriLight(70, 150),
+        toxicity = toxicToPets(ASPCA_FIG),
+        text = FIKUS_BENJAMINA_TEXT,
+        synonyms = listOf("figowiec benjamina", "fikus beniaminek", "beniaminek"),
+    ),
+    housePlant(
+        id = "zroslicha",
+        name = "Zroślicha",
+        latin = "Syngonium podophyllum",
+        light = missouriLight(40, 150),
+        toxicity = toxicToPets(ASPCA_ARROWHEAD_VINE),
+        text = ZROSLICHA_TEXT,
+        synonyms = listOf("syngonium", "zroślicha stopowcowa", "syngonium stopowcowe"),
+    ),
+    housePlant(
+        id = "peperomia",
+        name = "Peperomia tępolistna",
+        latin = "Peperomia obtusifolia",
+        light = missouriLight(70, 150),
+        toxicity = safeForPets(ASPCA_BABY_RUBBER_PLANT),
+        text = PEPEROMIA_TEXT,
+        synonyms = listOf("peperomia", "peperomia obtusifolia"),
+    ),
+    housePlant(
+        id = "chamedora",
+        name = "Chamedora wytworna",
+        latin = "Chamaedorea elegans",
+        light = missouriLight(40, 150),
+        toxicity = safeForPets(ASPCA_PARLOR_PALM),
+        text = CHAMEDORA_TEXT,
+        synonyms = listOf("palma koralowa", "chamedora", "palma salonowa"),
+    ),
+    housePlant(
+        id = "nefrolepis",
+        name = "Nefrolepis",
+        latin = "Nephrolepis exaltata",
+        light = missouriLight(70, 150),
+        toxicity = safeForPets(ASPCA_BOSTON_FERN),
+        text = NEFROLEPIS_TEXT,
+        synonyms = listOf("paproć bostońska", "nefrolepis wyniosły", "paproć domowa"),
+    ),
+    housePlant(
+        id = "bluszcz",
+        name = "Bluszcz pospolity",
+        latin = "Hedera helix",
+        light = missouriLight(70, 150),
+        toxicity = toxicToPets(ASPCA_ENGLISH_IVY),
+        text = BLUSZCZ_TEXT,
+        synonyms = listOf("bluszcz", "bluszcz zwyczajny", "hedera"),
+    ),
+    housePlant(
+        id = "szeflera",
+        name = "Szeflera drzewkowata",
+        latin = "Schefflera arboricola",
+        light = missouriLight(70, 150),
+        toxicity = toxicToPets(ASPCA_SCHEFFLERA),
+        text = SZEFLERA_TEXT,
+        synonyms = listOf("szeflera", "schefflera", "drzewko parasolowe"),
+    ),
+    housePlant(
+        id = "grubosz",
+        name = "Grubosz jajowaty",
+        latin = "Crassula ovata",
+        light = succulentLight(),
+        toxicity = toxicToPets(ASPCA_JADE_PLANT),
+        text = GRUBOSZ_TEXT,
+        synonyms = listOf("grubosz", "drzewko szczęścia", "crassula"),
+    ),
+    housePlant(
+        id = "anturium",
+        name = "Anturium",
+        latin = "Anthurium",
+        light = floweringShadeLight(),
+        toxicity = toxicToPets(
+            ASPCA_FLAMINGO_FLOWER,
+            note = "Ocena dotyczy gatunku Anthurium scherzeranum.",
+        ),
+        text = ANTURIUM_TEXT,
+        synonyms = listOf("anturium Andreego"),
+    ),
+    housePlant(
+        id = "storczyk",
+        name = "Storczyk falenopsis",
+        latin = "Phalaenopsis",
+        light = floweringShadeLight(),
+        toxicity = safeForPets(ASPCA_PHALAENOPSIS),
+        text = STORCZYK_TEXT,
+        synonyms = listOf("storczyk", "falenopsis", "storczyk ćmówka", "Phalaenopsis"),
+    ),
+    housePlant(
+        id = "fiolek_afrykanski",
+        name = "Fiołek afrykański",
+        latin = "Saintpaulia (Streptocarpus sect. Saintpaulia)",
+        light = LightNeeds(
+            min = Figure.converted(70, MISSOURI_HOUSEPLANTS),
+            max = Figure.converted(150, MISSOURI_HOUSEPLANTS),
+            hours = Figure.direct(16, MISSOURI_HOUSEPLANTS),
+        ),
+        toxicity = safeForPets(ASPCA_AFRICAN_VIOLET),
+        text = FIOLEK_AFRYKANSKI_TEXT,
+        synonyms = listOf("sępolia", "sępolia fiołkowa", "saintpaulia"),
+    ),
+    housePlant(
+        id = "hoja",
+        name = "Hoja różowa",
+        latin = "Hoya carnosa",
+        light = missouriLight(70, 150),
+        toxicity = safeForPets(ASPCA_WAX_PLANT),
+        text = HOJA_TEXT,
+        synonyms = listOf("hoja", "woskownica", "kwiat woskowy", "hoya"),
+    ),
+    housePlant(
+        id = "aspidistra",
+        name = "Aspidistra",
+        latin = "Aspidistra elatior",
+        light = missouriLight(40, 150),
+        toxicity = safeForPets(ASPCA_CAST_IRON_PLANT),
+        text = ASPIDISTRA_TEXT,
+        synonyms = listOf("aspidistra wyniosła", "żelazny liść"),
     ),
 )
 

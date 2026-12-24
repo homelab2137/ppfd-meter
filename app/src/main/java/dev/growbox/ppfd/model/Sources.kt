@@ -24,8 +24,8 @@ data class Figure(val value: Int, val type: SourceType, val url: String?) {
     }
 }
 
-/** PPFD band and hours of light per day. */
-data class LightNeeds(val min: Figure, val max: Figure, val hours: Figure)
+/** PPFD band and hours of light per day. [note] is a caveat shown beside the range. */
+data class LightNeeds(val min: Figure, val max: Figure, val hours: Figure, val note: String? = null)
 
 enum class ToxicityLevel { TOXIC, NOT_TOXIC, UNKNOWN }
 

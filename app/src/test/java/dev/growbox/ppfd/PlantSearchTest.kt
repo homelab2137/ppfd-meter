@@ -27,4 +27,11 @@ class PlantSearchTest {
             assertTrue(typed, plant.id in ids(typed))
         }
     }
+
+    @Test
+    fun synonymsAreFoundWithoutDiacritics() {
+        assertEquals(listOf("nefrolepis"), ids("paproc bostonska"))
+        assertEquals(listOf("fiolek_afrykanski"), ids("sepolia"))
+        assertEquals(listOf("aspidistra"), ids("zelazny lisc"))
+    }
 }

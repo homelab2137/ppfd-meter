@@ -3,6 +3,7 @@ package dev.growbox.ppfd
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -17,9 +18,13 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import dev.growbox.ppfd.ui.screens.PlantDetailScreen
 import dev.growbox.ppfd.ui.screens.PlantListScreen
+import dev.growbox.ppfd.ui.screens.PlantPickerScreen
+import dev.growbox.ppfd.model.LightMode
+import dev.growbox.ppfd.model.WINDOW_LIGHT
 import dev.growbox.ppfd.ui.theme.PpfdMeterTheme
 import dev.growbox.ppfd.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,7 +69,7 @@ class PlantScreensTest {
     fun listMarksTheActivePlantAndOpensGuides() {
         list()
 
-        compose.onNodeWithText("${PLANTS.size} gatunków").assertIsDisplayed()
+        compose.onNodeWithText("29 gatunków").assertIsDisplayed()
         compose.onAllNodesWithText("Aktywna").assertCountEquals(1)
         compose.onNodeWithText("Monstera").performClick()
         compose.onNodeWithText(cannabis.name).performClick()
@@ -158,7 +163,8 @@ class PlantScreensTest {
             }
         }
 
-        compose.onNodeWithText("Skąd te liczby").assertIsDisplayed()
+        absent("Szacunek przeliczony ze źródła")
+        compose.onNodeWithText("Skąd te liczby").performClick()
         compose.onAllNodesWithText("Szacunek przeliczony ze źródła").assertCountEquals(2)
         compose.onAllNodesWithText("Źródło: extension.missouri.edu").onFirst().performClick()
         compose.onNodeWithText("Koty: trująca").assertIsDisplayed()
@@ -170,6 +176,7 @@ class PlantScreensTest {
     @Test
     fun aPlantWithoutSourcesSaysSo() {
         detail(findPlantById("zamiokulkas")!!)
+        compose.onNodeWithText("Skąd te liczby").performClick()
 
         compose.onAllNodesWithText("Bez źródła: nie znaleźliśmy potwierdzenia tej liczby").assertCountEquals(2)
         compose.onNodeWithText("Koty: brak danych").assertIsDisplayed()
@@ -197,5 +204,53 @@ class PlantScreensTest {
         compose.onNodeWithText("Mierz dla fazy: Mateczna").performClick()
 
         assertEquals(listOf("apply ${cannabis.id} mother"), events)
+    }
+
+    @Test
+    fun theSourcesAreFoldedSayTheirStateAndComeAfterCare() {
+        detail(monstera)
+
+        fun stateOf(title: String) = compose.onNodeWithText(title).fetchSemanticsNode()
+            .config[SemanticsProperties.StateDescription]
+        assertEquals("zwinięte", stateOf("Skąd te liczby"))
+        assertEquals("zwinięte", stateOf("Skąd te porady"))
+        absent("Źródło: hort.purdue.edu")
+        val top = { title: String -> compose.onNodeWithText(title).fetchSemanticsNode().positionInRoot.y }
+        listOf("Wymagania świetlne", "Czy jest trująca dla zwierząt", "Poradnik pielęgnacji", "Skąd te liczby")
+            .map(top).zipWithNext().forEach { (above, below) -> assertTrue(above < below) }
+
+        compose.onNodeWithText("Skąd te porady").performClick()
+
+        assertEquals("rozwinięte", stateOf("Skąd te porady"))
+        compose.onNodeWithText("Źródło: hort.purdue.edu").assertIsDisplayed()
+        compose.onNodeWithText("Skąd te porady").performClick()
+        absent("Źródło: hort.purdue.edu")
+    }
+
+    @Test
+    fun searchFindsASynonym() {
+        list()
+
+        compose.onNode(hasSetTextAction()).performTextInput("drzewko szczęścia")
+
+        compose.onNodeWithText("Grubosz jajowaty").assertIsDisplayed()
+        absent("Monstera")
+    }
+
+    @Test
+    fun thePickerFindsASynonym() {
+        compose.setContent {
+            PpfdMeterTheme(ThemeMode.LIGHT) {
+                PlantPickerScreen(
+                    "monstera", emptyList(), 0L, LightMode.WINDOW, WINDOW_LIGHT, emptyList(),
+                    {}, {}, {}, {},
+                )
+            }
+        }
+
+        compose.onNode(hasSetTextAction()).performTextInput("woskownica")
+
+        compose.onNodeWithText("Hoja różowa").assertIsDisplayed()
+        absent("Monstera")
     }
 }
