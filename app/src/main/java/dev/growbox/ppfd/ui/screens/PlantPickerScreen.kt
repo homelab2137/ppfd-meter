@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
 import dev.growbox.ppfd.findPlantById
@@ -50,11 +51,18 @@ fun PlantPickerScreen(
     onSelect: (Plant) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    owned: Map<String, Int> = emptyMap(),
 ) {
     val cs = MaterialTheme.colorScheme
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<PlantCategory?>(null) }
-    val measured = recents.mapNotNull { recent -> findPlantById(recent.plantId)?.let { it to recent.atMs } }
+    val mine = PLANTS.filter { it.id in owned }
+    val measuredAt = recents.associate { it.plantId to it.atMs }
+    val measured = recents
+        .filter { it.plantId !in owned }
+        .mapNotNull { recent -> findPlantById(recent.plantId)?.let { it to recent.atMs } }
+    // With plants of the user's own on top, none is listed twice.
+    val shownAbove = if (mine.isEmpty()) emptySet() else (mine + measured.map { it.first }).map { it.id }.toSet()
     val isLamp = mode == LightMode.LAMP
 
     LazyColumn(
@@ -90,6 +98,16 @@ fun PlantPickerScreen(
         if (isLamp) {
             item { LampChips(lamps = lamps, selectedId = lightSource.id, onSelect = onSelectLamp) }
         }
+        if (mine.isNotEmpty()) {
+            item { SectionTitle("Moje rośliny") }
+            items(mine, key = { "mine ${it.id}" }) { plant ->
+                val subtitle = listOfNotNull(
+                    "Mam: ${owned[plant.id]}",
+                    measuredAt[plant.id]?.let { "mierzona ${recentLabel(it, nowMs)}" },
+                ).joinToString(" · ")
+                PlantChoice(plant, subtitle, plant.id == activePlantId, onSelect)
+            }
+        }
         if (measured.isNotEmpty()) {
             item { SectionTitle("Ostatnio mierzone") }
             items(measured, key = { "recent ${it.first.id}" }) { (plant, atMs) ->
@@ -98,8 +116,18 @@ fun PlantPickerScreen(
         }
         item { SectionTitle("Wszystkie") }
         item { PlantSearch(query, { query = it }, category, { category = it }) }
-        val found = findPlants(query, category)
-        if (found.isEmpty()) {
+        val matching = findPlants(query, category)
+        val found = matching.filter { it.id !in shownAbove }
+        if (matching.isNotEmpty() && found.isEmpty()) {
+            item {
+                Text(
+                    "Pasujące rośliny są wyżej.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant,
+                )
+            }
+        }
+        if (matching.isEmpty()) {
             item { Text("Brak wyników", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }
             item {
                 ClearSearchButton {

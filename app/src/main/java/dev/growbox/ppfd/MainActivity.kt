@@ -24,8 +24,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,6 +49,9 @@ import dev.growbox.ppfd.model.LightSettings
 import dev.growbox.ppfd.model.LONG_WAIT_MS
 import dev.growbox.ppfd.model.Measurement
 import dev.growbox.ppfd.model.addRecent
+import dev.growbox.ppfd.model.formatOwned
+import dev.growbox.ppfd.model.parseOwned
+import dev.growbox.ppfd.model.withCount
 import dev.growbox.ppfd.model.parseRecents
 import dev.growbox.ppfd.model.LiveReading
 import dev.growbox.ppfd.model.Photoperiod
@@ -113,6 +118,9 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private var helpRequested by mutableStateOf(false)
     private var detailsOpen by mutableStateOf(false)
     private var recentPlants by mutableStateOf<String?>(null)
+    private var owned by mutableStateOf(emptyMap<String, Int>())
+    /** The plant just removed from the user's own, with its count, while that can be undone. */
+    private var removed by mutableStateOf<Pair<String, Int>?>(null)
 
     private var currentTab by mutableStateOf(AppTab.METER)
     private var detailPlantId by mutableStateOf<String?>(null)
@@ -168,12 +176,27 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         // Keeps each tab's filter, search text and scroll position while it is not on screen.
         val tabStates = rememberSaveableStateHolder()
 
+        LaunchedEffect(removed) {
+            val (id, count) = removed ?: return@LaunchedEffect
+            val gone = findPlantById(id) ?: return@LaunchedEffect
+            val result = snackbarHostState.showSnackbar(
+                message = "Usunięto: ${gone.name}",
+                actionLabel = "Cofnij",
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) setCount(gone, count)
+            removed = null
+        }
+
         val detailPlant = detailPlantId?.let(::findPlantById)
         if (detailPlant != null) {
             BackHandler { closeDetail() }
             PlantDetailScreen(
                 plant = detailPlant,
                 initialStageId = if (detailPlant.id == plant.id) selectedStageId else null,
+                count = owned[detailPlant.id] ?: 0,
+                onSetCount = { setCount(detailPlant, it) },
+                snackbarHostState = snackbarHostState,
                 onBack = ::closeDetail,
                 onApplyForMeter = { chosen, stage ->
                     selectPlant(chosen, stage)
@@ -199,6 +222,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                         activePlantId = plant.id,
                         recents = parseRecents(recentPlants),
                         nowMs = System.currentTimeMillis(),
+                        owned = owned,
                         mode = light.mode,
                         lightSource = lightSource,
                         lamps = lamps,
@@ -271,6 +295,8 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                         PlantListScreen(
                             activePlantId = plant.id,
                             activeStageId = selectedStageId,
+                            owned = owned,
+                            onSetCount = ::setCount,
                             onOpenDetail = { detailPlantId = it.id },
                             onSelectStageForMeter = ::selectPlant,
                             modifier = contentModifier,
@@ -353,6 +379,18 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         clearMeasurement()
         pickerOpen = false
         currentTab = AppTab.METER
+    }
+
+    private fun setCount(plant: Plant, count: Int) {
+        val before = owned[plant.id]
+        owned = withCount(owned, plant, count)
+        removed = when {
+            count < 1 && before != null -> plant.id to before
+            // Marked again, so there is nothing left to undo.
+            removed?.first == plant.id -> null
+            else -> removed
+        }
+        prefs.edit { putString(PREF_OWNED, formatOwned(owned)) }
     }
 
     private fun selectStage(stage: GrowthStage) {
@@ -441,6 +479,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         recentPlants = prefs.getString(PREF_RECENTS, null)
 
         val stored = prefs.all
+        owned = parseOwned(stored[PREF_OWNED] as? String)
         calibration = loadCalibration(stored)
         light = loadLightSettings(stored, calibration)
         photoperiod = loadPhotoperiod(stored, plantHours())
@@ -547,6 +586,10 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_TAB, currentTab.name)
+        removed?.let { (id, count) ->
+            outState.putString(STATE_REMOVED_ID, id)
+            outState.putInt(STATE_REMOVED_COUNT, count)
+        }
         outState.putString(STATE_DETAIL, detailPlantId)
         outState.putBoolean(STATE_PICKER, pickerOpen)
         outState.putBoolean(STATE_ADVANCED, advancedOpen)
@@ -569,6 +612,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private fun restoreState(state: Bundle) {
         currentTab = AppTab.entries.firstOrNull { it.name == state.getString(STATE_TAB) } ?: AppTab.METER
         detailPlantId = state.getString(STATE_DETAIL)
+        removed = state.getString(STATE_REMOVED_ID)?.let { it to state.getInt(STATE_REMOVED_COUNT) }
         pickerOpen = state.getBoolean(STATE_PICKER)
         advancedOpen = state.getBoolean(STATE_ADVANCED)
         detailsOpen = state.getBoolean(STATE_DETAILS)
@@ -601,6 +645,10 @@ private const val TICK_MS = 100L
 private const val PREF_INTRO_SEEN = "intro_seen"
 private const val PREF_RECENTS = "recent_plants"
 
+private const val PREF_OWNED = "owned_plants"
+
+private const val STATE_REMOVED_ID = "removed_id"
+private const val STATE_REMOVED_COUNT = "removed_count"
 private const val STATE_TAB = "tab"
 private const val STATE_DETAIL = "detail"
 private const val STATE_PICKER = "picker"

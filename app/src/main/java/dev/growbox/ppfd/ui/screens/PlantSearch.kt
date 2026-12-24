@@ -91,7 +91,7 @@ fun PlantSearch(
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
             val shape = RoundedCornerShape(12.dp)
-            ChoiceChip(category == null, { onCategory(null) }, "Wszystkie", shape = shape)
+            ChoiceChip(category == null, { onCategory(null) }, "Każde światło", shape = shape)
             PlantCategory.entries.forEach { entry ->
                 ChoiceChip(
                     selected = category == entry,

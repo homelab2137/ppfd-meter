@@ -117,7 +117,7 @@ class PlantScreensTest {
         compose.onNodeWithText("Wyczyść wyszukiwanie").performClick()
 
         absent("zzzz")
-        compose.onNodeWithText("✓ Wszystkie").assertIsDisplayed()
+        compose.onNodeWithText("✓ Każde światło").assertIsDisplayed()
         compose.onNodeWithText("Monstera").assertIsDisplayed()
     }
 
@@ -131,7 +131,7 @@ class PlantScreensTest {
         compose.onNodeWithText("Monstera").assertIsDisplayed()
 
         compose.onNodeWithText("Średnie światło").performClick()
-        compose.onNodeWithText("Wszystkie").performClick()
+        compose.onNodeWithText("Każde światło").performClick()
         compose.onNodeWithText(cannabis.name).assertIsDisplayed()
     }
 

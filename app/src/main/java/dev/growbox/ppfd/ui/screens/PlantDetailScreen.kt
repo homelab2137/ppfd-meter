@@ -28,6 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -55,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.Plant
+import dev.growbox.ppfd.model.canOwn
 import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
@@ -63,6 +66,7 @@ import dev.growbox.ppfd.ui.components.SourcesCard
 import dev.growbox.ppfd.ui.components.ToxicityCard
 import dev.growbox.ppfd.ui.components.CareNoteRow
 import dev.growbox.ppfd.ui.components.MiniRangeBar
+import dev.growbox.ppfd.ui.components.OwnershipControl
 import dev.growbox.ppfd.ui.components.StagePickerRow
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 
@@ -74,6 +78,9 @@ fun PlantDetailScreen(
     onBack: () -> Unit,
     onApplyForMeter: (Plant, GrowthStage?) -> Unit,
     modifier: Modifier = Modifier,
+    count: Int = 0,
+    onSetCount: (Int) -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
@@ -95,6 +102,7 @@ fun PlantDetailScreen(
     Scaffold(
         modifier = modifier,
         containerColor = cs.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -263,6 +271,12 @@ fun PlantDetailScreen(
                 target.light.note?.let {
                     Spacer(Modifier.height(10.dp))
                     Text(it, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                }
+            }
+
+            if (canOwn(plant)) {
+                BotanicalCard(contentPadding = PaddingValues(16.dp)) {
+                    OwnershipControl(plant, count, "Mam w domu", onSetCount)
                 }
             }
 
