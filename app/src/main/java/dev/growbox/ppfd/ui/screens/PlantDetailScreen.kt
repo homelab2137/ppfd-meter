@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,6 +49,8 @@ import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
 import dev.growbox.ppfd.ui.components.BotanicalCard
+import dev.growbox.ppfd.ui.components.LightSourcesBlock
+import dev.growbox.ppfd.ui.components.ToxicityCard
 import dev.growbox.ppfd.ui.components.CareNoteRow
 import dev.growbox.ppfd.ui.components.MiniRangeBar
 import dev.growbox.ppfd.ui.components.StagePickerRow
@@ -124,7 +127,7 @@ fun PlantDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 12.dp)
-                            .height(52.dp),
+                            .heightIn(min = 52.dp),
                         shape = RoundedCornerShape(16.dp),
                     ) {
                         Icon(
@@ -194,28 +197,20 @@ fun PlantDetailScreen(
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SpecTile(
-                        label = "PPFD",
-                        value = "${target.minPpfd}–${target.maxPpfd}",
-                        unit = "µmol/m²/s",
-                        modifier = Modifier.weight(1f),
-                    )
-                    SpecTile(
-                        label = "DLI",
-                        value = "${target.minDli}–${target.maxDli}",
-                        unit = "mol/m²/d",
-                        modifier = Modifier.weight(1f),
-                    )
-                    SpecTile(
-                        label = "Fotoperiod",
-                        value = target.photoperiod,
-                        unit = "${target.hours} h światła",
-                        modifier = Modifier.weight(1f),
-                    )
+                val tiles = listOf(
+                    Triple("PPFD", "${target.minPpfd}–${target.maxPpfd}", "µmol/m²/s"),
+                    Triple("DLI", "${target.minDli}–${target.maxDli}", "mol/m²/d"),
+                    Triple("Fotoperiod", target.photoperiod, "${target.hours} h światła"),
+                )
+                // Side by side the numbers get cut off at a large font.
+                if (isLargeFont()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        tiles.forEach { (label, value, unit) -> SpecTile(label, value, unit, Modifier.fillMaxWidth()) }
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        tiles.forEach { (label, value, unit) -> SpecTile(label, value, unit, Modifier.weight(1f)) }
+                    }
                 }
 
                 Spacer(Modifier.height(14.dp))
@@ -247,7 +242,12 @@ fun PlantDetailScreen(
                     Spacer(Modifier.height(14.dp))
                     AutoflowerCallout(note = target.autoflowerNote)
                 }
+
+                Spacer(Modifier.height(14.dp))
+                LightSourcesBlock(target.light, general = !plant.hasStages)
             }
+
+            ToxicityCard(plant.toxicity)
 
             // Care & diagnostic notes card
             BotanicalCard {

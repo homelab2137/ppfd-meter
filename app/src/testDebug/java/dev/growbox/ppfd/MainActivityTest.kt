@@ -83,7 +83,7 @@ class MainActivityTest {
     }
 
     /** Waits out one measurement of a steady light. */
-    private fun measured(lux: Float = 10_000f) {
+    private fun measured(lux: Float = 5_000f) {
         launch()
         emit(lux)
         tap("Mierz")
@@ -214,7 +214,7 @@ class MainActivityTest {
     fun pickingACannabisStageShowsItOnTheMeterAndSavesIt() {
         launch()
         tap("Rośliny")
-        tap("Siewka · 100–300")
+        tap("Siewka · 100–250")
 
         text("Konopie · Siewka").assertIsDisplayed()
         assertEquals("seedling", prefs.getString("stage_id", null))
@@ -264,7 +264,7 @@ class MainActivityTest {
     @Test
     fun aValueThatWasSteadyBeforeTheTapIsNotTaken() {
         launch()
-        emit(10_000f)
+        emit(5_000f)
         pass(5_000)
 
         tap("Mierz")
@@ -356,7 +356,7 @@ class MainActivityTest {
     @Test
     fun aCannabisStageRecalculatesTheHeldReading() {
         prefs.edit().putString("plant_id", "cannabis").putString("stage_id", "seedling").commit()
-        measured()
+        measured(10_000f)
         text("światła jest w sam raz").assertIsDisplayed()
 
         tap("Wcz. kwitnienie")
@@ -375,7 +375,7 @@ class MainActivityTest {
         compose.waitForIdle()
 
         text("Teraz światła jest w sam raz").assertIsDisplayed()
-        text("185 µmol/m²/s").assertIsDisplayed()
+        text("93 µmol/m²/s").assertIsDisplayed()
     }
 
     @Test
@@ -386,7 +386,7 @@ class MainActivityTest {
         scenario!!.recreate()
         compose.waitForIdle()
         text("Czekam na stabilny odczyt").assertIsDisplayed()
-        emit(10_000f)
+        emit(5_000f)
         pass(2_500)
 
         text("Teraz światła jest w sam raz").assertIsDisplayed()

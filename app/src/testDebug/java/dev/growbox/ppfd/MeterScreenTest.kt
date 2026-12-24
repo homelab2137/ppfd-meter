@@ -182,7 +182,7 @@ class MeterScreenTest {
 
     @Test
     fun theResultIsASentenceFirstAndIsAnnounced() {
-        show(state(measurement = held(2_000f)))
+        show(state(measurement = held(1_000f)))
 
         compose.onNodeWithText("Teraz za ciemno dla tej rośliny").assert(
             SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
@@ -201,11 +201,11 @@ class MeterScreenTest {
 
     @Test
     fun detailsForAWindowGiveNoDailyTotal() {
-        show(state(measurement = held(10_000f), detailsOpen = true))
+        show(state(measurement = held(5_000f), detailsOpen = true))
 
-        text("185 µmol/m²/s").assertIsDisplayed()
-        text("150–300").assertIsDisplayed()
-        text("10000 lx").assertIsDisplayed()
+        text("93 µmol/m²/s").assertIsDisplayed()
+        text("70–150").assertIsDisplayed()
+        text("5000 lx").assertIsDisplayed()
         text("nie liczymy").assertIsDisplayed()
         text("Orientacyjny zakres PPFD").assertIsDisplayed()
         text("Jak dbać o tę roślinę").performClick()
@@ -231,11 +231,11 @@ class MeterScreenTest {
 
     @Test
     fun atTheSensorMaximumTheNumbersAreOnlyALowerBound() {
-        show(state(measurement = held(10_000f, saturated = true), detailsOpen = true))
+        show(state(measurement = held(5_000f, saturated = true), detailsOpen = true))
 
         text("Nie da się ocenić: czujnik jest na maksimum").assertIsDisplayed()
-        text("co najmniej 185 µmol/m²/s").assertIsDisplayed()
-        text("co najmniej 10000 lx").assertIsDisplayed()
+        text("co najmniej 93 µmol/m²/s").assertIsDisplayed()
+        text("co najmniej 5000 lx").assertIsDisplayed()
         absent("w sam raz")
     }
 

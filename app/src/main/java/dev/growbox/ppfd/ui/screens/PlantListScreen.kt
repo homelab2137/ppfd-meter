@@ -366,7 +366,7 @@ private fun SinglePlantCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "DLI ${plant.minDli}–${plant.maxDli} mol/d · ${plant.hours} h · ${plant.summary}",
+                text = "DLI ${plant.minDli}–${plant.maxDli} mol/d · ${if (plant.hasStages) plant.photoperiod else "${plant.hours} h"} · ${plant.summary}",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 maxLines = if (isLargeFont()) Int.MAX_VALUE else 1,
