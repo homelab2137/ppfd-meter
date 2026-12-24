@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,16 +25,27 @@ import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
+import java.text.Normalizer
+import java.util.Locale
+
+private val COMBINING_MARKS = Regex("\\p{Mn}+")
+
+/** Lower case without Polish diacritics. "ł" has no decomposition, so it is replaced by hand. */
+private fun String.searchable(): String =
+    Normalizer.normalize(lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        .replace(COMBINING_MARKS, "")
+        .replace('ł', 'l')
 
 fun findPlants(query: String, category: PlantCategory?): List<Plant> {
-    val q = query.trim().lowercase()
+    val q = query.trim().searchable()
+    fun String.matches() = searchable().contains(q)
     return PLANTS.filter { plant ->
         val categoryMatch = category == null || plant.category == category
         val queryMatch = q.isEmpty() ||
-            plant.name.lowercase().contains(q) ||
-            plant.latin.lowercase().contains(q) ||
-            plant.summary.lowercase().contains(q) ||
-            plant.stages.any { it.name.lowercase().contains(q) || it.shortLabel.lowercase().contains(q) }
+            plant.name.matches() ||
+            plant.latin.matches() ||
+            plant.summary.matches() ||
+            plant.stages.any { it.name.matches() || it.shortLabel.matches() }
         categoryMatch && queryMatch
     }
 }
@@ -94,4 +106,10 @@ fun PlantSearch(
             }
         }
     }
+}
+
+/** The way out of an empty search result. */
+@Composable
+fun ClearSearchButton(onClear: () -> Unit) {
+    TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) { Text("Wyczyść wyszukiwanie") }
 }

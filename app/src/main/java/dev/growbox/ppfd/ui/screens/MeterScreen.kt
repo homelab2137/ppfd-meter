@@ -52,6 +52,7 @@ import dev.growbox.ppfd.model.LightMeterMath
 import dev.growbox.ppfd.model.LightMode
 import dev.growbox.ppfd.model.LightSource
 import dev.growbox.ppfd.model.MeasureResult
+import dev.growbox.ppfd.model.formatPl
 import dev.growbox.ppfd.model.Measurement
 import dev.growbox.ppfd.model.ResultIcon
 import dev.growbox.ppfd.model.ResultTone
@@ -67,7 +68,6 @@ import dev.growbox.ppfd.ui.components.LightScale
 import dev.growbox.ppfd.ui.components.StagePickerRow
 import dev.growbox.ppfd.ui.components.WideButton
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Everything the measure tab shows. */
@@ -419,7 +419,7 @@ private fun Details(result: MeasureResult, target: TargetSpec, onOpenPlantDetail
         val dli = LightMeterMath.calculateDli(result.ppfd, result.hours)
         Detail(
             "Dawka dzienna (DLI)",
-            atLeast + String.format(Locale.US, "%.1f mol, cel %d–%d", dli, target.minDli, target.maxDli),
+            atLeast + formatPl("%.1f mol, cel %d–%d", dli, target.minDli, target.maxDli),
             "Suma światła z całego dnia, jeśli lampa świeci ${result.hours} h.",
         )
     } else {

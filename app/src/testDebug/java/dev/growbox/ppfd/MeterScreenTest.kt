@@ -218,7 +218,7 @@ class MeterScreenTest {
         show(state(measurement = held(10_000f), mode = LightMode.LAMP, hours = 10, detailsOpen = true))
 
         text("150 µmol/m²/s").assertIsDisplayed()
-        text("5.4 mol, cel ").assertIsDisplayed()
+        text("5,4 mol, cel ").assertIsDisplayed()
         text("Zakres przeliczony na 10 h świecenia.").assertIsDisplayed()
     }
 

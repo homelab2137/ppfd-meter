@@ -129,7 +129,7 @@ class SettingsScreenTest {
     fun removingACalibrationAsksFirst() {
         show(calibration = Calibration.Valid(0.02f, savedAt, LightMode.WINDOW))
 
-        text("Zapisany współczynnik: 0.0200 PPFD/lx. Data: 05.03.2026.").assertIsDisplayed()
+        text("Zapisany współczynnik: 0,0200 PPFD/lx. Data: 05.03.2026.").assertIsDisplayed()
         text("Działa tylko dla: Okno.").assertIsDisplayed()
         compose.onNodeWithText("Usuń kalibrację").performClick()
         compose.onNodeWithText("Anuluj").performClick()
@@ -185,9 +185,9 @@ class SettingsScreenTest {
             calibration = Calibration.Valid(0.02f, savedAt, LightMode.LAMP),
         )
 
-        text("200 PPFD · DLI 8.6").assertIsDisplayed()
-        text("0.0122").assertIsDisplayed()
-        compose.onNodeWithText("0.0200").assertIsDisplayed()
+        text("200 PPFD · DLI 8,6").assertIsDisplayed()
+        text("0,0122").assertIsDisplayed()
+        compose.onNodeWithText("0,0200").assertIsDisplayed()
         radio("Własna kalibracja").assertIsSelected()
         compose.onNodeWithText("Sodowa (HPS)").performClick()
         compose.onNodeWithText("Okno").performClick()
@@ -243,7 +243,7 @@ class SettingsScreenTest {
         text("Dopasowane do rośliny: 12 h na dobę.").assertIsDisplayed()
         text("Wynik to szacunek").assertIsDisplayed()
         absent("Kalibruj")
-        absent("0.0185")
+        absent("0,0185")
         text("Zaawansowane").performClick()
 
         assertEquals(listOf("advanced"), events)

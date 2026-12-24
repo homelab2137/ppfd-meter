@@ -52,6 +52,8 @@ import dev.growbox.ppfd.model.LightSource
 import dev.growbox.ppfd.model.WINDOW_LIGHT
 import dev.growbox.ppfd.model.activeLight
 import dev.growbox.ppfd.model.availableLamps
+import dev.growbox.ppfd.model.formatPl
+import dev.growbox.ppfd.model.parseDecimal
 import dev.growbox.ppfd.model.replacedCalibrationNote
 import dev.growbox.ppfd.ui.components.ActionRow
 import dev.growbox.ppfd.ui.components.BotanicalCard
@@ -111,9 +113,7 @@ fun SettingsScreen(
             text = {
                 val replaced = replacedCalibrationNote(calibration)
                 Text(
-                    String.format(
-                        Locale.US,
-                        "Miernik: %.0f PPFD\nCzujnik telefonu: %.0f lx\nWspółczynnik: %.4f PPFD/lx\n" +
+                    formatPl("Miernik: %.0f PPFD\nCzujnik telefonu: %.0f lx\nWspółczynnik: %.4f PPFD/lx\n" +
                             "Będzie działać tylko dla: %s.",
                         ready.referencePpfd,
                         ready.lux,
@@ -268,7 +268,7 @@ fun SettingsScreen(
                             text = when {
                                 !hasSensor -> "brak czujnika"
                                 lux == null -> "-- lx"
-                                else -> String.format(Locale.US, "%.0f lx", lux)
+                                else -> formatPl("%.0f lx", lux)
                             },
                             style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                             color = cs.onSurface,
@@ -279,9 +279,9 @@ fun SettingsScreen(
                         Text(
                             text = if (lux != null) {
                                 if (isLamp) {
-                                    String.format(Locale.US, "%.0f PPFD · DLI %.1f", currentPpfd, currentDli)
+                                    formatPl("%.0f PPFD · DLI %.1f", currentPpfd, currentDli)
                                 } else {
-                                    String.format(Locale.US, "%.0f PPFD", currentPpfd)
+                                    formatPl("%.0f PPFD", currentPpfd)
                                 }
                             } else {
                                 "--"
@@ -309,7 +309,7 @@ fun SettingsScreen(
                     text = "Kalibruj",
                     enabled = hasSensor,
                     onClick = {
-                        val reference = refInput.trim().replace(',', '.').toDoubleOrNull()
+                        val reference = parseDecimal(refInput)
                         when (val check = onCheckCalibration(reference)) {
                             is CalibrationCheck.Ready -> pending = check
                             is CalibrationCheck.Rejected -> onShowMessage(check.message)
@@ -327,9 +327,7 @@ fun SettingsScreen(
                         }
                         Calibration.Invalid ->
                             "Zapisana kalibracja jest błędna i nie jest używana. Skalibruj ponownie lub ją usuń."
-                        is Calibration.Valid -> String.format(
-                            Locale.US,
-                            "Zapisany współczynnik: %.4f PPFD/lx. Data: %s.\n%s",
+                        is Calibration.Valid -> formatPl("Zapisany współczynnik: %.4f PPFD/lx. Data: %s.\n%s",
                             calibration.factor,
                             calibration.savedAtMs?.let {
                                 SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date(it))
@@ -454,7 +452,7 @@ private fun LightRow(source: LightSource, factor: Double?, selected: Boolean, on
             }
             Spacer(Modifier.width(8.dp))
             Text(
-                text = factor?.let { String.format(Locale.US, "%.4f", it) } ?: "—",
+                text = factor?.let { formatPl("%.4f", it) } ?: "—",
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontFeatureSettings = "tnum",

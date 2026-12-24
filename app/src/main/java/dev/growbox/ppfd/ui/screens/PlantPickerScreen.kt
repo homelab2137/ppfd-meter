@@ -101,6 +101,12 @@ fun PlantPickerScreen(
         val found = findPlants(query, category)
         if (found.isEmpty()) {
             item { Text("Brak wyników", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }
+            item {
+                ClearSearchButton {
+                    query = ""
+                    category = null
+                }
+            }
         }
         items(found, key = { it.id }) { plant -> PlantChoice(plant, plant.latin, false, onSelect) }
     }
