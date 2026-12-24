@@ -1,5 +1,8 @@
 package dev.growbox.ppfd
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -73,7 +76,7 @@ class PlantScreensTest {
     fun aStageChipSendsThatStageToTheMeter() {
         list(activeId = cannabis.id, stageId = "clone")
 
-        compose.onNodeWithText("Siewka · 100–300").performClick()
+        compose.onNodeWithText("Siewka · 100–250").performClick()
 
         assertEquals(listOf("meter ${cannabis.id} seedling"), events)
     }
@@ -109,7 +112,7 @@ class PlantScreensTest {
         compose.onNodeWithText("✓ Mało światła").performClick()
         compose.onNodeWithText("Monstera").assertIsDisplayed()
 
-        compose.onNodeWithText("Doniczkowe").performClick()
+        compose.onNodeWithText("Średnie światło").performClick()
         compose.onNodeWithText("Wszystkie").performClick()
         compose.onNodeWithText(cannabis.name).assertIsDisplayed()
     }
@@ -119,13 +122,52 @@ class PlantScreensTest {
         detail(monstera)
 
         compose.onNodeWithText("Wymagania świetlne").assertIsDisplayed()
-        compose.onNodeWithText("150–300").assertIsDisplayed()
+        compose.onNodeWithText("70–150").assertIsDisplayed()
         compose.onNodeWithText("Skala 0–650 µmol/m²/s").assertIsDisplayed()
         compose.onNodeWithText("Poradnik pielęgnacji").assertIsDisplayed()
         compose.onNodeWithText("Mierz światło dla tej rośliny").performClick()
         compose.onNodeWithContentDescription("Wstecz").performClick()
 
         assertEquals(listOf("apply monstera null", "back"), events)
+    }
+
+    @Test
+    fun aPlantPageShowsItsSourcesAndOpensThem() {
+        val opened = mutableListOf<String>()
+        val handler = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        }
+        compose.setContent {
+            CompositionLocalProvider(LocalUriHandler provides handler) {
+                PpfdMeterTheme(ThemeMode.LIGHT) { PlantDetailScreen(monstera, null, {}, { _, _ -> }) }
+            }
+        }
+
+        compose.onNodeWithText("Skąd te liczby").assertIsDisplayed()
+        compose.onAllNodesWithText("Szacunek przeliczony ze źródła").assertCountEquals(2)
+        compose.onAllNodesWithText("Źródło: extension.missouri.edu").onFirst().performClick()
+        compose.onNodeWithText("Koty: trująca").assertIsDisplayed()
+        compose.onNodeWithText("Psy: trująca").assertIsDisplayed()
+
+        assertEquals(listOf(monstera.light.min.url), opened)
+    }
+
+    @Test
+    fun aPlantWithoutSourcesSaysSo() {
+        detail(findPlantById("zamiokulkas")!!)
+
+        compose.onAllNodesWithText("Bez źródła: nie znaleźliśmy potwierdzenia tej liczby").assertCountEquals(2)
+        compose.onNodeWithText("Koty: brak danych").assertIsDisplayed()
+        compose.onNodeWithText("Psy: brak danych").assertIsDisplayed()
+    }
+
+    @Test
+    fun theAloePageTellsAloeFromHaworthia() {
+        detail(findPlantById("aloes")!!)
+
+        compose.onNodeWithText("Aloes jest trujący dla kotów i psów, haworsja nie.").assertIsDisplayed()
     }
 
     @Test

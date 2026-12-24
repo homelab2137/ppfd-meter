@@ -58,12 +58,7 @@ fun measureResult(
             ResultIcon.CLOCK,
             ResultTone.MID,
         )
-        saturated && ppfd > target.maxPpfd -> Answer(
-            if (isLamp) "Za jasno dla tej rośliny" else "Teraz za jasno dla tej rośliny",
-            tooBrightAdvice(isLamp),
-            ResultIcon.UP,
-            ResultTone.BAD,
-        )
+        saturated && ppfd > target.maxPpfd -> aboveRangeAnswer(isLamp)
         cannotJudge -> Answer(
             "Nie da się ocenić: czujnik jest na maksimum",
             "Światła może być dużo więcej, niż pokazuje ten telefon.",
@@ -97,15 +92,21 @@ fun measureResult(
     )
 }
 
-private fun tooBrightAdvice(isLamp: Boolean) = if (isLamp) {
-    "Odsuń lampę od rośliny i zmierz jeszcze raz."
-} else {
-    "Odsuń ją trochę od okna i zmierz jeszcze raz."
-}
+// The top of the band is what the sources recommend, not a level that harms the plant.
+private fun aboveRangeAnswer(isLamp: Boolean) = Answer(
+    if (isLamp) "Światła jest więcej, niż potrzeba" else "Teraz światła jest pod dostatkiem",
+    if (isLamp) {
+        "Możesz odsunąć lampę albo ją przyciemnić."
+    } else {
+        "Nie musisz jej przestawiać. Odsuń ją od okna, jeśli liście bledną lub brązowieją."
+    },
+    ResultIcon.OK,
+    ResultTone.GOOD,
+)
 
 private fun verdictAnswer(verdict: LightVerdict, isLamp: Boolean, plantHours: Int, hours: Int): Answer {
     fun headline(text: String) = if (isLamp) text.replaceFirstChar { it.uppercase() } else "Teraz $text"
-    val slight = verdict == LightVerdict.SLIGHTLY_LOW || verdict == LightVerdict.SLIGHTLY_HIGH
+    val slight = verdict == LightVerdict.SLIGHTLY_LOW
     val tone = if (slight) ResultTone.MID else ResultTone.BAD
     val degree = if (slight) "trochę " else ""
     return when (verdict) {
@@ -129,12 +130,7 @@ private fun verdictAnswer(verdict: LightVerdict, isLamp: Boolean, plantHours: In
             ResultIcon.OK,
             ResultTone.GOOD,
         )
-        LightVerdict.SLIGHTLY_HIGH, LightVerdict.TOO_BRIGHT -> Answer(
-            headline("${degree}za jasno dla tej rośliny"),
-            tooBrightAdvice(isLamp),
-            ResultIcon.UP,
-            tone,
-        )
+        LightVerdict.SLIGHTLY_HIGH, LightVerdict.TOO_BRIGHT -> aboveRangeAnswer(isLamp)
     }
 }
 

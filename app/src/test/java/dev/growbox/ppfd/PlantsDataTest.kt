@@ -1,5 +1,8 @@
 package dev.growbox.ppfd
 
+import dev.growbox.ppfd.model.LightNeeds
+import dev.growbox.ppfd.model.SourceType
+import dev.growbox.ppfd.model.ToxicityLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -83,7 +86,97 @@ class PlantsDataTest {
         val monstera = findPlantById("monstera")!!
         val monsteraTarget = monstera.resolveTarget("vegetative")
         assertNull(monsteraTarget.stage)
-        assertEquals(150, monsteraTarget.minPpfd)
-        assertEquals(300, monsteraTarget.maxPpfd)
+        assertEquals(70, monsteraTarget.minPpfd)
+        assertEquals(150, monsteraTarget.maxPpfd)
+    }
+
+    private val allNeeds: Map<String, LightNeeds> =
+        PLANTS.associate { it.id to it.light } + CANNABIS_STAGES.associate { it.id to it.light }
+
+    @Test
+    fun dailyLightAlwaysFollowsFromPpfdAndHours() {
+        val targets = PLANTS.flatMap { plant ->
+            if (plant.hasStages) plant.stages.map { plant.resolveTarget(it.id) } else listOf(plant.resolveTarget(null))
+        }
+        assertEquals(17, targets.size)
+        targets.forEach { target ->
+            assertEquals(Math.round(target.minPpfd * target.hours * 0.0036).toInt(), target.minDli)
+            assertEquals(Math.round(target.maxPpfd * target.hours * 0.0036).toInt(), target.maxDli)
+        }
+        val cannabis = findPlantById("cannabis")!!
+        assertEquals(cannabis.stages.minOf { it.minDli }, cannabis.minDli)
+        assertEquals(cannabis.stages.maxOf { it.maxDli }, cannabis.maxDli)
+    }
+
+    @Test
+    fun everyFigureHasASourceOrAnExplicitMark() {
+        allNeeds.forEach { (id, needs) ->
+            listOf(needs.min, needs.max, needs.hours).forEach { figure ->
+                if (figure.type == SourceType.NONE) {
+                    assertNull(id, figure.url)
+                } else {
+                    assertTrue(id, figure.url!!.startsWith("https://"))
+                }
+            }
+        }
+        val unsourced = allNeeds.filterKeys { it != "cannabis" }.flatMap { (id, needs) ->
+            listOfNotNull(
+                "$id min".takeIf { needs.min.type == SourceType.NONE },
+                "$id max".takeIf { needs.max.type == SourceType.NONE },
+                "$id hours".takeIf { needs.hours.type == SourceType.NONE },
+            )
+        }
+        assertEquals(
+            setOf(
+                "zamiokulkas min", "zamiokulkas max", "mother min",
+                "early_flowering min", "early_flowering max",
+                "late_flowering min", "late_flowering max",
+            ),
+            unsourced.toSet(),
+        )
+    }
+
+    @Test
+    fun theRangesAreTheSourcedOnes() {
+        val expected = mapOf(
+            "monstera" to (70 to 150), "fikus_sprezysty" to (70 to 150), "fikus_lirolistny" to (70 to 150),
+            "epipremnum" to (40 to 150), "filodendron" to (40 to 150), "zielistka" to (40 to 150),
+            "sansewieria" to (40 to 150), "skrzydlokwiat" to (40 to 150), "kalatea" to (30 to 150),
+            "aloes" to (150 to 370), "zamiokulkas" to (50 to 150), "seedling" to (100 to 250),
+            "clone" to (150 to 250), "vegetative" to (300 to 600), "mother" to (250 to 400),
+            "early_flowering" to (600 to 850), "late_flowering" to (700 to 950), "cannabis" to (100 to 950),
+        )
+        assertEquals(expected, allNeeds.mapValues { it.value.min.value to it.value.max.value })
+    }
+
+    @Test
+    fun categoriesFollowTheRanges() {
+        fun of(category: PlantCategory) = PLANTS.filter { it.category == category }.map { it.id }.toSet()
+
+        assertEquals(setOf("cannabis"), of(PlantCategory.CANNABIS))
+        assertEquals(setOf("monstera", "fikus_sprezysty", "fikus_lirolistny"), of(PlantCategory.MEDIUM_LIGHT))
+        assertEquals(setOf("aloes"), of(PlantCategory.HIGH_LIGHT))
+        assertEquals(
+            setOf(
+                "epipremnum", "filodendron", "zielistka", "sansewieria",
+                "zamiokulkas", "skrzydlokwiat", "kalatea",
+            ),
+            of(PlantCategory.LOW_LIGHT),
+        )
+    }
+
+    @Test
+    fun everyPlantSaysWhatItDoesToCatsAndDogs() {
+        val expected = PLANTS.associate { it.id to ToxicityLevel.TOXIC } + mapOf(
+            "kalatea" to ToxicityLevel.NOT_TOXIC,
+            "zielistka" to ToxicityLevel.NOT_TOXIC,
+            "zamiokulkas" to ToxicityLevel.UNKNOWN,
+        )
+        PLANTS.forEach { plant ->
+            assertEquals(plant.id, expected[plant.id], plant.toxicity.cats)
+            assertEquals(plant.id, expected[plant.id], plant.toxicity.dogs)
+            assertEquals(plant.id, plant.toxicity.cats == ToxicityLevel.UNKNOWN, plant.toxicity.sourceUrl == null)
+        }
+        assertTrue("haworsja nie" in findPlantById("aloes")!!.toxicity.note!!)
     }
 }

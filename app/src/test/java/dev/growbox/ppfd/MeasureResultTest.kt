@@ -50,16 +50,15 @@ class MeasureResultTest {
             "Teraz światła jest w sam raz",
             "Na razie nic nie zmieniaj. Sprawdź też o innej porze dnia.",
         )
-        assertAnswer(
-            judge(350),
-            "Teraz trochę za jasno dla tej rośliny",
-            "Odsuń ją trochę od okna i zmierz jeszcze raz.",
-        )
-        assertAnswer(
-            judge(900),
-            "Teraz za jasno dla tej rośliny",
-            "Odsuń ją trochę od okna i zmierz jeszcze raz.",
-        )
+        listOf(judge(301), judge(350), judge(900)).forEach {
+            assertAnswer(
+                it,
+                "Teraz światła jest pod dostatkiem",
+                "Nie musisz jej przestawiać. Odsuń ją od okna, jeśli liście bledną lub brązowieją.",
+            )
+            assertEquals(ResultTone.GOOD, it.tone)
+            assertTrue(it.marker!! > 2 / 3f)
+        }
         assertEquals(listOf("Szacunek. Dotyczy tej chwili, nie całego dnia."), judge(200).notes)
     }
 
@@ -76,12 +75,11 @@ class MeasureResultTest {
             "Światła jest w sam raz",
             "Zostaw lampę tam, gdzie jest, i świeć 12 h na dobę.",
         )
-        assertAnswer(
-            judge(350, LightMode.LAMP),
-            "Trochę za jasno dla tej rośliny",
-            "Odsuń lampę od rośliny i zmierz jeszcze raz.",
-        )
-        assertEquals("Za jasno dla tej rośliny", judge(900, LightMode.LAMP).headline)
+        listOf(judge(350, LightMode.LAMP), judge(900, LightMode.LAMP)).forEach {
+            assertAnswer(it, "Światła jest więcej, niż potrzeba", "Możesz odsunąć lampę albo ją przyciemnić.")
+            assertEquals(ResultTone.GOOD, it.tone)
+            assertTrue(it.marker!! > 2 / 3f)
+        }
         assertEquals(
             listOf("Szacunek z czujnika telefonu, dla miejsca pomiaru."),
             judge(200, LightMode.LAMP).notes,
@@ -117,10 +115,10 @@ class MeasureResultTest {
     @Test
     fun atTheSensorMaximumOnlyAClearlyBrightReadingIsJudged() {
         val bright = judge(400, saturated = true)
-        assertEquals("Teraz za jasno dla tej rośliny", bright.headline)
-        assertEquals(ResultTone.BAD, bright.tone)
+        assertEquals("Teraz światła jest pod dostatkiem", bright.headline)
+        assertEquals(ResultTone.GOOD, bright.tone)
         assertTrue("Czujnik jest na maksimum, światła może być dużo więcej." in bright.notes)
-        assertEquals("Za jasno dla tej rośliny", judge(400, LightMode.LAMP, saturated = true).headline)
+        assertEquals("Światła jest więcej, niż potrzeba", judge(400, LightMode.LAMP, saturated = true).headline)
 
         val unknown = judge(200, saturated = true)
         assertAnswer(
