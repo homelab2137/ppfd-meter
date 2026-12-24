@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -164,14 +165,16 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         val hours = photoperiod.hours(target.hours)
         val snackbarHostState = remember { SnackbarHostState() }
         val scope = rememberCoroutineScope()
+        // Keeps each tab's filter, search text and scroll position while it is not on screen.
+        val tabStates = rememberSaveableStateHolder()
 
         val detailPlant = detailPlantId?.let(::findPlantById)
         if (detailPlant != null) {
-            BackHandler { detailPlantId = null }
+            BackHandler { closeDetail() }
             PlantDetailScreen(
                 plant = detailPlant,
                 initialStageId = if (detailPlant.id == plant.id) selectedStageId else null,
-                onBack = { detailPlantId = null },
+                onBack = ::closeDetail,
                 onApplyForMeter = { chosen, stage ->
                     selectPlant(chosen, stage)
                     detailPlantId = null
@@ -191,7 +194,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             val contentModifier = Modifier.padding(innerPadding)
             when (currentTab) {
                 AppTab.METER -> if (pickerOpen) {
-                    BackHandler { pickerOpen = false }
+                    BackHandler { closePicker() }
                     PlantPickerScreen(
                         activePlantId = plant.id,
                         recents = parseRecents(recentPlants),
@@ -202,7 +205,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                         onSelectMode = ::selectMode,
                         onSelectLamp = ::selectLamp,
                         onSelect = { selectPlant(it, null) },
-                        onClose = { pickerOpen = false },
+                        onClose = ::closePicker,
                         modifier = contentModifier,
                     )
                 } else {
@@ -210,95 +213,109 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                         cancelWaiting()
                         helpRequested = false
                     }
-                    MeterScreen(
-                        state = MeterState(
-                            plant = plant,
-                            target = target,
-                            hasSensor = hasSensor,
-                            measurement = measurement,
-                            longWait = longWait,
-                            canShowNow = canShowNow,
-                            calibrationInvalid = calibration == Calibration.Invalid,
-                            mode = light.mode,
-                            lightSource = lightSource,
-                            lamps = lamps,
-                            hours = hours,
-                            autoHours = photoperiod.auto,
-                            showInstructions = !introSeen || helpRequested,
-                            detailsOpen = detailsOpen,
-                        ),
-                        actions = MeterActions(
-                            onMeasure = ::startMeasuring,
-                            onCancel = ::cancelWaiting,
-                            onShowNow = ::showNow,
-                            onShowInstructions = {
-                                cancelWaiting()
-                                measurement = Measurement.Idle
-                                helpRequested = true
-                            },
-                            onToggleDetails = { detailsOpen = !detailsOpen },
-                            onSelectStage = ::selectStage,
-                            onSelectHours = ::changeHours,
-                            onUseAutoHours = ::useAutoHours,
-                            onSelectMode = ::selectMode,
-                            onSelectLamp = ::selectLamp,
-                            onChangePlant = ::openPicker,
-                            onNextPlant = ::openPicker,
-                            onOpenPlantDetail = {
-                                cancelWaiting()
-                                detailPlantId = plant.id
-                            },
-                            onOpenPlants = { openTab(AppTab.PLANTS) },
-                            onOpenCalibration = {
-                                advancedOpen = true
-                                openTab(AppTab.SETTINGS)
-                            },
-                        ),
-                        modifier = contentModifier,
-                    )
+                    tabStates.SaveableStateProvider(AppTab.METER.name) {
+                        MeterScreen(
+                            state = MeterState(
+                                plant = plant,
+                                target = target,
+                                hasSensor = hasSensor,
+                                measurement = measurement,
+                                longWait = longWait,
+                                canShowNow = canShowNow,
+                                calibrationInvalid = calibration == Calibration.Invalid,
+                                mode = light.mode,
+                                lightSource = lightSource,
+                                lamps = lamps,
+                                hours = hours,
+                                autoHours = photoperiod.auto,
+                                showInstructions = !introSeen || helpRequested,
+                                detailsOpen = detailsOpen,
+                            ),
+                            actions = MeterActions(
+                                onMeasure = ::startMeasuring,
+                                onCancel = ::cancelWaiting,
+                                onShowNow = ::showNow,
+                                onShowInstructions = {
+                                    cancelWaiting()
+                                    measurement = Measurement.Idle
+                                    helpRequested = true
+                                },
+                                onToggleDetails = { detailsOpen = !detailsOpen },
+                                onSelectStage = ::selectStage,
+                                onSelectHours = ::changeHours,
+                                onUseAutoHours = ::useAutoHours,
+                                onSelectMode = ::selectMode,
+                                onSelectLamp = ::selectLamp,
+                                onChangePlant = ::openPicker,
+                                onNextPlant = ::openPicker,
+                                onOpenPlantDetail = {
+                                    cancelWaiting()
+                                    detailPlantId = plant.id
+                                },
+                                onOpenPlants = { openTab(AppTab.PLANTS) },
+                                onOpenCalibration = {
+                                    advancedOpen = true
+                                    // Opened for the calibration, so it starts from the top.
+                                    tabStates.removeState(AppTab.SETTINGS.name)
+                                    openTab(AppTab.SETTINGS)
+                                },
+                            ),
+                            modifier = contentModifier,
+                        )
+                    }
                 }
 
-                AppTab.PLANTS -> PlantListScreen(
-                    activePlantId = plant.id,
-                    activeStageId = selectedStageId,
-                    onOpenDetail = { detailPlantId = it.id },
-                    onSelectStageForMeter = ::selectPlant,
-                    modifier = contentModifier,
-                )
-
-                AppTab.SETTINGS -> SettingsScreen(
-                    themeMode = themeMode,
-                    light = light,
-                    calibration = calibration,
-                    hours = hours,
-                    autoHours = photoperiod.auto,
-                    lux = shownLux,
-                    hasSensor = hasSensor,
-                    advancedOpen = advancedOpen,
-                    onToggleAdvanced = { advancedOpen = !advancedOpen },
-                    onSelectTheme = { mode ->
-                        themeMode = mode
-                        prefs.edit().putString("theme_mode", mode.key).apply()
-                    },
-                    onSelectMode = ::selectMode,
-                    onSelectLamp = ::selectLamp,
-                    onSetWindowCalibrated = { on -> applyLight(light.copy(windowCalibrated = on)) },
-                    onMoveCalibrationToWindow = ::moveCalibrationToWindow,
-                    onChangeHours = ::changeHours,
-                    onUseAutoHours = ::useAutoHours,
-                    onCheckCalibration = { reference ->
-                        checkCalibration(
-                            referencePpfd = reference,
-                            reading = reading,
-                            nowMs = SystemClock.elapsedRealtime(),
-                            maximumRange = sensorRange.maximum,
+                AppTab.PLANTS -> {
+                    BackHandler { openTab(AppTab.METER) }
+                    tabStates.SaveableStateProvider(AppTab.PLANTS.name) {
+                        PlantListScreen(
+                            activePlantId = plant.id,
+                            activeStageId = selectedStageId,
+                            onOpenDetail = { detailPlantId = it.id },
+                            onSelectStageForMeter = ::selectPlant,
+                            modifier = contentModifier,
                         )
-                    },
-                    onSaveCalibration = ::saveCalibration,
-                    onResetCalibration = ::resetCalibration,
-                    onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
-                    modifier = contentModifier,
-                )
+                    }
+                }
+
+                AppTab.SETTINGS -> {
+                    BackHandler { openTab(AppTab.METER) }
+                    tabStates.SaveableStateProvider(AppTab.SETTINGS.name) {
+                        SettingsScreen(
+                            themeMode = themeMode,
+                            light = light,
+                            calibration = calibration,
+                            hours = hours,
+                            autoHours = photoperiod.auto,
+                            lux = shownLux,
+                            hasSensor = hasSensor,
+                            advancedOpen = advancedOpen,
+                            onToggleAdvanced = { advancedOpen = !advancedOpen },
+                            onSelectTheme = { mode ->
+                                themeMode = mode
+                                prefs.edit().putString("theme_mode", mode.key).apply()
+                            },
+                            onSelectMode = ::selectMode,
+                            onSelectLamp = ::selectLamp,
+                            onSetWindowCalibrated = { on -> applyLight(light.copy(windowCalibrated = on)) },
+                            onMoveCalibrationToWindow = ::moveCalibrationToWindow,
+                            onChangeHours = ::changeHours,
+                            onUseAutoHours = ::useAutoHours,
+                            onCheckCalibration = { reference ->
+                                checkCalibration(
+                                    referencePpfd = reference,
+                                    reading = reading,
+                                    nowMs = SystemClock.elapsedRealtime(),
+                                    maximumRange = sensorRange.maximum,
+                                )
+                            },
+                            onSaveCalibration = ::saveCalibration,
+                            onResetCalibration = ::resetCalibration,
+                            onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                            modifier = contentModifier,
+                        )
+                    }
+                }
             }
         }
     }
@@ -310,6 +327,17 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             helpRequested = false
         }
         currentTab = tab
+        if (tab == AppTab.METER) dropOldResult()
+    }
+
+    private fun closeDetail() {
+        detailPlantId = null
+        dropOldResult()
+    }
+
+    private fun closePicker() {
+        pickerOpen = false
+        dropOldResult()
     }
 
     private fun openPicker() {

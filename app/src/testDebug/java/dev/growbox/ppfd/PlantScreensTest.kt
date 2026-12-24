@@ -104,6 +104,19 @@ class PlantScreensTest {
     }
 
     @Test
+    fun anEmptySearchCanBeClearedTogetherWithTheFilters() {
+        list()
+        compose.onNodeWithText("Mało światła").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("zzzz")
+
+        compose.onNodeWithText("Wyczyść wyszukiwanie").performClick()
+
+        absent("zzzz")
+        compose.onNodeWithText("✓ Wszystkie").assertIsDisplayed()
+        compose.onNodeWithText("Monstera").assertIsDisplayed()
+    }
+
+    @Test
     fun categoryChipFiltersAndTogglesOff() {
         list()
 

@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,8 +59,8 @@ fun PlantListScreen(
 ) {
     val cs = MaterialTheme.colorScheme
     val semantic = LocalBotanicalColors.current
-    var query by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf<PlantCategory?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf<PlantCategory?>(null) }
 
     val filtered = remember(query, selectedCategory) { findPlants(query, selectedCategory) }
 
@@ -109,6 +110,10 @@ fun PlantListScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = cs.onSurfaceVariant,
                         )
+                        ClearSearchButton {
+                            query = ""
+                            selectedCategory = null
+                        }
                     }
                 }
             }
