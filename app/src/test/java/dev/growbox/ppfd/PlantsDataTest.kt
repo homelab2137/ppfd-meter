@@ -245,7 +245,8 @@ class PlantsDataTest {
         assertEquals(listOf("fiolek_afrykanski"), ids("sępolia"))
         assertEquals(listOf("chamedora"), ids("palma koralowa"))
         assertEquals(listOf("aloes"), ids("haworsja"))
-        listOf("chińska zieleń", "flamingowy kwiat", "pieprzówka").forEach { assertTrue(it, ids(it).isEmpty()) }
+        listOf("chińska zieleń", "flamingowy kwiat", "pieprzówka", "palma salonowa", "paproć domowa")
+            .forEach { assertTrue(it, ids(it).isEmpty()) }
     }
 
     @Test
