@@ -55,7 +55,8 @@ class MainActivityTest {
         }
     }
 
-    private fun launch() {
+    private fun launch(withSensor: Boolean = true) {
+        if (withSensor) addSensor()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         compose.waitForIdle()
     }
@@ -81,12 +82,37 @@ class MainActivityTest {
         compose.waitForIdle()
     }
 
+    /** Waits out one measurement of a steady light. */
+    private fun measured(lux: Float = 10_000f) {
+        launch()
+        emit(lux)
+        tap("Mierz")
+        pass(2_500)
+    }
+
+    private fun back() {
+        scenario!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
+    /** The care guide is reached from the numbers under a result. */
+    private fun openGuide() {
+        if (compose.onAllNodesWithText("Jak dbać o tę roślinę").fetchSemanticsNodes().isEmpty()) {
+            tap("Mierz")
+            emit(10_000f)
+            pass(2_500)
+            tap("Szczegóły: liczby")
+        }
+        text("Jak dbać o tę roślinę").performClick()
+        compose.waitForIdle()
+    }
+
     @Test
     fun freshInstallOpensInWindowMode() {
         launch()
 
-        compose.onNodeWithText("Okno").assertIsSelected()
-        text("Monstera deliciosa").assertIsDisplayed()
+        compose.onNodeWithText("✓ Okno").assertIsSelected()
+        compose.onNodeWithText("Monstera").assertIsDisplayed()
         absent("Fotoperiod")
         assertEquals("window", prefs.getString("light_mode", null))
         assertTrue(prefs.getBoolean("auto_hours", false))
@@ -98,9 +124,9 @@ class MainActivityTest {
         prefs.edit().putInt("plant", 1).commit()
         launch()
 
-        compose.onNodeWithText("Okno").assertIsSelected()
+        compose.onNodeWithText("✓ Okno").assertIsSelected()
         // The old plant index still picks the second plant.
-        text("Epipremnum aureum").assertIsDisplayed()
+        compose.onNodeWithText("Epipremnum (pothos)").assertIsDisplayed()
         assertEquals("window", prefs.getString("light_mode", null))
     }
 
@@ -109,7 +135,7 @@ class MainActivityTest {
         prefs.edit().putInt("plant", 99).commit()
         launch()
 
-        text("Monstera deliciosa").assertIsDisplayed()
+        compose.onNodeWithText("Monstera").assertIsDisplayed()
     }
 
     @Test
@@ -117,11 +143,11 @@ class MainActivityTest {
         prefs.edit().putInt("light", 0).putInt("hours", 16).commit()
         launch()
 
-        compose.onNodeWithText("Lampa").assertIsSelected()
-        compose.onNodeWithText("Biała LED").assertIsSelected()
+        compose.onNodeWithText("✓ Lampa").assertIsSelected()
+        compose.onNodeWithText("✓ Biała LED").assertIsSelected()
         // Hours that differed from the plant's were chosen by hand.
-        compose.onNodeWithText("16 h").assertIsDisplayed()
-        compose.onNodeWithText("ręcznie").assertIsDisplayed()
+        text("Lampa świeci 16 h na dobę").assertIsDisplayed()
+        text("Ustawione ręcznie").assertIsDisplayed()
         assertFalse(prefs.contains("light"))
         assertFalse(prefs.getBoolean("auto_hours", true))
     }
@@ -131,7 +157,7 @@ class MainActivityTest {
         prefs.edit().putInt("light", 4).putFloat("custom", 0.02f).commit()
         launch()
 
-        compose.onNodeWithText("Własna kalibracja").assertIsSelected()
+        compose.onNodeWithText("✓ Własna kalibracja").assertIsSelected()
     }
 
     @Test
@@ -139,7 +165,7 @@ class MainActivityTest {
         prefs.edit().putString("plant_id", "sansewieria").commit()
         launch()
 
-        text("Dracaena trifasciata").assertIsDisplayed()
+        compose.onNodeWithText("Sansewieria").assertIsDisplayed()
     }
 
     @Test
@@ -147,7 +173,7 @@ class MainActivityTest {
         prefs.edit().putString("plant_id", "gone").putString("stage_id", "gone").commit()
         launch()
 
-        text("Monstera deliciosa").assertIsDisplayed()
+        compose.onNodeWithText("Monstera").assertIsDisplayed()
     }
 
     @Test
@@ -171,7 +197,7 @@ class MainActivityTest {
         launch()
         tap("Lampa")
         tap("Świetlówka")
-        tap("Fotoperiod")
+        text("Lampa świeci").performClick()
         tap("18 h")
 
         assertEquals("lamp", prefs.getString("light_mode", null))
@@ -179,7 +205,6 @@ class MainActivityTest {
         assertEquals(18, prefs.getInt("hours", 0))
         assertFalse(prefs.getBoolean("auto_hours", true))
 
-        tap("Fotoperiod")
         tap("Auto")
         assertEquals(12, prefs.getInt("hours", 0))
         assertTrue(prefs.getBoolean("auto_hours", false))
@@ -203,12 +228,12 @@ class MainActivityTest {
     @Test
     fun aPlantGuideCanBeClosedOrAppliedToTheMeter() {
         launch()
-        tap("Pełny poradnik pielęgnacji")
+        openGuide()
         compose.onNodeWithContentDescription("Wstecz").performClick()
         compose.waitForIdle()
         text("Światło roślin").assertIsDisplayed()
 
-        tap("Pełny poradnik pielęgnacji")
+        openGuide()
         scenario!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         text("Światło roślin").assertIsDisplayed()
@@ -217,55 +242,230 @@ class MainActivityTest {
         tap("Sansewieria")
         tap("Mierz światło dla tej rośliny")
 
-        text("Dracaena trifasciata").assertIsDisplayed()
+        compose.onNodeWithText("Sansewieria").assertIsDisplayed()
         assertEquals("sansewieria", prefs.getString("plant_id", null))
     }
 
     @Test
-    fun liveReadingCanBeHeldAndResumed() {
-        addSensor()
+    fun instructionsShowOnceAndCanBeAskedForAgain() {
         launch()
-        emit(10_000f)
-        compose.onNodeWithText("185").assertIsDisplayed()
+        text("Skąd pada światło?").assertIsDisplayed()
+        tap("Mierz")
+        tap("Anuluj")
 
-        tap("Zatrzymaj")
-        emit(20_000f)
-        pass(1_500)
-        compose.onNodeWithText("185").assertIsDisplayed()
-
-        tap("Wznów")
-        compose.onNodeWithText("370").assertIsDisplayed()
+        absent("Skąd pada światło?")
+        assertTrue(prefs.getBoolean("intro_seen", false))
+        tap("Jak mierzyć")
+        text("Skąd pada światło?").assertIsDisplayed()
+        back()
+        absent("Skąd pada światło?")
     }
 
     @Test
-    fun leavingTheAppForgetsTheReading() {
-        addSensor()
+    fun aValueThatWasSteadyBeforeTheTapIsNotTaken() {
         launch()
         emit(10_000f)
+        pass(5_000)
 
-        scenario!!.moveToState(Lifecycle.State.STARTED)
+        tap("Mierz")
+        pass(1_000)
+        text("Czekam na stabilny odczyt").assertIsDisplayed()
+        pass(1_500)
+        text("Teraz światła jest w sam raz").assertIsDisplayed()
+    }
+
+    @Test
+    fun liftingThePhoneDoesNotChangeTheAnswer() {
+        measured()
+
+        emit(100f)
+        pass(5_000)
+
+        text("Teraz światła jest w sam raz").assertIsDisplayed()
+        tap("Zmierz jeszcze raz")
+        pass(2_500)
+        text("Teraz za ciemno dla tej rośliny").assertIsDisplayed()
+    }
+
+    @Test
+    fun anUnsteadyLightOffersTheCurrentReadingAfterAWhile() {
+        launch()
+        tap("Mierz")
+        absent("Pokaż odczyt teraz")
+        repeat(18) {
+            emit(if (it % 2 == 0) 2_000f else 20_000f)
+            pass(500)
+        }
+
+        text("Światło się zmienia.").assertIsDisplayed()
+        tap("Pokaż odczyt teraz")
+
+        text("Odczyt zatrzymany, zanim się ustalił.").assertIsDisplayed()
+    }
+
+    @Test
+    fun anotherPlantStartsOverAndTheLastOneIsListed() {
+        measured()
+
+        tap("Następna roślina")
+        text("Która roślina?").assertIsDisplayed()
+        text("Ostatnio mierzone").assertIsDisplayed()
+        text("przed chwilą").assertIsDisplayed()
+        // Closing keeps the answer that was on screen.
+        tap("Zamknij")
+        text("Teraz światła jest w sam raz").assertIsDisplayed()
+
+        tap("Następna roślina")
+        text("Dracaena trifasciata").performClick()
+
+        compose.onNodeWithText("Sansewieria").assertIsDisplayed()
+        absent("Teraz")
+        compose.onNodeWithText("Mierz").assertIsDisplayed()
+        assertEquals("sansewieria", prefs.getString("plant_id", null))
+    }
+
+    @Test
+    fun thePickerCanSwitchBetweenWindowAndLamp() {
+        measured()
+
+        tap("Następna roślina")
+        tap("Zmień na lampę")
+        tap("Świetlówka")
+        tap("Zmień na okno")
+        back()
+
+        // A window answer is not kept once the light was changed.
+        absent("Teraz światła")
+        text("Przy oknie").assertIsDisplayed()
+        assertEquals("fluorescent", prefs.getString("lamp", null))
+    }
+
+    @Test
+    fun lampTypeAndHoursRecalculateTheHeldReading() {
+        prefs.edit().putString("light_mode", "lamp").commit()
+        measured()
+        text("Światła jest w sam raz").assertIsDisplayed()
+
+        text("Lampa świeci").performClick()
+        tap("10 h")
+        text("Trochę za ciemno dla tej rośliny").assertIsDisplayed()
+        tap("Auto")
+        text("Światła jest w sam raz").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCannabisStageRecalculatesTheHeldReading() {
+        prefs.edit().putString("plant_id", "cannabis").putString("stage_id", "seedling").commit()
+        measured()
+        text("światła jest w sam raz").assertIsDisplayed()
+
+        tap("Wcz. kwitnienie")
+        text("za ciemno dla tej rośliny").assertIsDisplayed()
+    }
+
+    @Test
+    fun rotationAndOtherTabsKeepTheAnswer() {
+        measured()
+        tap("Szczegóły: liczby")
+
+        tap("Ustawienia")
+        tap("Ciemny")
+        tap("Pomiar")
+        scenario!!.recreate()
+        compose.waitForIdle()
+
+        text("Teraz światła jest w sam raz").assertIsDisplayed()
+        text("185 µmol/m²/s").assertIsDisplayed()
+    }
+
+    @Test
+    fun rotationKeepsAMeasurementGoing() {
+        launch()
+        tap("Mierz")
+
+        scenario!!.recreate()
+        compose.waitForIdle()
+        text("Czekam na stabilny odczyt").assertIsDisplayed()
+        emit(10_000f)
+        pass(2_500)
+
+        text("Teraz światła jest w sam raz").assertIsDisplayed()
+    }
+
+    @Test
+    fun leavingTheAppStopsAMeasurement() {
+        launch()
+        tap("Mierz")
+
+        scenario!!.moveToState(Lifecycle.State.CREATED)
         scenario!!.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
 
-        text("-- lx").assertIsDisplayed()
+        absent("Czekam na stabilny odczyt")
+        compose.onNodeWithText("Mierz").assertIsDisplayed()
+    }
+
+    @Test
+    fun switchingTabsStopsAMeasurement() {
+        launch()
+        tap("Mierz")
+
+        tap("Ustawienia")
+        tap("Pomiar")
+
+        absent("Czekam na stabilny odczyt")
+    }
+
+    @Test
+    fun aShortAbsenceKeepsTheAnswerAndALongOneDropsIt() {
+        measured()
+
+        scenario!!.moveToState(Lifecycle.State.CREATED)
+        pass(60_000)
+        scenario!!.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        text("Teraz światła jest w sam raz").assertIsDisplayed()
+
+        scenario!!.moveToState(Lifecycle.State.CREATED)
+        pass(11 * 60_000)
+        scenario!!.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        absent("Teraz światła")
+        compose.onNodeWithText("Mierz").assertIsDisplayed()
     }
 
     @Test
     fun aReadingAtTheSensorMaximumIsFlagged() {
-        addSensor()
-        launch()
-        emit(50_000f)
+        measured(50_000f)
 
         text("Czujnik jest na maksimum").assertIsDisplayed()
     }
 
     @Test
+    fun theNoSensorScreenLeadsToThePlantGuide() {
+        launch(withSensor = false)
+        tap("Otwórz opisy roślin")
+
+        text("Sansewieria").assertExists()
+    }
+
+    @Test
+    fun aBrokenCalibrationOpensTheAdvancedSettings() {
+        prefs.edit().putFloat("custom", -1f).commit()
+        launch()
+        text("Zapisana kalibracja jest błędna").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Usuń kalibrację").assertExists()
+    }
+
+    @Test
     fun calibrationIsSavedUsedAndRemoved() {
-        addSensor()
         launch()
         emit(10_000f)
         pass(2_500)
         tap("Ustawienia")
+        text("Zaawansowane").performClick()
         compose.onNodeWithText("Wzorzec PPFD").performTextInput("200")
         tap("Kalibruj")
         tap("Zapisz")
@@ -275,7 +475,10 @@ class MainActivityTest {
         assertTrue(prefs.getBoolean("window_calibrated", false))
         compose.onNodeWithText("Zapisano kalibrację").assertIsDisplayed()
         tap("Pomiar")
-        text("Okno (kalibracja)").assertIsDisplayed()
+        tap("Mierz")
+        pass(2_500)
+        tap("Szczegóły: liczby")
+        text("200 µmol/m²/s").assertIsDisplayed()
 
         tap("Ustawienia")
         tap("Usuń kalibrację")
@@ -290,6 +493,7 @@ class MainActivityTest {
         prefs.edit().putFloat("custom", 0.02f).commit()
         launch()
         tap("Ustawienia")
+        text("Zaawansowane").performClick()
         tap("To kalibracja z okna")
 
         assertEquals("window", prefs.getString("custom_for", null))

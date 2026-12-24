@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.Plant
+import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
 import dev.growbox.ppfd.ui.components.BotanicalCard
@@ -84,14 +85,14 @@ fun PlantDetailScreen(
                         Text(
                             text = plant.name,
                             style = MaterialTheme.typography.titleLarge,
-                            maxLines = 1,
+                            maxLines = if (isLargeFont()) 2 else 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = plant.latin,
                             style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
                             color = cs.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = if (isLargeFont()) 2 else 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }

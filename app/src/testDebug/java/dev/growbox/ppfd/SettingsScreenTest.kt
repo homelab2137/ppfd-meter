@@ -7,7 +7,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -46,6 +45,7 @@ class SettingsScreenTest {
         hasSensor: Boolean = true,
         hours: Int = 12,
         check: CalibrationCheck = ready,
+        advanced: Boolean = true,
     ) = compose.setContent {
         PpfdMeterTheme(ThemeMode.LIGHT) {
             SettingsScreen(
@@ -56,13 +56,15 @@ class SettingsScreenTest {
                 autoHours = true,
                 lux = lux,
                 hasSensor = hasSensor,
+                advancedOpen = advanced,
+                onToggleAdvanced = { events += "advanced" },
                 onSelectTheme = { events += "theme ${it.key}" },
                 onSelectMode = { events += "mode ${it.key}" },
                 onSelectLamp = { events += "lamp $it" },
                 onSetWindowCalibrated = { events += "windowCalibrated $it" },
                 onMoveCalibrationToWindow = { events += "move" },
                 onChangeHours = { events += "hours $it" },
-                onToggleAutoHours = { events += "auto $it" },
+                onUseAutoHours = { events += "auto" },
                 onCheckCalibration = { events += "check $it"; check },
                 onSaveCalibration = { events += "save $it" },
                 onResetCalibration = { events += "reset" },
@@ -198,17 +200,19 @@ class SettingsScreenTest {
         show()
 
         compose.onNodeWithText("Ciemny").performClick()
+        compose.onNodeWithText("Zmień godziny").performClick()
         compose.onNodeWithText("18 h").performClick()
         compose.onNodeWithText("+").performClick()
         compose.onNodeWithText("−").performClick()
-        compose.onNode(isToggleable()).performClick()
+        compose.onNodeWithText("✓ Auto").performClick()
 
-        assertEquals(listOf("theme dark", "hours 18", "hours 13", "hours 11", "auto false"), events)
+        assertEquals(listOf("theme dark", "hours 18", "hours 13", "hours 11", "auto"), events)
     }
 
     @Test
     fun hourButtonsStopAtTheLimits() {
         show(hours = 24)
+        compose.onNodeWithText("Zmień godziny").performClick()
 
         compose.onNodeWithText("+").assertIsNotEnabled()
     }
@@ -230,5 +234,18 @@ class SettingsScreenTest {
         text("-- lx").assertIsDisplayed()
         compose.onNodeWithText("--").assertIsDisplayed()
         text("Brak kalibracji.").assertIsDisplayed()
+    }
+
+    @Test
+    fun calibrationAndFactorsStayCollapsedUntilAskedFor() {
+        show(advanced = false)
+
+        text("Dopasowane do rośliny: 12 h na dobę.").assertIsDisplayed()
+        text("Wynik to szacunek").assertIsDisplayed()
+        absent("Kalibruj")
+        absent("0.0185")
+        text("Zaawansowane").performClick()
+
+        assertEquals(listOf("advanced"), events)
     }
 }

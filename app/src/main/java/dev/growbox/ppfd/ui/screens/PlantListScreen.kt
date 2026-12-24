@@ -1,7 +1,6 @@
 package dev.growbox.ppfd.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,24 +17,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +36,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.PLANTS
@@ -55,6 +44,7 @@ import dev.growbox.ppfd.PlantCategory
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.BotanicalCard
 import dev.growbox.ppfd.ui.components.MiniRangeBar
+import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -71,18 +61,7 @@ fun PlantListScreen(
     var query by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<PlantCategory?>(null) }
 
-    val filtered = remember(query, selectedCategory) {
-        val q = query.trim().lowercase()
-        PLANTS.filter { plant ->
-            val categoryMatch = selectedCategory == null || plant.category == selectedCategory
-            val queryMatch = q.isEmpty() ||
-                plant.name.lowercase().contains(q) ||
-                plant.latin.lowercase().contains(q) ||
-                plant.summary.lowercase().contains(q) ||
-                plant.stages.any { it.name.lowercase().contains(q) || it.shortLabel.lowercase().contains(q) }
-            categoryMatch && queryMatch
-        }
-    }
+    val filtered = remember(query, selectedCategory) { findPlants(query, selectedCategory) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -108,65 +87,7 @@ fun PlantListScreen(
                     )
                 }
 
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = {
-                        Text(
-                            text = "Szukaj rośliny, fazy lub nazwy łacińskiej...",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
-                            contentDescription = null,
-                            tint = cs.onSurfaceVariant,
-                        )
-                    },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) {
-                                Icon(
-                                    imageVector = Icons.Filled.Clear,
-                                    contentDescription = "Wyczyść",
-                                )
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = cs.surface,
-                        unfocusedContainerColor = cs.surface,
-                        unfocusedBorderColor = semantic.cardBorder,
-                    ),
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilterChip(
-                        selected = selectedCategory == null,
-                        onClick = { selectedCategory = null },
-                        label = { Text("Wszystkie") },
-                        shape = RoundedCornerShape(12.dp),
-                    )
-                    PlantCategory.entries.forEach { cat ->
-                        FilterChip(
-                            selected = selectedCategory == cat,
-                            onClick = {
-                                selectedCategory = if (selectedCategory == cat) null else cat
-                            },
-                            label = { Text(cat.label) },
-                            shape = RoundedCornerShape(12.dp),
-                        )
-                    }
-                }
+                PlantSearch(query, { query = it }, selectedCategory, { selectedCategory = it })
             }
         }
 
@@ -297,42 +218,40 @@ private fun MultiStagePlantCard(
         )
 
         Spacer(Modifier.height(10.dp))
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                plant.stages.forEach { stage ->
-                    val stageSelected = isActive && stage.id == activeStageId
-                    Surface(
-                        onClick = { onSelectStage(stage) },
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (stageSelected) cs.primary else cs.surfaceContainerLow,
-                        border = BorderStroke(
-                            1.dp,
-                            if (stageSelected) cs.primary else semantic.cardBorder,
-                        ),
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            plant.stages.forEach { stage ->
+                val stageSelected = isActive && stage.id == activeStageId
+                Surface(
+                    onClick = { onSelectStage(stage) },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (stageSelected) cs.primary else cs.surfaceContainerLow,
+                    border = BorderStroke(
+                        1.dp,
+                        if (stageSelected) cs.primary else semantic.cardBorder,
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            if (stageSelected) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = cs.onPrimary,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
-                            Text(
-                                text = "${stage.shortLabel} · ${stage.minPpfd}–${stage.maxPpfd}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (stageSelected) cs.onPrimary else cs.onSurface,
-                                fontWeight = if (stageSelected) FontWeight.Bold else FontWeight.Medium,
+                        if (stageSelected) {
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = cs.onPrimary,
+                                modifier = Modifier.size(14.dp),
                             )
                         }
+                        Text(
+                            text = "${stage.shortLabel} · ${stage.minPpfd}–${stage.maxPpfd}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (stageSelected) cs.onPrimary else cs.onSurface,
+                            fontWeight = if (stageSelected) FontWeight.Bold else FontWeight.Medium,
+                        )
                     }
                 }
             }
@@ -360,6 +279,7 @@ private fun MultiStagePlantCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SinglePlantCard(
     plant: Plant,
@@ -385,16 +305,11 @@ private fun SinglePlantCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = plant.name,
                         style = MaterialTheme.typography.titleMedium,
                         color = cs.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                     if (isActive) {
                         Surface(
@@ -454,7 +369,7 @@ private fun SinglePlantCard(
                 text = "DLI ${plant.minDli}–${plant.maxDli} mol/d · ${plant.hours} h · ${plant.summary}",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = if (isLargeFont()) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )

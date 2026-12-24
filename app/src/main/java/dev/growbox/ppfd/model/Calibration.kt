@@ -91,14 +91,12 @@ fun checkCalibration(
     reading: LiveReading,
     nowMs: Long,
     maximumRange: Float,
-    isFrozen: Boolean,
 ): CalibrationCheck {
     fun reject(message: String) = CalibrationCheck.Rejected(message)
 
     if (referencePpfd == null || !referencePpfd.isFinite() || referencePpfd <= 0.0) {
         return reject("Wpisz odczyt z miernika (liczbę większą od zera).")
     }
-    if (isFrozen) return reject("Odczyt jest wstrzymany. Wznów pomiar.")
     val latest = reading.latest() ?: return reject("Brak odczytu z czujnika. Poczekaj chwilę.")
     if (isSaturated(latest, maximumRange)) {
         return reject("Czujnik jest na maksimum. Zmniejsz ilość światła.")

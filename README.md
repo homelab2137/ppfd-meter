@@ -3,7 +3,7 @@
 Android app (Jetpack Compose / Material 3): phone light sensor -> PPFD estimate (and a daily light total, DLI, for lamps), plus a Polish horticultural care guide for common house plants and Cannabis growth stages (seedling, clone, vegetative, early flowering, late flowering/ripening, mother plant).
 
 ## Features
-- Live PPFD arc gauge with target range indicator, reading hold/freeze, DLI for lamps, and outdoor-readable light/dark themes.
+- Tap "Mierz", and the app waits for a steady reading and holds it, then answers in plain words first (too dark, about right or too bright for this plant, and what to do) on a dark/right/bright scale. Lux, PPFD and the daily light total for lamps are under "Szczegóły: liczby". Light and dark themes.
 - Plant catalog with search, category filters, and detailed Polish care guides.
 - Cannabis stage picker with horticultural PPFD/DLI targets (without CO₂), photoperiods (18/6, 12/12), autoflower guidance, lamp distance hints, and light-stress symptoms.
 - Window or lamp (white LED, fluorescent, HPS, metal halide) and calibration against a reference PAR/PPFD meter, used only for the kind of light it was made under. Sources for the conversion factors are in `model/LightSources.kt`.
