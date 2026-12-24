@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Solid background of the adaptive launcher icon, sampled from the chosen artwork. -->
+    <color name="ic_launcher_background">#FFCEECD4</color>
+</resources>
