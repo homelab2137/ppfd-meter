@@ -24,6 +24,7 @@ import androidx.core.content.edit
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,6 +32,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+
+/** A little over the time a long snackbar stays. */
+private const val SNACKBAR_LONG_MS = 11_000L
+
+/** Near the top of the catalogue, like Monstera, so a message at the bottom does not cover its card. */
+private const val POTHOS = "Epipremnum (pothos)"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = TALL_SCREEN)
@@ -41,6 +48,9 @@ class MyPlantsTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val prefs = context.getSharedPreferences("ppfd", Context.MODE_PRIVATE)
     private var scenario: ActivityScenario<MainActivity>? = null
+
+    @Before
+    fun readPages() = readAllPlantPages()
 
     @After
     fun close() {
@@ -119,6 +129,113 @@ class MyPlantsTest {
         press("Jedna sztuka więcej: Monstera")
         press("Wstecz")
         toggle("Monstera: 2 sztuki").assertIsDisplayed()
+    }
+
+    private fun openMine(vararg entries: String) {
+        own(*entries)
+        launch()
+        tap("Rośliny")
+    }
+
+    private fun remove(name: String) = press("Usuń z moich roślin: $name")
+
+    private fun owned() = stored().orEmpty().split(',').filter { it.isNotEmpty() }.toSet()
+
+    @Test
+    fun twoQuickRemovalsCanBothBeUndone() {
+        openMine("monstera:1", "epipremnum:1")
+        remove("Monstera")
+        remove(POTHOS)
+
+        shown("Usunięto: $POTHOS")
+        tap("Cofnij")
+        assertEquals(setOf("epipremnum:1"), owned())
+        shown("Usunięto: Monstera")
+        tap("Cofnij")
+        assertEquals(setOf("monstera:1", "epipremnum:1"), owned())
+        absent("Usunięto")
+    }
+
+    @Test
+    fun threeQuickRemovalsAreUndoneNewestFirstWithTheirCounts() {
+        openMine("monstera:2", "epipremnum:1", "filodendron:1")
+        press("Jedna sztuka mniej: Monstera")
+        remove("Monstera")
+        remove(POTHOS)
+        remove("Filodendron")
+        assertEquals("", stored())
+
+        for (name in listOf("Filodendron", POTHOS, "Monstera")) {
+            shown("Usunięto: $name")
+            tap("Cofnij")
+        }
+        assertEquals(setOf("monstera:1", "epipremnum:1", "filodendron:1"), owned())
+        absent("Usunięto")
+    }
+
+    @Test
+    fun anOlderRemovalIsOfferedOnceTheNewerMessageTimesOut() {
+        openMine("monstera:1", "epipremnum:1")
+        remove("Monstera")
+        remove(POTHOS)
+
+        compose.mainClock.advanceTimeBy(SNACKBAR_LONG_MS)
+        compose.waitForIdle()
+
+        shown("Usunięto: Monstera")
+        tap("Cofnij")
+        assertEquals(setOf("monstera:1"), owned())
+        absent("Usunięto")
+    }
+
+    @Test
+    fun addingAPlantBackByHandWithdrawsOnlyItsOwnUndo() {
+        openMine("monstera:1", "epipremnum:1")
+        remove("Monstera")
+        remove(POTHOS)
+
+        press("Mam tę roślinę: $POTHOS")
+        shown("Usunięto: Monstera")
+        tap("Cofnij")
+        assertEquals(setOf("monstera:1", "epipremnum:1"), owned())
+        absent("Usunięto")
+    }
+
+    @Test
+    fun removingTheSamePlantAgainMovesItToTheFront() {
+        openMine("monstera:1", "epipremnum:1")
+        remove("Monstera")
+        remove(POTHOS)
+        press("Mam tę roślinę: Monstera")
+        remove("Monstera")
+
+        shown("Usunięto: Monstera")
+        tap("Cofnij")
+        shown("Usunięto: $POTHOS")
+        tap("Cofnij")
+        assertEquals(setOf("monstera:1", "epipremnum:1"), owned())
+        absent("Usunięto")
+    }
+
+    @Test
+    fun pendingUndosSurviveOtherScreensAndRecreation() {
+        openMine("monstera:1", "epipremnum:1")
+        remove("Monstera")
+        remove(POTHOS)
+
+        tap("Pomiar")
+        tap("Ustawienia")
+        shown("Usunięto: $POTHOS")
+        scenario!!.recreate()
+        compose.waitForIdle()
+
+        shown("Usunięto: $POTHOS")
+        tap("Cofnij")
+        tap("Rośliny")
+        tap(POTHOS)
+        shown("Usunięto: Monstera")
+        tap("Cofnij")
+        assertEquals(setOf("monstera:1", "epipremnum:1"), owned())
     }
 
     @Test

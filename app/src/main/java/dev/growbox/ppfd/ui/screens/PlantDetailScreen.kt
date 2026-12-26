@@ -44,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -61,13 +60,13 @@ import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.model.PlantPage
-import dev.growbox.ppfd.model.PlantPages
 import dev.growbox.ppfd.model.canOwn
 import dev.growbox.ppfd.ui.components.CaptionedPhoto
 import dev.growbox.ppfd.ui.components.CoverPhoto
 import dev.growbox.ppfd.ui.components.FoldedSection
 import dev.growbox.ppfd.ui.components.PhotoViewer
 import dev.growbox.ppfd.ui.components.isLargeFont
+import dev.growbox.ppfd.ui.components.rememberPlantPage
 import dev.growbox.ppfd.ui.components.AppIcons
 import dev.growbox.ppfd.ui.components.AutoflowerCallout
 import dev.growbox.ppfd.ui.components.BotanicalCard
@@ -104,8 +103,8 @@ fun PlantDetailScreen(
     }
     val target = remember(plant, selectedStageId) { plant.resolveTarget(selectedStageId) }
 
-    val context = LocalContext.current
-    val page = remember(plant.id) { PlantPages.get(context, plant.id) }
+    val loaded = rememberPlantPage(plant.id)
+    val page = loaded?.page
     // The photo shown enlarged; none while this is null.
     var enlarged by rememberSaveable(plant.id) { mutableStateOf<Int?>(null) }
     val open = enlarged
@@ -192,6 +191,8 @@ fun PlantDetailScreen(
             }
         },
     ) { innerPadding ->
+        // Held back for the moment the page takes to read, so that nothing jumps when the photo arrives.
+        if (loaded == null) return@Scaffold
         Column(
             modifier = Modifier
                 .fillMaxSize()

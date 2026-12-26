@@ -1,6 +1,9 @@
 package dev.growbox.ppfd.model
 
 import android.content.Context
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -92,20 +95,35 @@ private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
 
 private fun JSONObject.optionalString(key: String) = if (has(key)) getString(key) else null
 
+/** A page that has been looked for; [page] is null where the species has none that can be read. */
+class LoadedPage(val page: PlantPage?)
+
 /** Pages are small, so each is read when first asked for and kept. A species may have none. */
 object PlantPages {
-    private val read = HashMap<String, PlantPage?>()
+    private val read = ConcurrentHashMap<String, LoadedPage>()
 
+    /** What has been read already, without touching the assets or waiting for a read in progress. */
+    fun cached(id: String): LoadedPage? = read[id]
+
+    /** Reads on a background thread unless the page is already here. */
+    suspend fun load(context: Context, id: String): LoadedPage =
+        cached(id) ?: withContext(Dispatchers.IO) { read(id) { asset(context, id) } }
+
+    /** Blocks while reading; the screens use [load]. */
+    fun get(context: Context, id: String): PlantPage? = read(id) { asset(context, id) }.page
+
+    /** A missing or broken file gives a page-less result, which is kept like any other. */
     @Synchronized
-    fun get(context: Context, id: String): PlantPage? {
-        if (id !in read) {
-            val names = context.assets.list("plants").orEmpty()
-            read[id] = if ("$id.json" in names) {
-                parsePlantPage(context.assets.open("plants/$id.json").bufferedReader().use { it.readText() })
-            } else {
-                null
-            }
+    internal fun read(id: String, source: () -> String?): LoadedPage = read[id]
+        ?: LoadedPage(runCatching { source()?.let(::parsePlantPage) }.getOrNull()).also { read[id] = it }
+
+    /** For tests that need a page not read yet. */
+    internal fun clear() = read.clear()
+
+    private fun asset(context: Context, id: String): String? =
+        if ("$id.json" in context.assets.list("plants").orEmpty()) {
+            context.assets.open("plants/$id.json").bufferedReader().use { it.readText() }
+        } else {
+            null
         }
-        return read[id]
-    }
 }

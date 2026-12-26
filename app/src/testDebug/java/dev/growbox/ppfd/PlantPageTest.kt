@@ -24,6 +24,7 @@ import androidx.test.core.app.ApplicationProvider
 import dev.growbox.ppfd.model.PlantPages
 import dev.growbox.ppfd.ui.components.decodePhoto
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -48,6 +49,9 @@ class PlantPageTest {
 
     private val monstera = PlantPages.get(context, "monstera")!!
     private val cover = "Zdjęcie: ${monstera.photos.first().title}"
+
+    @Before
+    fun readPages() = readAllPlantPages()
 
     @After
     fun close() {

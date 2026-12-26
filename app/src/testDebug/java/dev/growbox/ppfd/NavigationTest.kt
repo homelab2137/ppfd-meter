@@ -22,6 +22,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import java.time.Duration
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -48,6 +49,9 @@ class NavigationTest {
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val sensor = ShadowSensor.newInstance(Sensor.TYPE_LIGHT)
     private var scenario: ActivityScenario<MainActivity>? = null
+
+    @Before
+    fun readPages() = readAllPlantPages()
 
     @After
     fun close() {

@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -48,8 +47,6 @@ import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
-import dev.growbox.ppfd.model.PlantPage
-import dev.growbox.ppfd.model.PlantPages
 import dev.growbox.ppfd.model.canOwn
 import dev.growbox.ppfd.ui.components.PlantThumbnail
 import dev.growbox.ppfd.model.piecesCount
@@ -59,6 +56,7 @@ import dev.growbox.ppfd.ui.components.ChoiceBar
 import dev.growbox.ppfd.ui.components.OwnershipControl
 import dev.growbox.ppfd.ui.components.MiniRangeBar
 import dev.growbox.ppfd.ui.components.isLargeFont
+import dev.growbox.ppfd.ui.components.rememberPlantPage
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -224,7 +222,7 @@ private fun MultiStagePlantCard(
                 modifier = Modifier.weight(1f),
             ) {
                 // At large fonts the text needs the room that the picture would take.
-                if (!isLargeFont()) PlantThumbnail(pageOf(plant))
+                if (!isLargeFont()) PlantThumbnail(rememberPlantPage(plant.id))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = plant.name,
@@ -350,7 +348,7 @@ private fun SinglePlantCard(
             verticalAlignment = Alignment.Top,
         ) {
             // At large fonts the text needs the room that the picture would take.
-            if (!isLargeFont()) PlantThumbnail(pageOf(plant), Modifier.padding(end = 10.dp))
+            if (!isLargeFont()) PlantThumbnail(rememberPlantPage(plant.id), Modifier.padding(end = 10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -426,12 +424,6 @@ private fun SinglePlantCard(
             OwnershipControl(plant, count, "Ile masz?", onSetCount)
         }
     }
-}
-
-@Composable
-private fun pageOf(plant: Plant): PlantPage? {
-    val context = LocalContext.current
-    return remember(plant.id) { PlantPages.get(context, plant.id) }
 }
 
 @Composable
