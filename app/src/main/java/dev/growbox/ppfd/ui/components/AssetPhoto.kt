@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import dev.growbox.ppfd.model.PHOTO_DIR
+import java.io.InputStream
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,12 +30,22 @@ private val photoCache = object : LruCache<String, Bitmap>((Runtime.getRuntime()
     override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount / 1024
 }
 
-/** The bitmap no wider than needed to fill [widthPx] by [heightPx] with a crop. */
-internal fun decodePhoto(assets: AssetManager, file: String, widthPx: Int, heightPx: Int): Bitmap? = runCatching {
-    val path = "$PHOTO_DIR/$file"
+/**
+ * The bitmap no wider than needed to fill [widthPx] by [heightPx] with a crop. Null where there is
+ * nothing to fill (neither size above zero) or the file is missing or not a picture.
+ */
+internal fun decodePhoto(assets: AssetManager, file: String, widthPx: Int, heightPx: Int): Bitmap? =
+    decodePhoto(widthPx, heightPx) { assets.open("$PHOTO_DIR/$file") }
+
+/** [open] is called once for the picture's size and once for the picture. */
+internal fun decodePhoto(widthPx: Int, heightPx: Int, open: () -> InputStream): Bitmap? = runCatching {
     val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
+    open().use { BitmapFactory.decodeStream(it, null, options) }
+    // An unreadable picture leaves both at -1.
+    if (options.outWidth <= 0 || options.outHeight <= 0) return null
     val scale = maxOf(widthPx.toFloat() / options.outWidth, heightPx.toFloat() / options.outHeight)
+    // At zero or below, halving would never catch up.
+    if (scale <= 0f) return null
     var sample = 1
     while (scale * sample * 2 <= 1f) sample *= 2
     options.inJustDecodeBounds = false
@@ -45,7 +56,7 @@ internal fun decodePhoto(assets: AssetManager, file: String, widthPx: Int, heigh
         options.inDensity = 10_000
         options.inTargetDensity = (10_000 * scale * sample).roundToInt()
     }
-    assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
+    open().use { BitmapFactory.decodeStream(it, null, options) }
 }.getOrNull()
 
 /**

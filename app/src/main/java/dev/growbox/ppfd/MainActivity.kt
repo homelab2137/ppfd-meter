@@ -119,8 +119,8 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private var detailsOpen by mutableStateOf(false)
     private var recentPlants by mutableStateOf<String?>(null)
     private var owned by mutableStateOf(emptyMap<String, Int>())
-    /** The plant just removed from the user's own, with its count, while that can be undone. */
-    private var removed by mutableStateOf<Pair<String, Int>?>(null)
+    /** Plants removed from the user's own that can still be restored, with their counts; newest last. */
+    private var removed by mutableStateOf(emptyMap<String, Int>())
 
     private var currentTab by mutableStateOf(AppTab.METER)
     private var detailPlantId by mutableStateOf<String?>(null)
@@ -176,16 +176,18 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         // Keeps each tab's filter, search text and scroll position while it is not on screen.
         val tabStates = rememberSaveableStateHolder()
 
-        LaunchedEffect(removed) {
-            val (id, count) = removed ?: return@LaunchedEffect
+        // One message at a time, newest first. An older removal gets its own message, for its full
+        // time, once the newer ones are undone or gone, so none is lost.
+        val latestRemoved = removed.entries.lastOrNull()?.toPair()
+        LaunchedEffect(latestRemoved) {
+            val (id, count) = latestRemoved ?: return@LaunchedEffect
             val gone = findPlantById(id) ?: return@LaunchedEffect
             val result = snackbarHostState.showSnackbar(
                 message = "Usunięto: ${gone.name}",
                 actionLabel = "Cofnij",
                 duration = SnackbarDuration.Long,
             )
-            if (result == SnackbarResult.ActionPerformed) setCount(gone, count)
-            removed = null
+            if (result == SnackbarResult.ActionPerformed) setCount(gone, count) else removed = removed - id
         }
 
         val detailPlant = detailPlantId?.let(::findPlantById)
@@ -385,9 +387,10 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         val before = owned[plant.id]
         owned = withCount(owned, plant, count)
         removed = when {
-            count < 1 && before != null -> plant.id to before
+            // Taken out first, so that it goes to the end as the newest.
+            count < 1 && before != null -> removed - plant.id + (plant.id to before)
             // Marked again, so there is nothing left to undo.
-            removed?.first == plant.id -> null
+            count >= 1 -> removed - plant.id
             else -> removed
         }
         prefs.edit { putString(PREF_OWNED, formatOwned(owned)) }
@@ -586,10 +589,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_TAB, currentTab.name)
-        removed?.let { (id, count) ->
-            outState.putString(STATE_REMOVED_ID, id)
-            outState.putInt(STATE_REMOVED_COUNT, count)
-        }
+        outState.putString(STATE_REMOVED, formatOwned(removed))
         outState.putString(STATE_DETAIL, detailPlantId)
         outState.putBoolean(STATE_PICKER, pickerOpen)
         outState.putBoolean(STATE_ADVANCED, advancedOpen)
@@ -612,7 +612,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private fun restoreState(state: Bundle) {
         currentTab = AppTab.entries.firstOrNull { it.name == state.getString(STATE_TAB) } ?: AppTab.METER
         detailPlantId = state.getString(STATE_DETAIL)
-        removed = state.getString(STATE_REMOVED_ID)?.let { it to state.getInt(STATE_REMOVED_COUNT) }
+        removed = parseOwned(state.getString(STATE_REMOVED))
         pickerOpen = state.getBoolean(STATE_PICKER)
         advancedOpen = state.getBoolean(STATE_ADVANCED)
         detailsOpen = state.getBoolean(STATE_DETAILS)
@@ -647,8 +647,7 @@ private const val PREF_RECENTS = "recent_plants"
 
 private const val PREF_OWNED = "owned_plants"
 
-private const val STATE_REMOVED_ID = "removed_id"
-private const val STATE_REMOVED_COUNT = "removed_count"
+private const val STATE_REMOVED = "removed"
 private const val STATE_TAB = "tab"
 private const val STATE_DETAIL = "detail"
 private const val STATE_PICKER = "picker"

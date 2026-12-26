@@ -27,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -46,17 +49,38 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.growbox.ppfd.Plant
+import dev.growbox.ppfd.model.LoadedPage
+import dev.growbox.ppfd.model.PlantPages
 import dev.growbox.ppfd.model.PlantPage
 import dev.growbox.ppfd.model.PlantPhoto
 import dev.growbox.ppfd.ui.theme.BotanicalDarkColors
 
-/** The catalogue picture of a species, or the leaf where it has no photo. Decorative: the name is beside it. */
+/** The page of a species, read off the main thread; null until it has been. */
 @Composable
-fun PlantThumbnail(page: PlantPage?, modifier: Modifier = Modifier) {
+fun rememberPlantPage(id: String): LoadedPage? {
+    val context = LocalContext.current.applicationContext
+    // Keyed, so that one plant's page is never shown for another while that one's is being read.
+    return key(id) {
+        val loaded by produceState(PlantPages.cached(id)) {
+            if (value == null) value = PlantPages.load(context, id)
+        }
+        loaded
+    }
+}
+
+/**
+ * The catalogue picture of a species, or the leaf where it has no photo, and a plain surface until that
+ * is known. Decorative: the name is beside it.
+ */
+@Composable
+fun PlantThumbnail(loaded: LoadedPage?, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(12.dp)
+    val page = loaded?.page
     val photo = page?.photos?.getOrNull(page.coverIndex)
-    if (photo != null) {
+    if (loaded == null) {
+        Box(modifier.size(56.dp).background(cs.surfaceContainerHigh, shape))
+    } else if (photo != null) {
         AssetPhoto(photo.file, modifier.size(56.dp).clip(shape), alignment = page.coverAlignment)
     } else {
         Box(modifier.size(56.dp).background(cs.primaryContainer, shape), contentAlignment = Alignment.Center) {

@@ -23,6 +23,7 @@ import dev.growbox.ppfd.model.LightMode
 import dev.growbox.ppfd.model.WINDOW_LIGHT
 import dev.growbox.ppfd.ui.theme.PpfdMeterTheme
 import dev.growbox.ppfd.ui.theme.ThemeMode
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -64,6 +65,9 @@ class PlantScreensTest {
     }
 
     private fun absent(value: String) = compose.onAllNodesWithText(value).assertCountEquals(0)
+
+    @Before
+    fun readPages() = readAllPlantPages()
 
     @Test
     fun listMarksTheActivePlantAndOpensGuides() {
