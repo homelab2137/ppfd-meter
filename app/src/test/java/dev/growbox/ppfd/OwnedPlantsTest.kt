@@ -10,7 +10,7 @@ import org.junit.Test
 
 class OwnedPlantsTest {
     private val monstera = findPlantById("monstera")!!
-    private val cannabis = PLANTS.first { it.hasStages }
+    private val cannabis by lazy { PLANTS.first { it.hasStages } }
 
     @Test
     fun savesChangesAndRemovesACount() {
@@ -40,6 +40,7 @@ class OwnedPlantsTest {
 
     @Test
     fun cannabisIsNeverOwned() {
+        assumeStagedGuide()
         assertEquals(emptyMap<String, Int>(), withCount(emptyMap(), cannabis, 2))
         assertEquals(mapOf("monstera" to 1), parseOwned("${cannabis.id}:2,monstera:1"))
     }

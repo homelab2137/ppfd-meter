@@ -39,7 +39,7 @@ class PlantScreensTest {
     val compose = createComposeRule()
 
     private val events = mutableListOf<String>()
-    private val cannabis = PLANTS.first { it.hasStages }
+    private val cannabis by lazy { PLANTS.first { it.hasStages } }
     private val monstera = findPlantById("monstera")!!
 
     private fun list(activeId: String = "monstera", stageId: String? = null) = compose.setContent {
@@ -73,16 +73,18 @@ class PlantScreensTest {
     fun listMarksTheActivePlantAndOpensGuides() {
         list()
 
-        compose.onNodeWithText("29 gatunków").assertIsDisplayed()
+        compose.onNodeWithText(if (hasStagedGuide) "29 gatunków" else "28 gatunków").assertIsDisplayed()
         compose.onAllNodesWithText("Aktywna").assertCountEquals(1)
         compose.onNodeWithText("Monstera").performClick()
-        compose.onNodeWithText(cannabis.name).performClick()
+        if (hasStagedGuide) compose.onNodeWithText(cannabis.name).performClick()
 
-        assertEquals(listOf("detail monstera", "detail ${cannabis.id}"), events)
+        val staged = if (hasStagedGuide) listOf("detail ${cannabis.id}") else emptyList()
+        assertEquals(listOf("detail monstera") + staged, events)
     }
 
     @Test
     fun aStageChipSendsThatStageToTheMeter() {
+        assumeStagedGuide()
         list(activeId = cannabis.id, stageId = "clone")
 
         compose.onNodeWithText("Siewka · 100–250").performClick()
@@ -136,7 +138,7 @@ class PlantScreensTest {
 
         compose.onNodeWithText("Średnie światło").performClick()
         compose.onNodeWithText("Każde światło").performClick()
-        compose.onNodeWithText(cannabis.name).assertIsDisplayed()
+        compose.onNodeWithText(PLANTS.first().name).assertIsDisplayed()
     }
 
     @Test
@@ -196,6 +198,7 @@ class PlantScreensTest {
 
     @Test
     fun detailStartsAtVegetationAndFollowsTheChosenStage() {
+        assumeStagedGuide()
         detail(cannabis)
 
         compose.onNodeWithText("Mierz dla fazy: Wegetacja").assertIsDisplayed()

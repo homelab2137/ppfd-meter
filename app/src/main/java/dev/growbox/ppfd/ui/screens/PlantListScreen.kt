@@ -47,6 +47,7 @@ import dev.growbox.ppfd.GrowthStage
 import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
+import dev.growbox.ppfd.USED_CATEGORIES
 import dev.growbox.ppfd.model.canOwn
 import dev.growbox.ppfd.ui.components.PlantThumbnail
 import dev.growbox.ppfd.model.piecesCount
@@ -77,8 +78,8 @@ fun PlantListScreen(
 
     var mineOnly by rememberSaveable { mutableStateOf(false) }
 
-    // Cannabis cannot be owned, so among the user's own plants its filter would only ever find nothing.
-    val category = selectedCategory.takeUnless { mineOnly && it == PlantCategory.CANNABIS }
+    // Staged plants cannot be owned, so among the user's own plants its filter would only ever find nothing.
+    val category = selectedCategory.takeUnless { mineOnly && it == PlantCategory.STAGED }
     val found = remember(query, category) { findPlants(query, category) }
     val filtered = if (mineOnly) found.filter { it.id in owned } else found
     val nothingOwned = mineOnly && owned.isEmpty()
@@ -113,7 +114,7 @@ fun PlantListScreen(
                     spoken = { mine -> if (mine) "Moje rośliny, ${speciesCount(owned.size)}" else "Wszystkie" },
                     onSelect = {
                         mineOnly = it
-                        if (it && selectedCategory == PlantCategory.CANNABIS) selectedCategory = null
+                        if (it && selectedCategory == PlantCategory.STAGED) selectedCategory = null
                     },
                     // Half of a narrow phone does not hold these words at a large font.
                     stackAtLargeFont = true,
@@ -126,9 +127,9 @@ fun PlantListScreen(
                         category,
                         { selectedCategory = it },
                         categories = if (mineOnly) {
-                            PlantCategory.entries - PlantCategory.CANNABIS
+                            USED_CATEGORIES - PlantCategory.STAGED
                         } else {
-                            PlantCategory.entries
+                            USED_CATEGORIES
                         },
                     )
                 }

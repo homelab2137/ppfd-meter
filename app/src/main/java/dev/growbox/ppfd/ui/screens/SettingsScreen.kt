@@ -1,5 +1,6 @@
 package dev.growbox.ppfd.ui.screens
 
+import dev.growbox.ppfd.DARK_THEME_LAMPS
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -189,7 +190,7 @@ fun SettingsScreen(
                 color = cs.onSurface,
             )
             Text(
-                text = "Tryb jasny zwiększa czytelność w pełnym słońcu; tryb ciemny nie razi przy lampach w growboxie.",
+                text = "Tryb jasny zwiększa czytelność w pełnym słońcu; tryb ciemny nie razi $DARK_THEME_LAMPS.",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),

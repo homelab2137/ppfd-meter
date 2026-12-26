@@ -43,13 +43,14 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
       - name: Unit tests with coverage
-        run: ./gradlew --no-daemon :app:createDebugUnitTestCoverageReport
+        run: ./gradlew --no-daemon :app:createHomeDebugUnitTestCoverageReport :app:testStoreDebugUnitTest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-test-coverage
-          path: app/build/reports/coverage/test/debug/
+          path: app/build/reports/coverage/test/home/debug/
           if-no-files-found: error
       - name: Lint
-        run: ./gradlew --no-daemon :app:lintDebug
-      - name: Debug build
-        run: ./gradlew --no-daemon :app:assembleDebug
+        run: ./gradlew --no-daemon :app:lintHomeDebug :app:lintStoreDebug
+      # The store build also runs checkStore...Content, which fails on cannabis content in the APK.
+      - name: Debug builds
+        run: ./gradlew --no-daemon :app:assembleHomeDebug :app:assembleStoreDebug

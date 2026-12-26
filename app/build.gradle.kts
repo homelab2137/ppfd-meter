@@ -1,3 +1,6 @@
+import com.android.build.api.artifact.SingleArtifact
+import java.util.zip.ZipFile
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,6 +15,17 @@ android {
         targetSdk = 35
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("VERSION_NAME") ?: "1.0"
+    }
+    flavorDimensions += "distribution"
+    productFlavors {
+        // The app as released on GitHub, with the staged guide in src/home.
+        create("home") { dimension = "distribution" }
+        // Google Play: nothing from src/home is compiled or packaged.
+        create("store") {
+            dimension = "distribution"
+            // PROVISIONAL: the owner has not chosen the Play id. It is permanent after the first upload.
+            applicationId = "dev.growbox.ppfd.store"
+        }
     }
     signingConfigs {
         create("release") {
@@ -50,6 +64,68 @@ android {
                 }
             }
         }
+    }
+}
+
+/** Fails when a store APK holds cannabis content, in any entry, as UTF-8 or UTF-16 text. */
+abstract class CheckStoreContent : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val apkDir: DirectoryProperty
+
+    @TaskAction
+    fun scan() {
+        // Not Compose's "indication", "indicator" or "PathComponent".
+        val indica = "indica(?![a-z])"
+        // Upper case only, as it is written: three letters turn up by chance in compiled code and pixels.
+        val thc = "(?<![A-Za-z])THC(?![A-Za-z])"
+        val forbidden = listOf(
+            // Not the Portuguese "desativado" in library translations.
+            "cannabis", "marihuan", "marijuana", "autoflower", "(?<![a-z])sativa", indica, thc,
+            // "Konopie cięciwne" is the Polish name for the bowstring hemp fibre of the snake plant.
+            "konop(?!ie cięciwne)",
+            // Stage names and ids used only by the staged guide.
+            // "Jedna siewka" is the one surviving seedling in the orchid's history.
+            "(?<!jedna )siewka", "kiełkowanie", "wegetacja", "wczesne kwitnienie", "wcz\\. kwitnienie", "późne kwitn",
+            "mateczna", "klon / ukorzenianie", "seedling", "vegetative", "early_flowering", "late_flowering",
+        ).map { Regex(it) }
+        val apks = apkDir.get().asFile.walk().filter { it.extension == "apk" }.toList()
+        if (apks.isEmpty()) throw GradleException("No APK to check in ${apkDir.get()}")
+        val hits = mutableListOf<String>()
+        for (apk in apks) {
+            ZipFile(apk).use { zip ->
+                for (entry in zip.entries()) {
+                    val bytes = zip.getInputStream(entry).readBytes()
+                    val texts = listOf(
+                        entry.name,
+                        String(bytes, Charsets.UTF_8),
+                        String(bytes, Charsets.UTF_16LE),
+                        String(bytes.drop(1).toByteArray(), Charsets.UTF_16LE),
+                    )
+                    val lowercased = texts.map { it.lowercase() }
+                    val image = entry.name.endsWith(".webp") || entry.name.endsWith(".png")
+                    forbidden
+                        .filterNot { image && it.pattern == thc }
+                        // Galician and Portuguese "indica" in the libraries' translated strings.
+                        .filterNot { entry.name == "resources.arsc" && it.pattern == indica }
+                        .filter { term -> (if (term.pattern == thc) texts else lowercased).any { term.containsMatchIn(it) } }
+                        .forEach { hits += "${apk.name}: ${entry.name}: ${it.pattern}" }
+                }
+            }
+        }
+        if (hits.isNotEmpty()) throw GradleException("Cannabis content in the store APK:\n" + hits.joinToString("\n"))
+        logger.lifecycle("Store content check passed: ${apks.joinToString { it.name }}")
+    }
+}
+
+androidComponents {
+    onVariants(selector().withFlavor("distribution" to "store")) { variant ->
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val check = tasks.register<CheckStoreContent>("check${name}Content") {
+            apkDir.set(variant.artifacts.get(SingleArtifact.APK))
+        }
+        tasks.matching { it.name == "assemble$name" }.configureEach { finalizedBy(check) }
+        tasks.matching { it.name == "check" }.configureEach { dependsOn(check) }
     }
 }
 

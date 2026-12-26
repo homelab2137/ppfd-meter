@@ -177,14 +177,19 @@ class AccessibilityTest {
     fun everyScreenFitsAtTwiceTheFontSize() = walkThroughTheApp()
 
     private fun plantPages() {
-        launch("cannabis", "mother")
-        checkScreen("cannabis measure tab")
-        tap("Rośliny")
-        // The title itself: the middle of the card is a stage choice at a large font.
-        compose.onNodeWithText("Konopie (", substring = true, useUnmergedTree = true).performClick()
-        compose.waitForIdle()
-        checkScreen("cannabis page")
-        compose.onNodeWithContentDescription("Wstecz").performClick()
+        if (hasStagedGuide) {
+            launch("cannabis", "mother")
+            checkScreen("cannabis measure tab")
+            tap("Rośliny")
+            // The title itself: the middle of the card is a stage choice at a large font.
+            compose.onNodeWithText("Konopie (", substring = true, useUnmergedTree = true).performClick()
+            compose.waitForIdle()
+            checkScreen("cannabis page")
+            compose.onNodeWithContentDescription("Wstecz").performClick()
+        } else {
+            launch()
+            tap("Rośliny")
+        }
         tap("Monstera")
         tap("Skąd te liczby")
         tap("Skąd te porady")
@@ -221,6 +226,7 @@ class AccessibilityTest {
     @Test
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
     fun theChosenStageIsBroughtIntoView() {
+        assumeStagedGuide()
         launch("cannabis", "mother")
 
         compose.onNodeWithText("Mateczna").assertIsDisplayed().assertIsSelected()
@@ -250,10 +256,14 @@ class AccessibilityTest {
 
     @Test
     fun stageChipsAndLampRowsAreRadioButtons() {
-        launch("cannabis", "vegetative")
-        compose.onNodeWithText("Wegetacja")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
-            .assertIsSelected()
+        if (hasStagedGuide) {
+            launch("cannabis", "vegetative")
+            compose.onNodeWithText("Wegetacja")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+                .assertIsSelected()
+        } else {
+            launch()
+        }
         tap("Ustawienia")
         tap("Zaawansowane")
         tap("Lampa")

@@ -242,6 +242,7 @@ class MeterScreenTest {
 
     @Test
     fun cannabisShowsItsStageAboveTheResult() {
+        assumeStagedGuide()
         show(state(plantId = "cannabis", stageId = "seedling", measurement = held(1_000f), mode = LightMode.LAMP, hours = 18))
 
         text("Konopie · Siewka").assertIsDisplayed()

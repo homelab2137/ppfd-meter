@@ -7,12 +7,12 @@ import dev.growbox.ppfd.findPlantById
 /** The most plants of one species that can be noted. */
 const val MAX_OWNED = 99
 
-/** Owning cannabis is never recorded. */
-fun canOwn(plant: Plant): Boolean = plant.category != PlantCategory.CANNABIS
+/** Staged plants are never recorded as owned. */
+fun canOwn(plant: Plant): Boolean = plant.category != PlantCategory.STAGED
 
 /**
  * How many plants of each species the user has, as stored: "id:count,id:count". Damaged entries,
- * unknown ids, cannabis and counts below 1 are skipped; larger counts are cut to [MAX_OWNED].
+ * unknown ids, staged plants and counts below 1 are skipped; larger counts are cut to [MAX_OWNED].
  */
 fun parseOwned(stored: String?): Map<String, Int> = stored.orEmpty().split(',').mapNotNull { entry ->
     val id = entry.substringBefore(':')

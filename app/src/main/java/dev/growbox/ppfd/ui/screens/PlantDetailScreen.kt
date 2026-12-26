@@ -68,7 +68,7 @@ import dev.growbox.ppfd.ui.components.PhotoViewer
 import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.components.rememberPlantPage
 import dev.growbox.ppfd.ui.components.AppIcons
-import dev.growbox.ppfd.ui.components.AutoflowerCallout
+import dev.growbox.ppfd.ui.components.StageNoteCallout
 import dev.growbox.ppfd.ui.components.BotanicalCard
 import dev.growbox.ppfd.ui.components.SourcesCard
 import dev.growbox.ppfd.ui.components.ToxicityCard
@@ -217,7 +217,7 @@ fun PlantDetailScreen(
                 CoverPhoto(page) { enlarged = page.coverIndex }
             }
 
-            // Stage picker for multi-stage plants (Cannabis)
+            // Stage picker for multi-stage plants
             if (plant.hasStages && target.stage != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
@@ -291,9 +291,9 @@ fun PlantDetailScreen(
                 Spacer(Modifier.height(6.dp))
                 ScaleEnds(if (plant.hasStages) 1050 else 650, withCo2Note = plant.hasStages)
 
-                if (target.autoflowerNote != null) {
+                if (target.stageNote != null) {
                     Spacer(Modifier.height(14.dp))
-                    AutoflowerCallout(note = target.autoflowerNote)
+                    StageNoteCallout(note = target.stageNote)
                 }
 
                 target.light.note?.let {
@@ -330,7 +330,7 @@ fun PlantDetailScreen(
                 }
             }
 
-            // Full comparison table of all growth stages for Cannabis
+            // Full comparison table of all growth stages
             if (plant.hasStages) {
                 BotanicalCard(contentPadding = PaddingValues(16.dp)) {
                     Text(

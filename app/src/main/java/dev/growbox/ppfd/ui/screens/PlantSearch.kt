@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import dev.growbox.ppfd.PLANTS
 import dev.growbox.ppfd.Plant
 import dev.growbox.ppfd.PlantCategory
+import dev.growbox.ppfd.SEARCH_HINT
+import dev.growbox.ppfd.USED_CATEGORIES
 import dev.growbox.ppfd.ui.components.ChoiceChip
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
 import java.text.Normalizer
@@ -60,7 +62,7 @@ fun PlantSearch(
     onQuery: (String) -> Unit,
     category: PlantCategory?,
     onCategory: (PlantCategory?) -> Unit,
-    categories: List<PlantCategory> = PlantCategory.entries,
+    categories: List<PlantCategory> = USED_CATEGORIES,
 ) {
     val cs = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -69,7 +71,7 @@ fun PlantSearch(
             onValueChange = onQuery,
             modifier = Modifier.fillMaxWidth(),
             placeholder = {
-                Text("Szukaj rośliny, fazy lub nazwy łacińskiej...", style = MaterialTheme.typography.bodyMedium)
+                Text(SEARCH_HINT, style = MaterialTheme.typography.bodyMedium)
             },
             leadingIcon = {
                 Icon(Icons.Filled.Search, contentDescription = null, tint = cs.onSurfaceVariant)

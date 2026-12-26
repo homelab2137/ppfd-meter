@@ -185,6 +185,7 @@ class PlantPageTest {
 
     @Test
     fun cannabisHasNoPhotosOrLongerRead() {
+        assumeStagedGuide()
         assertNull(PlantPages.get(context, "cannabis"))
         openCatalogue()
         // The catalogue pictures say nothing to a screen reader; the names are beside them.
@@ -197,6 +198,7 @@ class PlantPageTest {
 
     @Test
     fun theCannabisFilterIsNotOfferedAmongOwnPlants() {
+        assumeStagedGuide()
         context.getSharedPreferences("ppfd", Context.MODE_PRIVATE).edit { putString("owned_plants", "monstera:1") }
         openCatalogue()
         compose.onNodeWithText("Konopie · fazy").performClick()

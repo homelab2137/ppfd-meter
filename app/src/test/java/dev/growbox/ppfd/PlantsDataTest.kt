@@ -39,6 +39,7 @@ class PlantsDataTest {
 
     @Test
     fun cannabisHasAllExpectedGrowthStagesWithValidHorticulturalRanges() {
+        assumeStagedGuide()
         val cannabis = findPlantById("cannabis")
         assertNotNull(cannabis)
         assertTrue(cannabis!!.hasStages)
@@ -59,7 +60,7 @@ class PlantsDataTest {
             assertTrue("${stage.id} maxPpfd <= 1000 without CO2", stage.maxPpfd <= 1000)
             assertTrue("${stage.id} minDli > 0", stage.minDli > 0)
             assertTrue("${stage.id} maxDli > minDli", stage.maxDli > stage.minDli)
-            assertTrue("${stage.id} has autoflower note", stage.autoflowerNote.isNotBlank())
+            assertTrue("${stage.id} has autoflower note", stage.stageNote.isNotBlank())
             assertTrue("${stage.id} has light distance note", stage.care.any { it.kind == CareKind.DISTANCE })
             assertTrue("${stage.id} has too-low light signs", stage.care.any { it.kind == CareKind.TOO_LOW })
             assertTrue("${stage.id} has too-high light signs", stage.care.any { it.kind == CareKind.TOO_HIGH })
@@ -81,9 +82,10 @@ class PlantsDataTest {
 
     @Test
     fun resolveTargetFallsBackGracefully() {
-        val cannabis = findPlantById("cannabis")!!
-        val fallback = cannabis.resolveTarget("non_existent_stage")
-        assertEquals("vegetative", fallback.stage?.id)
+        if (hasStagedGuide) {
+            val fallback = findPlantById("cannabis")!!.resolveTarget("non_existent_stage")
+            assertEquals("vegetative", fallback.stage?.id)
+        }
 
         val monstera = findPlantById("monstera")!!
         val monsteraTarget = monstera.resolveTarget("vegetative")
@@ -93,21 +95,23 @@ class PlantsDataTest {
     }
 
     private val allNeeds: Map<String, LightNeeds> =
-        PLANTS.associate { it.id to it.light } + CANNABIS_STAGES.associate { it.id to it.light }
+        PLANTS.associate { it.id to it.light } + GUIDE_STAGES.associate { it.id to it.light }
 
     @Test
     fun dailyLightAlwaysFollowsFromPpfdAndHours() {
         val targets = PLANTS.flatMap { plant ->
             if (plant.hasStages) plant.stages.map { plant.resolveTarget(it.id) } else listOf(plant.resolveTarget(null))
         }
-        assertEquals(34, targets.size)
+        assertEquals(if (hasStagedGuide) 34 else 28, targets.size)
         targets.forEach { target ->
             assertEquals(Math.round(target.minPpfd * target.hours * 0.0036).toInt(), target.minDli)
             assertEquals(Math.round(target.maxPpfd * target.hours * 0.0036).toInt(), target.maxDli)
         }
-        val cannabis = findPlantById("cannabis")!!
-        assertEquals(cannabis.stages.minOf { it.minDli }, cannabis.minDli)
-        assertEquals(cannabis.stages.maxOf { it.maxDli }, cannabis.maxDli)
+        if (hasStagedGuide) {
+            val cannabis = findPlantById("cannabis")!!
+            assertEquals(cannabis.stages.minOf { it.minDli }, cannabis.minDli)
+            assertEquals(cannabis.stages.maxOf { it.maxDli }, cannabis.maxDli)
+        }
     }
 
     @Test
@@ -128,13 +132,14 @@ class PlantsDataTest {
                 "$id hours".takeIf { needs.hours.type == SourceType.NONE },
             )
         }
+        val unsourcedStages = setOf(
+            "seedling hours", "clone min",
+            "vegetative min", "vegetative max", "mother min", "mother max", "mother hours",
+            "early_flowering min", "early_flowering max",
+            "late_flowering min", "late_flowering max",
+        )
         assertEquals(
-            setOf(
-                "zamiokulkas min", "zamiokulkas max", "seedling hours", "clone min",
-                "vegetative min", "vegetative max", "mother min", "mother max", "mother hours",
-                "early_flowering min", "early_flowering max",
-                "late_flowering min", "late_flowering max",
-            ),
+            setOf("zamiokulkas min", "zamiokulkas max") + if (hasStagedGuide) unsourcedStages else emptySet(),
             unsourced.toSet(),
         )
     }
@@ -145,9 +150,7 @@ class PlantsDataTest {
             "monstera" to (70 to 150), "fikus_sprezysty" to (70 to 150), "fikus_lirolistny" to (70 to 150),
             "epipremnum" to (40 to 150), "filodendron" to (40 to 150), "zielistka" to (40 to 150),
             "sansewieria" to (40 to 150), "skrzydlokwiat" to (40 to 150), "kalatea" to (30 to 150),
-            "aloes" to (150 to 370), "zamiokulkas" to (50 to 150), "seedling" to (100 to 250),
-            "clone" to (150 to 250), "vegetative" to (300 to 600), "mother" to (250 to 400),
-            "early_flowering" to (600 to 850), "late_flowering" to (700 to 950), "cannabis" to (100 to 950),
+            "aloes" to (150 to 370), "zamiokulkas" to (50 to 150),
             "aglaonema" to (40 to 150), "difenbachia" to (70 to 150), "dracena_obrzezona" to (40 to 150),
             "dracena_wonna" to (40 to 150), "fikus_benjamina" to (70 to 150), "zroslicha" to (40 to 150),
             "peperomia" to (70 to 150), "chamedora" to (40 to 150), "nefrolepis" to (70 to 150),
@@ -155,14 +158,19 @@ class PlantsDataTest {
             "anturium" to (30 to 150), "storczyk" to (30 to 150), "fiolek_afrykanski" to (70 to 150),
             "hoja" to (70 to 150), "aspidistra" to (40 to 150),
         )
-        assertEquals(expected, allNeeds.mapValues { it.value.min.value to it.value.max.value })
+        val expectedStages = mapOf(
+            "seedling" to (100 to 250),
+            "clone" to (150 to 250), "vegetative" to (300 to 600), "mother" to (250 to 400),
+            "early_flowering" to (600 to 850), "late_flowering" to (700 to 950), "cannabis" to (100 to 950),
+        )
+        assertEquals(expected + if (hasStagedGuide) expectedStages else emptyMap(), allNeeds.mapValues { it.value.min.value to it.value.max.value })
     }
 
     @Test
     fun categoriesFollowTheRanges() {
         fun of(category: PlantCategory) = PLANTS.filter { it.category == category }.map { it.id }.toSet()
 
-        assertEquals(setOf("cannabis"), of(PlantCategory.CANNABIS))
+        assertEquals(if (hasStagedGuide) setOf("cannabis") else emptySet(), of(PlantCategory.STAGED))
         assertEquals(
             setOf(
                 "monstera", "fikus_sprezysty", "fikus_lirolistny", "difenbachia", "fikus_benjamina", "peperomia",
@@ -251,7 +259,7 @@ class PlantsDataTest {
 
     @Test
     fun theSpeciesCountUsesThePolishPlural() {
-        assertEquals(29, PLANTS.size)
+        assertEquals(if (hasStagedGuide) 29 else 28, PLANTS.size)
         assertEquals(
             listOf("1 gatunek", "2 gatunki", "5 gatunków", "12 gatunków", "22 gatunki", "29 gatunków", "112 gatunków"),
             listOf(1, 2, 5, 12, 22, 29, 112).map(::speciesCount),

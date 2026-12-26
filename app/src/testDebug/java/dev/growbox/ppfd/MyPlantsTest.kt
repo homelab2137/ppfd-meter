@@ -296,6 +296,7 @@ class MyPlantsTest {
 
     @Test
     fun cannabisHasNoOwnershipControl() {
+        assumeStagedGuide()
         launch()
         tap("Rośliny")
         tap("Konopie · fazy")
