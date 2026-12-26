@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     private var calibration by mutableStateOf<Calibration>(Calibration.None)
     private var photoperiod by mutableStateOf(Photoperiod())
     private var selectedPlantId by mutableStateOf("monstera")
-    private var selectedStageId by mutableStateOf("vegetative")
+    private var selectedStageId by mutableStateOf(DEFAULT_STAGE_ID)
     private var themeMode by mutableStateOf(ThemeMode.SYSTEM)
 
     private var measurement by mutableStateOf<Measurement>(Measurement.Idle)
@@ -476,7 +476,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         }
 
         val savedStageId = prefs.getString("stage_id", null)
-        selectedStageId = savedStageId?.takeIf { id -> CANNABIS_STAGES.any { it.id == id } } ?: "vegetative"
+        selectedStageId = savedStageId?.takeIf { id -> GUIDE_STAGES.any { it.id == id } } ?: DEFAULT_STAGE_ID
 
         introSeen = prefs.getBoolean(PREF_INTRO_SEEN, false)
         recentPlants = prefs.getString(PREF_RECENTS, null)

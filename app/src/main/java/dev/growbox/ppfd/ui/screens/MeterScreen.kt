@@ -1,5 +1,6 @@
 package dev.growbox.ppfd.ui.screens
 
+import dev.growbox.ppfd.GUIDE_METER_TITLE
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -191,7 +192,7 @@ private fun Header(showHelp: Boolean, onHelp: () -> Unit) {
 private fun PlantRow(state: MeterState, instructions: Boolean, onClick: () -> Unit) {
     val stage = state.target.stage
     ActionRow(
-        title = if (stage != null) "Konopie · ${stage.shortLabel}" else state.plant.name,
+        title = if (stage != null) "$GUIDE_METER_TITLE · ${stage.shortLabel}" else state.plant.name,
         subtitle = when {
             !state.hasSensor || instructions -> "Wybrana roślina"
             state.mode == LightMode.WINDOW -> "Przy oknie"

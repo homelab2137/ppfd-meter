@@ -14,7 +14,7 @@ import dev.growbox.ppfd.model.availableLamps
 import dev.growbox.ppfd.model.loadCalibration
 import dev.growbox.ppfd.model.loadLightSettings
 import dev.growbox.ppfd.model.loadPhotoperiod
-import dev.growbox.ppfd.CANNABIS_STAGES
+import dev.growbox.ppfd.GUIDE_STAGES
 import dev.growbox.ppfd.model.MAX_HOURS
 import dev.growbox.ppfd.model.MIN_HOURS
 import dev.growbox.ppfd.model.PpfdTarget
@@ -182,7 +182,8 @@ class LightSettingsTest {
 
     @Test
     fun cannabisStageNeverExceedsItsMaximum() {
-        val stage = CANNABIS_STAGES.first { it.id == "vegetative" }
+        assumeStagedGuide()
+        val stage = GUIDE_STAGES.first { it.id == "vegetative" }
         fun at(hours: Int) = ppfdTargetForHours(stage.minPpfd, stage.maxPpfd, stage.hours, hours)
         for (hours in MIN_HOURS..MAX_HOURS) assertTrue(at(hours).maxPpfd <= stage.maxPpfd)
         for (hours in MIN_HOURS until stage.hours) assertEquals(stage.maxPpfd, at(hours).maxPpfd)

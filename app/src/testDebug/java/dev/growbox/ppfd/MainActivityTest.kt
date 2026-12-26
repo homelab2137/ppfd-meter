@@ -216,6 +216,7 @@ class MainActivityTest {
 
     @Test
     fun pickingACannabisStageShowsItOnTheMeterAndSavesIt() {
+        assumeStagedGuide()
         launch()
         tap("Rośliny")
         tap("Siewka · 100–250")
@@ -359,6 +360,7 @@ class MainActivityTest {
 
     @Test
     fun aCannabisStageRecalculatesTheHeldReading() {
+        assumeStagedGuide()
         prefs.edit().putString("plant_id", "cannabis").putString("stage_id", "seedling").commit()
         measured(10_000f)
         text("światła jest w sam raz").assertIsDisplayed()

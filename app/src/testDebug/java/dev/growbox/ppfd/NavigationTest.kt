@@ -205,7 +205,7 @@ class NavigationTest {
     fun everyCategorySurvivesAPlantPageATabSwitchAndRecreation() {
         launch()
         tap("Rośliny")
-        for (category in PlantCategory.entries) {
+        for (category in USED_CATEGORIES) {
             val chosen = "✓ ${category.label}"
             tap(category.label)
 
@@ -254,6 +254,7 @@ class NavigationTest {
 
     @Test
     fun aSystemThemeChangeKeepsThePlantPageAndItsStage() {
+        assumeStagedGuide()
         addSensor()
         // Only the controller can deliver a configuration change the way the system does.
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()

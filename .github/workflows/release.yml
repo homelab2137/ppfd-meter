@@ -43,7 +43,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
       - name: Unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
+        run: ./gradlew --no-daemon :app:testHomeDebugUnitTest
       - name: Decode keystore
         env:
           KS_B64: ${{ secrets.KEYSTORE_B64 }}
@@ -55,8 +55,9 @@ jobs:
           export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           if [ "$GITHUB_REF_TYPE" = tag ]; then export VERSION_NAME="${GITHUB_REF_NAME#v}"; else export VERSION_NAME="0.0.0-ci"; fi
           export VERSION_CODE="${GITHUB_RUN_NUMBER}"
-          ./gradlew --no-daemon :app:assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "swiatlo-roslin-${VERSION_NAME}.apk"
+          # Releases carry the home flavor only.
+          ./gradlew --no-daemon :app:assembleHomeRelease
+          cp app/build/outputs/apk/home/release/app-home-release.apk "swiatlo-roslin-${VERSION_NAME}.apk"
       - name: Upload signed APK for publish job
         if: github.ref_type == 'tag'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

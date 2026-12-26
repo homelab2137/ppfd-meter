@@ -1,5 +1,6 @@
 package dev.growbox.ppfd.ui.components
 
+import dev.growbox.ppfd.STAGE_NOTE_TITLE
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -167,7 +168,7 @@ fun StagePickerRow(
 }
 
 @Composable
-fun AutoflowerCallout(
+fun StageNoteCallout(
     note: String,
     modifier: Modifier = Modifier,
 ) {
@@ -192,7 +193,7 @@ fun AutoflowerCallout(
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Autoflower (odmiany automatyczne)",
+                    text = STAGE_NOTE_TITLE,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
