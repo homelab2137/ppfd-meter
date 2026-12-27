@@ -67,6 +67,7 @@ import dev.growbox.ppfd.ui.components.ButtonKind
 import dev.growbox.ppfd.ui.components.ChoiceBar
 import dev.growbox.ppfd.ui.components.HoursEditor
 import dev.growbox.ppfd.ui.components.LightModeSelector
+import dev.growbox.ppfd.ui.components.WebLink
 import dev.growbox.ppfd.ui.components.WideButton
 import dev.growbox.ppfd.ui.components.isLargeFont
 import dev.growbox.ppfd.ui.theme.LocalBotanicalColors
@@ -437,9 +438,27 @@ fun SettingsScreen(
             }
         }
 
+        BotanicalCard(containerColor = cs.surfaceContainerLow) {
+            Text(
+                modifier = Modifier.semantics { heading() },
+                text = "O aplikacji",
+                style = MaterialTheme.typography.titleSmall,
+                color = cs.onSurface,
+            )
+            Spacer(Modifier.height(6.dp))
+            WebLink(
+                text = "Polityka prywatności",
+                url = PRIVACY_POLICY_URL,
+                spoken = "Polityka prywatności, otwiera stronę w przeglądarce",
+            )
+        }
+
         Spacer(Modifier.height(8.dp))
     }
 }
+
+/** The privacy policy page. It is not published yet, so the link may show a 404 for now. */
+const val PRIVACY_POLICY_URL = "https://dunaj-sobera.com/swiatlo-roslin/prywatnosc"
 
 @Composable
 private fun LightRow(source: LightSource, factor: Double?, selected: Boolean, onClick: () -> Unit) {

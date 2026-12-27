@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ backup and device-to-device transfer. Only the app's own preferences file
+     (calibration, light settings, owned plants, recent plants) is included. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="ppfd.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="ppfd.xml" />
+    </device-transfer>
+</data-extraction-rules>
