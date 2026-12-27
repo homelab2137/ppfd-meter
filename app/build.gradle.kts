@@ -8,26 +8,16 @@ plugins {
 }
 android {
     namespace = "dev.growbox.ppfd"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "dev.growbox.ppfd"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("VERSION_NAME") ?: "1.0"
     }
-    flavorDimensions += "distribution"
-    productFlavors {
-        // The app as released on GitHub, with the staged guide in src/home.
-        create("home") { dimension = "distribution" }
-        // Google Play: nothing from src/home is compiled or packaged.
-        create("store") {
-            dimension = "distribution"
-            // Chosen by the owner on 2026-12-27. It is permanent after the first Google Play upload.
-            applicationId = "pl.swiatloroslin.app"
-        }
-    }
     signingConfigs {
+        // The key of the GitHub releases. Only the home flavor is signed with it.
         create("release") {
             val ks = System.getenv("KEYSTORE_FILE")
             if (ks != null) {
@@ -37,6 +27,33 @@ android {
                 keyPassword = System.getenv("KEYSTORE_PASSWORD")
             }
         }
+        // A separate Google Play upload key, for the store flavor only.
+        create("upload") {
+            val ks = System.getenv("UPLOAD_KEYSTORE_FILE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("UPLOAD_KEY_ALIAS") ?: "upload"
+                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD") ?: System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    flavorDimensions += "distribution"
+    productFlavors {
+        // Release signing is set per flavor, not on the release build type, which would override it.
+        // Debug builds keep the debug key. Without a key file the release output is left unsigned.
+        // The app as released on GitHub, with the staged guide in src/home.
+        create("home") {
+            dimension = "distribution"
+            if (System.getenv("KEYSTORE_FILE") != null) signingConfig = signingConfigs.getByName("release")
+        }
+        // Google Play: nothing from src/home is compiled or packaged.
+        create("store") {
+            dimension = "distribution"
+            // Chosen by the owner on 2026-12-27. It is permanent after the first Google Play upload.
+            applicationId = "pl.swiatloroslin.app"
+            if (System.getenv("UPLOAD_KEYSTORE_FILE") != null) signingConfig = signingConfigs.getByName("upload")
+        }
     }
     buildTypes {
         debug {
@@ -44,8 +61,10 @@ android {
             enableUnitTestCoverage = true
         }
         release {
-            isMinifyEnabled = false
-            if (System.getenv("KEYSTORE_FILE") != null) signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            // No rules of our own: nothing in the app is looked up by reflection, and the libraries bring theirs.
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
     buildFeatures {
@@ -67,11 +86,11 @@ android {
     }
 }
 
-/** Fails when a store APK holds cannabis content, in any entry, as UTF-8 or UTF-16 text. */
+/** Fails when a store APK or bundle holds cannabis content, in any entry, as UTF-8 or UTF-16 text. */
 abstract class CheckStoreContent : DefaultTask() {
-    @get:InputDirectory
+    @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val apkDir: DirectoryProperty
+    abstract val packages: ConfigurableFileCollection
 
     @TaskAction
     fun scan() {
@@ -89,8 +108,8 @@ abstract class CheckStoreContent : DefaultTask() {
             "(?<!jedna )siewka", "kiełkowanie", "wegetacja", "wczesne kwitnienie", "wcz\\. kwitnienie", "późne kwitn",
             "mateczna", "klon / ukorzenianie", "seedling", "vegetative", "early_flowering", "late_flowering",
         ).map { Regex(it) }
-        val apks = apkDir.get().asFile.walk().filter { it.extension == "apk" }.toList()
-        if (apks.isEmpty()) throw GradleException("No APK to check in ${apkDir.get()}")
+        val apks = packages.files.flatMap { it.walk() }.filter { it.extension == "apk" || it.extension == "aab" }
+        if (apks.isEmpty()) throw GradleException("No APK or bundle to check in ${packages.files}")
         val hits = mutableListOf<String>()
         for (apk in apks) {
             ZipFile(apk).use { zip ->
@@ -107,13 +126,16 @@ abstract class CheckStoreContent : DefaultTask() {
                     forbidden
                         .filterNot { image && it.pattern == thc }
                         // Galician and Portuguese "indica" in the libraries' translated strings.
-                        .filterNot { entry.name == "resources.arsc" && it.pattern == indica }
+                        // A bundle keeps the same resource table as base/resources.pb.
+                        .filterNot {
+                            (entry.name == "resources.arsc" || entry.name == "base/resources.pb") && it.pattern == indica
+                        }
                         .filter { term -> (if (term.pattern == thc) texts else lowercased).any { term.containsMatchIn(it) } }
                         .forEach { hits += "${apk.name}: ${entry.name}: ${it.pattern}" }
                 }
             }
         }
-        if (hits.isNotEmpty()) throw GradleException("Cannabis content in the store APK:\n" + hits.joinToString("\n"))
+        if (hits.isNotEmpty()) throw GradleException("Cannabis content in the store package:\n" + hits.joinToString("\n"))
         logger.lifecycle("Store content check passed: ${apks.joinToString { it.name }}")
     }
 }
@@ -122,8 +144,12 @@ androidComponents {
     onVariants(selector().withFlavor("distribution" to "store")) { variant ->
         val name = variant.name.replaceFirstChar { it.uppercase() }
         val check = tasks.register<CheckStoreContent>("check${name}Content") {
-            apkDir.set(variant.artifacts.get(SingleArtifact.APK))
+            packages.from(variant.artifacts.get(SingleArtifact.APK))
         }
+        val bundleCheck = tasks.register<CheckStoreContent>("check${name}BundleContent") {
+            packages.from(variant.artifacts.get(SingleArtifact.BUNDLE))
+        }
+        tasks.matching { it.name == "bundle$name" }.configureEach { finalizedBy(bundleCheck) }
         tasks.matching { it.name == "assemble$name" }.configureEach { finalizedBy(check) }
         tasks.matching { it.name == "check" }.configureEach { dependsOn(check) }
     }
