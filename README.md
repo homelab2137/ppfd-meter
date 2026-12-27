@@ -27,9 +27,12 @@ Release builds of both variants are shrunk with R8 (code and resources). The app
 2. CI builds a signed APK (`versionCode` = run number) and attaches it to the GitHub Release.
 3. Phone updates via Obtainium (source: this repo).
 
-The same workflow also builds the Google Play bundle of the `store` flavor and keeps it as the workflow artifact `store-aab-unsigned`. **It is unsigned**, is not attached to the GitHub Release and cannot be uploaded to Google Play as it is: which key signs store uploads is not decided yet. The release key below never signs the `store` flavor. The build signs `store` release output with a separate upload key when `UPLOAD_KEYSTORE_FILE` and `UPLOAD_KEYSTORE_PASSWORD` are set (`UPLOAD_KEY_ALIAS` defaults to `upload`, `UPLOAD_KEY_PASSWORD` to the keystore password); the workflows set neither.
+The same workflow also builds the Google Play bundle of the `store` flavor and keeps it as the workflow artifact `store-aab-unsigned`. **It is unsigned**, is not attached to the GitHub Release and cannot be uploaded to Google Play as it is. A separate Google Play upload key exists and is kept outside this repository; the workflows do not use it yet, so the bundle stays unsigned. The release key below never signs the `store` flavor. The build signs `store` release output with the upload key when `UPLOAD_KEYSTORE_FILE` and `UPLOAD_KEYSTORE_PASSWORD` are set (`UPLOAD_KEY_ALIAS` defaults to `upload`, `UPLOAD_KEY_PASSWORD` to the keystore password); the workflows set neither.
 
 Signing key: the release keystore (alias `release`) and its password are kept outside this repository and must be backed up. Losing the key means a new app identity.
+
+## Licence
+The code is licensed under the MIT License (see `LICENSE`). The plant photos in `app/src/main/assets/plants/photos/` are not covered by it: each keeps the licence and credit listed in `PHOTO_CREDITS.md`, and the app shows the same credits on each plant page.
 
 ## Checks
 Pull requests and pushes to `master` run unit tests, lint, debug and release builds of both variants and the store bundle on GitHub-hosted runners (`.github/workflows/ci.yml`). Release tags run the unit tests before building the signed APK.

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7.0 to 11 full backup. Only the app's own preferences file is included. -->
+<full-backup-content>
+    <include domain="sharedpref" path="ppfd.xml" />
+</full-backup-content>

@@ -1,5 +1,8 @@
 package dev.growbox.ppfd
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -15,6 +18,7 @@ import dev.growbox.ppfd.model.Calibration
 import dev.growbox.ppfd.model.CalibrationCheck
 import dev.growbox.ppfd.model.LightMode
 import dev.growbox.ppfd.model.LightSettings
+import dev.growbox.ppfd.ui.screens.PRIVACY_POLICY_URL
 import dev.growbox.ppfd.ui.screens.SettingsScreen
 import dev.growbox.ppfd.ui.theme.PpfdMeterTheme
 import dev.growbox.ppfd.ui.theme.ThemeMode
@@ -246,5 +250,63 @@ class SettingsScreenTest {
         text("Zaawansowane").performClick()
 
         assertEquals(listOf("advanced"), events)
+    }
+
+    private fun showWithUriHandler(handler: UriHandler) = compose.setContent {
+        CompositionLocalProvider(LocalUriHandler provides handler) {
+            PpfdMeterTheme(ThemeMode.LIGHT) {
+                SettingsScreen(
+                    themeMode = ThemeMode.SYSTEM,
+                    light = LightSettings(),
+                    calibration = Calibration.None,
+                    hours = 12,
+                    autoHours = true,
+                    lux = 10_000f,
+                    hasSensor = true,
+                    advancedOpen = false,
+                    onToggleAdvanced = {},
+                    onSelectTheme = {},
+                    onSelectMode = {},
+                    onSelectLamp = {},
+                    onSetWindowCalibrated = {},
+                    onMoveCalibrationToWindow = {},
+                    onChangeHours = {},
+                    onUseAutoHours = {},
+                    onCheckCalibration = { ready },
+                    onSaveCalibration = {},
+                    onResetCalibration = {},
+                    onShowMessage = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun thePrivacyPolicyOpensInTheBrowser() {
+        val opened = mutableListOf<String>()
+        showWithUriHandler(object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        })
+
+        text("Polityka prywatności").performClick()
+
+        assertEquals(listOf("https://dunaj-sobera.com/swiatlo-roslin/prywatnosc"), opened)
+        assertEquals(PRIVACY_POLICY_URL, opened.single())
+    }
+
+    @Test
+    fun withoutABrowserThePrivacyPolicyDoesNotCrash() {
+        showWithUriHandler(object : UriHandler {
+            override fun openUri(uri: String) {
+                throw IllegalStateException("no browser")
+            }
+        })
+
+        text("Polityka prywatności").performClick()
+
+        text("Ustawienia").assertIsDisplayed()
+        text("Polityka prywatności").assertIsDisplayed()
     }
 }
