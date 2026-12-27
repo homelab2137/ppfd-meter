@@ -14,11 +14,11 @@ Android app (Jetpack Compose / Material 3): phone light sensor -> PPFD estimate 
 | Gradle flavor | Application id | Content |
 | --- | --- | --- |
 | `home` | `dev.growbox.ppfd` | Everything above. This is what GitHub Releases and Obtainium ship. |
-| `store` | `dev.growbox.ppfd.store` (provisional) | For Google Play: house plants only, no Cannabis guide. |
+| `store` | `pl.swiatloroslin.app` | For Google Play: house plants only, no Cannabis guide. |
 
 Guide data and texts live in `app/src/home`; `app/src/store` supplies the empty counterpart, so the content is not in the store package at all. `checkStore…Content` scans every built store APK and fails the build on a match. Shared tests run on both flavors, and the cases that need the guide are skipped in `store`.
 
-The `store` id is permanent once uploaded to Play and is not chosen yet; it is defined in `app/build.gradle.kts`.
+The `store` id `pl.swiatloroslin.app` was chosen by the owner on 2026-12-27. It is permanent once uploaded to Google Play; it is defined in `app/build.gradle.kts`.
 
 ## Release
 1. Bump nothing by hand: `git tag v1.1 && git push origin v1.1`.
