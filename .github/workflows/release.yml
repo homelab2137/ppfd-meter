@@ -79,15 +79,8 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
         with:
-          # Restore only. A tag run can read the default branch's caches but never writes one,
-          # so nothing a pull request wrote can reach the signing job.
+          # Restore only, as in the signing job above.
           cache-read-only: true
-      - name: Robolectric runtime cache (restore only)
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.m2/repository
-          key: robolectric-m2-${{ runner.os }}-${{ hashFiles('app/build.gradle.kts', 'build.gradle.kts', 'settings.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: robolectric-m2-${{ runner.os }}-
       - name: Android SDK
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
