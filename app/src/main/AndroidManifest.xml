@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-feature android:name="android.hardware.sensor.light" android:required="true" />
+    <uses-feature android:name="android.hardware.sensor.light" android:required="false" />
     <application android:label="Światło roślin" android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.SwiatloRoslin">
         <activity android:name=".MainActivity" android:exported="true"
