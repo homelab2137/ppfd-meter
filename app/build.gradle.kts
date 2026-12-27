@@ -23,8 +23,8 @@ android {
         // Google Play: nothing from src/home is compiled or packaged.
         create("store") {
             dimension = "distribution"
-            // PROVISIONAL: the owner has not chosen the Play id. It is permanent after the first upload.
-            applicationId = "dev.growbox.ppfd.store"
+            // Chosen by the owner on 2026-12-27. It is permanent after the first Google Play upload.
+            applicationId = "pl.swiatloroslin.app"
         }
     }
     signingConfigs {
@@ -40,7 +40,7 @@ android {
     }
     buildTypes {
         debug {
-            // Adds createDebugUnitTestCoverageReport (JaCoCo XML and HTML).
+            // Adds createHomeDebugUnitTestCoverageReport (JaCoCo XML and HTML), as CI and the README use.
             enableUnitTestCoverage = true
         }
         release {
