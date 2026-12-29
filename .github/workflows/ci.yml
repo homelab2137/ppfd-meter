@@ -42,18 +42,17 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" >/dev/null
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+      # No --no-daemon: the later steps reuse the first step's Gradle daemon.
       - name: Unit tests with coverage
-        run: ./gradlew --no-daemon :app:createHomeDebugUnitTestCoverageReport :app:testStoreDebugUnitTest
+        run: ./gradlew :app:createHomeDebugUnitTestCoverageReport :app:testStoreDebugUnitTest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-test-coverage
           path: app/build/reports/coverage/test/home/debug/
           if-no-files-found: error
       - name: Lint
-        run: ./gradlew --no-daemon :app:lintHomeDebug :app:lintStoreDebug
-      # The store build also runs checkStore...Content, which fails on cannabis content in the APK.
-      - name: Debug builds
-        run: ./gradlew --no-daemon :app:assembleHomeDebug :app:assembleStoreDebug
+        run: ./gradlew :app:lintHomeDebug :app:lintStoreDebug
       # R8 and resource shrinking run only on release builds. Unsigned: CI holds no key.
+      # The store build also runs checkStore...Content, which fails on cannabis content in the APK or bundle.
       - name: Shrunk release builds and store bundle
-        run: ./gradlew --no-daemon :app:assembleHomeRelease :app:assembleStoreRelease :app:bundleStoreRelease
+        run: ./gradlew :app:assembleHomeRelease :app:assembleStoreRelease :app:bundleStoreRelease

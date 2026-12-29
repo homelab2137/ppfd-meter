@@ -35,6 +35,6 @@ Signing key: the release keystore (alias `release`) and its password are kept ou
 The code is licensed under the MIT License (see `LICENSE`). The plant photos in `app/src/main/assets/plants/photos/` are not covered by it: each keeps the licence and credit listed in `PHOTO_CREDITS.md`, and the app shows the same credits on each plant page.
 
 ## Checks
-Pull requests and pushes to `master` run unit tests, lint, debug and release builds of both variants and the store bundle on GitHub-hosted runners (`.github/workflows/ci.yml`). Release tags run the unit tests before building the signed APK.
+Pull requests and pushes to `master` run unit tests, lint, release builds of both variants and the store bundle on GitHub-hosted runners (`.github/workflows/ci.yml`). Release tags run the unit tests before building the signed APK.
 
 Unit tests with a coverage report (JaCoCo XML and HTML in `app/build/reports/coverage/test/home/debug/`): `./gradlew :app:createHomeDebugUnitTestCoverageReport`. Store tests: `./gradlew :app:testStoreDebugUnitTest`.
