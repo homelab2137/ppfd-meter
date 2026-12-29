@@ -76,6 +76,8 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
+                // Each variant's tests take minutes of Robolectric; two JVMs on a 4-core CI runner.
+                it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
                 it.extensions.configure<JacocoTaskExtension> {
                     // Robolectric loads app classes without a code location; JaCoCo skips those by default.
                     isIncludeNoLocationClasses = true

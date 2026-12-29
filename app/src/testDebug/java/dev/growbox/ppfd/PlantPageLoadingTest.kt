@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
@@ -100,8 +101,8 @@ class PlantPageLoadingTest {
             compose.onNodeWithText("wait").assertExists()
         }
 
-        compose.waitUntil(60_000) { PlantPages.cached("hoja") != null }
-        compose.waitForIdle()
+        // The cache fills on the reading thread before the screen has the page, so wait for the screen.
+        compose.waitUntil(60_000) { compose.onAllNodesWithText("page hoja").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("page hoja").assertExists()
         assertEquals("aloes", PlantPages.get(context, "aloes")?.id)
     }
@@ -120,8 +121,9 @@ class PlantPageLoadingTest {
             compose.onNodeWithText("Wymagania świetlne").assertDoesNotExist()
         }
 
-        compose.waitUntil(60_000) { PlantPages.cached("monstera") != null }
-        compose.waitForIdle()
+        compose.waitUntil(60_000) {
+            compose.onAllNodesWithText("Wymagania świetlne").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Wymagania świetlne").assertIsDisplayed()
         compose.onNodeWithContentDescription("Zdjęcie: ", substring = true).assertIsDisplayed()
     }
